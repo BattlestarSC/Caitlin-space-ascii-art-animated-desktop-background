@@ -1,0 +1,72 @@
+quasar-earth (0.2.7-1) unstable; urgency=medium
+
+  * Full GNOME (40-50) and Plasma 5 setup: idle chain, still or extension, backups and merging restore; GDM login screen (opt-in); 'greeter' replaces 'kde-greeter' (alias kept)
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Sat, 05 Dec 2026 18:22:54 +0000
+
+quasar-earth (0.2.6-1) unstable; urgency=medium
+
+  * KDE Plasma 6: enable/disable set up the desktop, lock screen idle chain and login screen, with backups and a merging restore
+  * Plasma: wallpaper no longer freezes after an in-session daemon restart; font_scale reloads update the plugin's atlas
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Sat, 05 Dec 2026 13:32:56 +0000
+
+quasar-earth (0.2.5-1) unstable; urgency=medium
+
+  * Publishes the 0.2.2 to 0.2.4 changes (man pages, visitors); none of
+    them was released as packages.
+  * tools/bump-version.sh sets every version site; `cargo test` checks
+    that they agree.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Thu, 03 Dec 2026 21:08:12 +0000
+
+quasar-earth (0.2.3-1) unstable; urgency=medium
+
+  * Very rarely, a small piece of space history crosses the sky
+    (`[scene] visitors = false` turns it off).
+  * Includes the 0.2.2 man pages (0.2.2 was not released).
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Thu, 03 Dec 2026 12:00:00 +0000
+
+quasar-earth (0.2.2-1) unstable; urgency=medium
+
+  * Man pages: quasar-earth(1), quasar-earth-config(5) and
+    quasar-earth-setup(7); `cargo test` checks that they cover every
+    command, option and configuration key.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Wed, 02 Dec 2026 12:00:00 +0000
+
+quasar-earth (0.2.1-1) unstable; urgency=medium
+
+  * hyprlock: adaptive lock-screen refresh ([lock]): a new frame every
+    second on mains power at low load, every 10 s otherwise; `check
+    --hyprlock` reports the decision and flags a stale reload_time.
+  * Docs: rewritten README and guides; new upgrading and troubleshooting
+    pages.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Wed, 02 Dec 2026 12:00:00 +0000
+
+quasar-earth (0.2.0-1) unstable; urgency=medium
+
+  * Real mode (opt-in): real sun and day/night, real Moon phase, city
+    lights and moonlight on the night side, real cloud cover from NOAA via
+    the opt-in hourly quasar-earth-clouds.timer.
+  * `quasar-earth enable` asks which version to set up; `quasar-earth mode`
+    switches it.
+  * Do not enable the packaged user units for every user.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Tue, 01 Dec 2026 12:00:00 +0000
+
+quasar-earth (0.1.1-1) unstable; urgency=medium
+
+  * hyprlock: one background block for every monitor (no display names),
+    `frame --size auto`, `check --hyprlock` diagnostics.
+  * Release workflow fixes; MIT licence; privacy cleanup.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Sun, 29 Nov 2026 12:00:00 +0000
+
+quasar-earth (0.1.0-1) unstable; urgency=medium
+
+  * Initial release.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Wed, 25 Nov 2026 12:00:00 +0000

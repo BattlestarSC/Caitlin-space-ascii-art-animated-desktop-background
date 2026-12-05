@@ -1,0 +1,295 @@
+.\" Manual page for quasar-earth-config(5).
+.\" Every key in src/config.rs must appear here; `cargo test`
+.\" (src/man_tests.rs) checks it, and that the version in .TH matches
+.\" Cargo.toml.
+.TH QUASAR-EARTH-CONFIG 5 2026-12-05 "quasar-earth 0.2.7" "File Formats"
+.nh
+.SH NAME
+quasar-earth-config \- configuration file for quasar-earth
+.SH SYNOPSIS
+.I $XDG_CONFIG_HOME/quasar\-earth/config.toml
+.br
+Usually
+.IR ~/.config/quasar\-earth/config.toml .
+.SH DESCRIPTION
+.BR quasar-earth (1)
+reads its settings from this TOML file.
+The file is optional, and so is every key in it: a missing key takes the
+default shown below.
+A commented copy with every default is installed as
+.IR /usr/share/doc/quasar\-earth/config.example.toml .
+.PP
+Unknown keys and out-of-range values are errors that name the key, so a
+typo never silently does nothing.
+.B "quasar\-earth check"
+validates the file.
+A running wallpaper re-reads it on
+.BR SIGHUP :
+.PP
+.in +4n
+.EX
+pkill \-HUP \-x quasar\-earth
+.EE
+.in
+.PP
+If the new file is invalid, the running wallpaper keeps its previous
+settings and logs why; commands started afterwards refuse to run until it
+is fixed.
+.B "quasar\-earth mode"
+edits the
+.B mode
+key in place and keeps comments and other keys.
+.PP
+Ranges are inclusive.
+.SH TOP-LEVEL KEYS
+.TP
+.BR mode " = " \(dqclassic\(dq | \(dqreal\(dq
+Default
+.BR \(dqclassic\(dq :
+the original stylised scene.
+.BR \(dqreal\(dq :
+the real sun and day/night, the real Moon phase, city lights on the night
+side, and real cloud cover once
+.B fetch\-clouds
+has run.
+The command-line option
+.B \-\-mode
+overrides it.
+.TP
+.BR fps " = " \fIfloat\fR
+Animation updates per second on mains power.
+Default 2.0, range 0.2\(en10.
+The scene moves slowly; 1\(en2 looks smooth for ASCII.
+Updates that change nothing cost almost nothing.
+.TP
+.BR battery_fps " = " \fIfloat\fR
+Updates per second on battery, detected from
+.IR /sys/class/power_supply .
+Default 1.0, range 0.05\(en10.
+.TP
+.BR font " = " \fIpath\fR
+Monospaced TTF or OTF font for the glyphs.
+Default: DejaVu Sans Mono Bold, as in the original artwork.
+.TP
+.BR font_scale " = " \fIfloat\fR
+Glyph size multiplier.
+Default 1.0, range 0.5\(en4.
+1.0 keeps the original grid of about 426\(mu127 characters at any
+resolution; larger means bigger glyphs and a coarser picture.
+.TP
+.BR max_buffer_pixels " = " \fIinteger\fR
+Outputs with more pixels than this are rendered at reduced size and scaled
+up by the compositor.
+Default 33177600 (7680\(mu4320).
+16K at native resolution needs about 530 MB per buffer.
+.TP
+.BR low_priority " = " \fIbool\fR
+Run at nice 10, so the wallpaper always yields to other work.
+Default true.
+.TP
+.BR static_refresh " = " \fIfloat\fR
+GNOME 46 and older, Plasma 5: seconds between re-rendered static
+wallpapers.
+Default 300, range 30\(en86400.
+.SH [scene]
+The animation.
+Changing these changes the picture; the defaults reproduce the original
+artwork at
+.BR epoch .
+.TP
+.BR seed " = " \fIinteger\fR
+Random seed for clouds, stars and texture.
+Default 20261111, the original artwork's seed.
+.TP
+.BR cloud_amount " = " \fIfloat\fR
+0 = no clouds, 1 = most.
+Default 0.8, range 0\(en1.
+.TP
+.BR longitude ", " latitude " = " \fIdegrees\fR
+View centre (east, north) at
+.BR epoch ;
+the orbit starts here.
+Default \-30 and 20; ranges \-180\(en180 and \-90\(en90.
+.TP
+.BR orbit_minutes " = " \fIfloat\fR
+Time for one orbit (the ISS takes about 92).
+Larger is slower.
+Default 92, range 1\(en100000.
+.TP
+.BR inclination " = " \fIdegrees\fR
+Orbit inclination: how far north and south the view wanders.
+Default 51.6, range 0\(en90.
+.TP
+.BR sun_swing " = " \fIdegrees\fR
+Classic mode: how far the sun swings either way.
+Up to 45 never leaves the visible disk less than half lit.
+Default 45, range 0\(en90.
+.TP
+.BR moon_period_factor " = " \fIfloat\fR
+The Moon's loop period relative to the orbit.
+Not a whole number, so Earth and Moon arrangements don't repeat every orbit.
+Default 1.37, range 0.1\(en100.
+.TP
+.BR cloud_drift " = " \fIfloat\fR
+Cloud drift in degrees of longitude per hour.
+Default 1.0, range \-100\(en100.
+.TP
+.BR epoch " = " \fIunix-time\fR
+The moment at which the view equals the original static artwork.
+Default 1794355200 (2026-11-11T00:00:00Z).
+.TP
+.BR star_density " = " \fIfloat\fR
+0 = no stars.
+Default 1.0, range 0\(en5.
+.TP
+.BR twinkle " = " \fIfloat\fR
+0 = steady stars.
+Default 1.0, range 0\(en2.
+.TP
+.BR milky_way " = " \fIfloat\fR
+0 = no Milky Way band.
+Default 1.0, range 0\(en3.
+.TP
+.BR reserve_controls " = " \fIbool\fR
+Keep the Moon out of the column around 70\ % of the screen width (x
+58\(en84\ %, y 33\(en72\ %), where lock screens put their clock and
+password field.
+Default true.
+.TP
+.BR sky_fov " = " \fIdegrees\fR
+Vertical field of view of the star field.
+Default 50, range 10\(en120.
+.TP
+.BR earth_step " = " \fIseconds\fR
+Seconds between re-shading the Earth and Moon; stars update every tick.
+Default 2.0, range 0\(en60.
+.TP
+.BR visitors " = " \fIbool\fR
+Very rarely, a small piece of space history crosses the sky.
+false: never.
+Default true.
+.SH [real]
+Only used with
+.BR "mode = \(dqreal\(dq" .
+.TP
+.BR night_lights " = " \fIfloat\fR
+City-light intensity on the night side; 0 turns them off.
+Default 1.0, range 0\(en2.
+.TP
+.BR cloud_max_age " = " \fIhours\fR
+A downloaded cloud map older than this is ignored, and synthetic clouds
+are used until a fresh one arrives.
+Default 6, range 1\(en72.
+.SH [lock]
+How often the
+.BR hyprlock (1)
+background gets a new frame.
+.TP
+.BR adaptive " = " \fIbool\fR
+true: a new frame
+.B fps
+times per second while on mains power (or on a machine without a battery)
+and while the 1-minute load average is below
+.B load_factor
+\(mu the number of CPUs; otherwise one every
+.BR slow_interval .
+false: always
+.BR slow_interval .
+Default true.
+Changing it needs
+.B "quasar\-earth hyprlock\-config \-\-write"
+(it sets hyprlock's
+.BR reload_time );
+the other keys apply at the next reload.
+.TP
+.BR fps " = " \fIfloat\fR
+Frames per second in the fast case.
+Default 1.0, range 0.1\(en1: hyprlock reloads at most once per second.
+.TP
+.BR load_factor " = " \fIfloat\fR
+Load threshold as a fraction of the CPU count.
+Default 0.25, range 0.01\(en8.
+.TP
+.BR slow_interval " = " \fIseconds\fR
+Seconds between frames otherwise.
+Default 10, range 1\(en3600.
+.SH [hdr]
+.TP
+.BR mode " = " \(dqauto\(dq | \(dqoff\(dq | \(dqforce\(dq
+.BR auto :
+HDR highlights when the compositor reports an HDR output and supports
+.B wp_color_management_v1
+with 10-bit buffers.
+.BR off :
+always SDR.
+.BR force :
+request HDR even on SDR outputs (for testing).
+Default
+.BR \(dqauto\(dq .
+.TP
+.BR highlight_nits " = " \fIcd/m\(S2\fR
+Peak brightness of star twinkles, the ocean sun glint and the lit
+atmosphere rim, capped at the display's maximum.
+The palette itself stays at SDR reference white.
+Default 400, range 80\(en10000.
+.SH [outputs."NAME"]
+Per-monitor overrides.
+.I NAME
+is the connector name shown by
+.B "quasar\-earth outputs"
+(also by
+.B "hyprctl monitors"
+and KScreen), for example
+.BR DP\-1 .
+On KDE Plasma, outputs of the same pixel size share one grid: the first of
+them by connector name decides
+.B font_scale
+and
+.BR reserve_controls ,
+and
+.B enabled = false
+makes the screen show the static artwork unless another enabled output has
+the same size.
+.TP
+.BR enabled " = " \fIbool\fR
+false: no wallpaper on this output.
+.TP
+.BR font_scale " = " \fIfloat\fR
+Glyph size for this output only; range 0.5\(en4.
+.TP
+.BR reserve_controls " = " \fIbool\fR
+false: the Moon may use the whole sky on this output.
+.SH EXAMPLE
+.in +4n
+.EX
+mode = "real"
+fps = 2.0
+battery_fps = 0.5
+
+[scene]
+orbit_minutes = 120.0     # a little slower
+milky_way = 0.6
+
+[lock]
+load_factor = 0.5
+
+[hdr]
+highlight_nits = 300.0
+
+[outputs."DP\-2"]
+reserve_controls = false  # no lock\-screen column needed here
+.EE
+.in
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/quasar\-earth/config.toml
+This file.
+.B \-\-config
+.I path
+selects another.
+.TP
+.I /usr/share/doc/quasar\-earth/config.example.toml
+Every key with its default and a comment.
+.SH SEE ALSO
+.BR quasar-earth (1),
+.BR quasar-earth-setup (7)

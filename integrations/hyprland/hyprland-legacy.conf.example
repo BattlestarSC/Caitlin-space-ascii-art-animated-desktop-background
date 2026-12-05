@@ -1,0 +1,17 @@
+# quasar-earth for Hyprland < 0.55 (hyprlang, ~/.config/hypr/hyprland.conf).
+# Hyprland 0.55 and later read hyprland.lua instead: see hyprland.lua.example.
+#
+# `quasar-earth enable --hypr-conf` writes this as ~/.config/hypr/quasar-earth.conf;
+# load it from hyprland.conf with:
+#     source = ~/.config/hypr/quasar-earth.conf
+# and remove `exec-once = hyprpaper` (or swww-daemon / swaybg).
+
+exec-once = quasar-earth run
+layerrule = noanim, ^quasar-earth$
+layerrule = noanim, ^quasar-earth-screensaver$
+
+misc {
+    disable_hyprland_logo = true
+    force_default_wallpaper = 0
+    background_color = rgb(0F0E14)
+}

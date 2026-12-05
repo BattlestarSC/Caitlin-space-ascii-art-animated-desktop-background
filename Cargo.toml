@@ -1,0 +1,44 @@
+[package]
+name = "quasar-earth"
+version = "0.2.7"
+edition = "2021"
+rust-version = "1.80"
+description = "Animated ASCII Earth and Moon wallpaper and lock-screen backdrop in the Quasar palette"
+repository = "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background"
+readme = "README.md"
+publish = false
+license = "MIT"
+include = ["src/**", "data/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"]
+
+[[bin]]
+name = "quasar-earth"
+path = "src/main.rs"
+
+[features]
+# Build FreeType 2.13 from the vendored sources and link it statically, for
+# systems whose FreeType is older than freetype-sys requires (2.13), e.g. EL9.
+bundled-freetype = ["freetype-rs/bundled"]
+
+[dependencies]
+freetype-rs = "0.38"
+png = "0.17"
+lexopt = "0.3"
+serde = { version = "1", features = ["derive"] }
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+rustix = { version = "0.38", features = ["fs", "process", "time", "event", "termios", "stdio"] }
+signal-hook = { version = "0.3", default-features = false }
+smithay-client-toolkit = { version = "0.19", default-features = false, features = ["calloop"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32.6", features = ["client", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+debug = false

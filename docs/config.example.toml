@@ -1,0 +1,110 @@
+# quasar-earth configuration
+#
+# Location: $XDG_CONFIG_HOME/quasar-earth/config.toml
+#           (usually ~/.config/quasar-earth/config.toml)
+# Every key is optional; the values below are the defaults.
+# A running daemon reloads this file on SIGHUP:
+#   pkill -HUP -x quasar-earth
+
+# "classic": the original stylised scene (default).
+# "real": real sun position and day/night, real Moon phase, city lights on the
+#         night side, and real cloud cover once `quasar-earth fetch-clouds`
+#         has run (see docs/setup/real-mode.md). `--mode` overrides this per
+#         command; `quasar-earth mode real|classic` switches it here.
+mode = "classic"
+
+# Animation ticks per second. The scene moves slowly, so 1-2 Hz looks smooth
+# for ASCII and keeps CPU use negligible. Ticks with no visible change send
+# nothing to the compositor.
+fps = 2.0
+# Rate used while running on battery (detected from /sys/class/power_supply).
+battery_fps = 1.0
+
+# Monospaced font. Default: DejaVu Sans Mono Bold, as in the original art.
+# font = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+
+# Glyph size multiplier. 1.0 keeps the original ~426x127 character grid at
+# any resolution (14 px glyphs at 2160 p, 28 px at 4320 p ...).
+font_scale = 1.0
+
+# Outputs with more pixels than this are rendered at a reduced resolution
+# and scaled up by the compositor. 16K native needs ~530 MB per buffer.
+max_buffer_pixels = 33177600
+
+# Run at nice 10 so the wallpaper always yields to real work.
+low_priority = true
+
+# Older desktops without a live-wallpaper integration (GNOME < 47, Plasma 5):
+# seconds between re-rendering the static wallpaper image.
+static_refresh = 300.0
+
+[scene]
+seed = 20261111
+cloud_amount = 0.8
+# View centre (degrees east / north) at the epoch; the orbit starts here.
+longitude = -30.0
+latitude = 20.0
+# Camera orbit: ISS-like 92 minute period, 51.6 degree inclination.
+orbit_minutes = 92.0
+inclination = 51.6
+# How far the sun swings either way (degrees). <= 45 never leaves the visible
+# disk less than half lit.
+sun_swing = 45.0
+# Moon loop period as a multiple of the orbit period.
+moon_period_factor = 1.37
+# Cloud drift, degrees of longitude per hour.
+cloud_drift = 1.0
+# Unix time at which the view equals the original static artwork.
+epoch = 1794355200.0
+# 1.0 = original star density; 0 disables stars.
+star_density = 1.0
+# 0 disables twinkling.
+twinkle = 1.0
+# 0 disables the Milky Way band.
+milky_way = 1.0
+# Keep the area around 70% of the screen width clear for lock-screen
+# controls (clock, date, password field), as in the original composition.
+reserve_controls = true
+# Vertical field of view of the star field, degrees.
+sky_fov = 50.0
+# Seconds between re-shading the Earth and Moon (they move ~1 character
+# every several seconds). Stars and the Milky Way still update every tick.
+earth_step = 2.0
+# Very rarely, a small piece of space history crosses the sky.
+# false: never.
+visitors = true
+
+[real]
+# Only used with mode = "real".
+# City-light intensity on the night side (0 = off, up to 2).
+night_lights = 1.0
+# Ignore a downloaded cloud map older than this many hours (1-72) and use
+# synthetic clouds instead.
+cloud_max_age = 6.0
+
+[lock]
+# Hyprland lock screen (hyprlock) refresh. On mains power (or a desktop)
+# with the 1-minute load below load_factor x CPU cores: fps frames per second
+# (hyprlock reloads at most once per second, so 1 is the maximum). Otherwise:
+# one frame every slow_interval seconds. adaptive = false: always slow.
+# After changing `adaptive`, run `quasar-earth hyprlock-config --write`.
+adaptive = true
+fps = 1.0
+load_factor = 0.25
+slow_interval = 10.0
+
+[hdr]
+# auto: use HDR highlights when the compositor reports an HDR output and
+#       supports wp_color_management_v1 with 10-bit buffers.
+# off:  always plain SDR (sRGB).
+# force: request HDR even if the output is not reported as HDR.
+mode = "auto"
+# Peak luminance (cd/m2) for star twinkles, sun glint and the lit
+# atmosphere rim; capped at the display's maximum.
+highlight_nits = 400.0
+
+# Per-output overrides, keyed by connector name (see `quasar-earth outputs`).
+# [outputs."DP-1"]
+# enabled = true
+# font_scale = 1.0
+# reserve_controls = false

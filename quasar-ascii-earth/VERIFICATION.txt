@@ -1,0 +1,21 @@
+VERIFICATION RESULTS (2026-11-11)
+
+PASS: Python source parses successfully.
+PASS: Native RGB PNG dimensions are exactly 3840 x 2160.
+PASS: 426 x 127 equal-sized cells; every visible character is ASCII 32..126.
+PASS: 14,498 non-space glyphs.
+PASS: ANSI export with color escapes removed equals the plain-text export.
+PASS: HTML text grid reconstructs exactly to the plain-text/JSON grid.
+PASS: HTML contains no JavaScript or external asset references.
+PASS: PNG corner background is Quasar #0F0E14.
+PASS: Seven known land/water samples, including Lake Superior.
+PASS: Inverse sphere projection returns four chosen view-center coordinates.
+PASS: Shared illumination vector has unit length and lights the upper-left side.
+PASS: Re-rendering saved JSON with its recorded font produces identical pixels.
+PASS: Existing output is refused without --force; the image remains unchanged.
+
+Rendered with Pillow 13.0.0 and DejaVu Sans Mono Bold.
+Inspected the finished full image and a reduced preview visually.
+
+Hyprlock option names were checked against source; this companion has not
+been runtime-tested on the user's laptop. No live configuration was changed.

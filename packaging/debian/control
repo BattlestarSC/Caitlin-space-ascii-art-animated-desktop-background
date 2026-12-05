@@ -1,0 +1,57 @@
+Source: quasar-earth
+Section: x11
+Priority: optional
+Maintainer: BattlestarSC <BattlestarSC@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo-1.80 | cargo (>= 1.80),
+               rustc-1.80 | rustc (>= 1.80),
+               pkgconf,
+               libfreetype-dev,
+               fonts-dejavu-mono | fonts-dejavu-core,
+               qt6-shader-baker
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+Vcs-Git: https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background.git
+
+Package: quasar-earth
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         fonts-dejavu-mono | fonts-dejavu-core
+Recommends: dbus-bin | dbus, curl, dconf-cli, libglib2.0-bin
+Suggests: quasar-earth-gnome, quasar-earth-plasma, quasar-earth-hyprland
+Description: animated ASCII Earth and Moon wallpaper (Quasar palette)
+ quasar-earth renders the Quasar ASCII Earth-and-Moon artwork as a slowly
+ moving wallpaper: an ISS-like orbit turns the Earth and sweeps the
+ terminator, the Moon passes in front of and behind the Earth, faint stars
+ twinkle and the Milky Way drifts past. It is CPU-rendered with per-cell
+ damage tracking and idles when nothing shows it.
+ .
+ Hyprland and other wlroots compositors are supported directly; GNOME and
+ KDE Plasma use the -gnome and -plasma packages. Run `quasar-earth enable`
+ once per user.
+
+Package: quasar-earth-gnome
+Architecture: all
+Depends: ${misc:Depends}, quasar-earth (= ${binary:Version}), gnome-shell (>= 47)
+Description: GNOME Shell extension for the quasar-earth wallpaper
+ GNOME Shell 47-50 extension showing the quasar-earth animation on the
+ desktop, in the overview and on the lock screen.
+
+Package: quasar-earth-plasma
+Architecture: all
+Depends: ${misc:Depends}, quasar-earth (= ${binary:Version}),
+         plasma-workspace (>= 4:6),
+         qml6-module-qtquick, qml6-module-qtcore,
+         qml6-module-qt-labs-folderlistmodel
+Description: KDE Plasma 6 wallpaper plugin for quasar-earth
+ Plasma 6 wallpaper plugin (desktop and lock screen) that draws the
+ quasar-earth animation on the GPU from the daemon's character grid.
+
+Package: quasar-earth-hyprland
+Architecture: all
+Depends: ${misc:Depends}, quasar-earth (= ${binary:Version})
+Suggests: hyprland, hyprlock, hypridle
+Description: Hyprland, hyprlock and hypridle examples for quasar-earth
+ Example configuration snippets for running quasar-earth under Hyprland,
+ as the hyprlock background and as an hypridle screensaver.

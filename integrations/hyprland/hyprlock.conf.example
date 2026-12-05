@@ -1,0 +1,56 @@
+# ~/.config/hypr/hyprlock.conf with the animated Quasar Earth background.
+# hyprlock keeps its own hyprlang config (it did not move to Lua).
+#
+# 1. Generate the background block (one block for every monitor; no need to
+#    re-run after docking or plugging in a display):
+#        quasar-earth hyprlock-config --write
+#    (`quasar-earth enable` already does this.)
+#    Check the whole setup with `quasar-earth check --hyprlock`.
+# 2. Source them here and keep no other `background` block:
+source = ~/.config/hypr/quasar-earth-hyprlock.conf
+#
+# The artwork keeps the column around 70% of the screen width clear for the
+# controls below (positions are relative to the centre: 20% => 70%).
+
+general {
+    hide_cursor = true
+}
+
+label {
+    monitor =
+    text = $TIME
+    font_size = 72
+    color = rgb(E4E0E9)
+    position = 20%, 160
+    halign = center
+    valign = center
+}
+
+label {
+    monitor =
+    text = cmd[update:60000] date +"%A, %d %B %Y"
+    font_size = 18
+    color = rgb(BAB6C6)
+    position = 20%, 70
+    halign = center
+    valign = center
+}
+
+input-field {
+    monitor =
+    size = 340, 56
+    outline_thickness = 2
+    rounding = 14
+    inner_color = rgb(191820)
+    outer_color = rgb(FD8DA8) rgb(BEA0FE) 45deg
+    check_color = rgb(78D3E3)
+    fail_color = rgb(FD8DA8)
+    capslock_color = rgb(DCCD77)
+    font_color = rgb(E4E0E9)
+    placeholder_text = Password
+    fail_text = $PAMFAIL
+    fade_on_empty = false
+    position = 20%, -25
+    halign = center
+    valign = center
+}

@@ -1,0 +1,9 @@
+{
+    "uuid": "quasar-earth@battlestarsc.github.io",
+    "name": "Quasar Earth",
+    "description": "Animated ASCII Earth and Moon wallpaper (desktop, overview and lock screen; a still on the login screen when set up with `quasar-earth enable --greeter`). Requires the quasar-earth package.",
+    "shell-version": ["47", "48", "49", "50"],
+    "session-modes": ["user", "unlock-dialog", "gdm"],
+    "url": "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background",
+    "version": 1
+}

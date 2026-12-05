@@ -1,0 +1,60 @@
+-- ~/.config/hypr/hyprland.lua — excerpt showing quasar-earth in place of a
+-- static wallpaper (hyprpaper/swww/swaybg). Merge the relevant parts into
+-- your own config; everything not shown here stays as you have it.
+-- Requires Hyprland >= 0.55 (Lua configuration).
+
+------------------------------------------------------------------------------
+-- Monitors (names from `hyprctl monitors`). quasar-earth adapts to each
+-- monitor's resolution and scale automatically; nothing here is required by
+-- it. The HDR line is optional and only matters for HDR highlights.
+------------------------------------------------------------------------------
+hl.monitor({ output = "DP-1", mode = "3840x2160@144", position = "0x0", scale = 1.5 })
+hl.monitor({
+    output = "DP-2",
+    mode = "3840x2160@60",
+    position = "auto-right",
+    scale = 1.5,
+    bitdepth = 10, -- HDR needs 10-bit
+    cm = "hdr", -- PQ/BT.2020 output (Hyprland marks it experimental)
+    sdrbrightness = 1.2, -- SDR (and the Quasar palette) brightness in HDR mode
+})
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+------------------------------------------------------------------------------
+-- Autostart. Remove your previous wallpaper program from this block:
+-- quasar-earth draws on the same background layer and the two would cover
+-- each other.
+------------------------------------------------------------------------------
+hl.on("hyprland.start", function()
+    -- hl.exec_cmd("hyprpaper")              -- old static wallpaper: removed
+    -- hl.exec_cmd("swww-daemon")            -- old wallpaper daemon: removed
+    hl.exec_cmd("hypridle") -- idle: screensaver, lock, display off
+    hl.exec_cmd("waybar")
+end)
+
+------------------------------------------------------------------------------
+-- quasar-earth: autostart, layer rules and background colour live in their
+-- own file (~/.config/hypr/quasar-earth.lua, written by `quasar-earth enable`
+-- or copied from /usr/share/quasar-earth/hyprland/quasar-earth.lua).
+------------------------------------------------------------------------------
+pcall(require, "quasar-earth")
+
+------------------------------------------------------------------------------
+-- Optional key bindings.
+------------------------------------------------------------------------------
+local mainMod = "SUPER"
+-- Restart the wallpaper (e.g. after changing monitors or upgrading).
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("sh -c 'pkill -x quasar-earth; quasar-earth run'"))
+-- Re-read ~/.config/quasar-earth/config.toml without restarting.
+hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("pkill -HUP -x quasar-earth"))
+-- Show the screensaver now (any key, click or mouse movement dismisses it).
+hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("quasar-earth screensaver"))
+-- Lock the screen (hyprlock via hypridle's lock_cmd).
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+
+------------------------------------------------------------------------------
+-- Optional: LIVE animated lock screen (see docs/setup/hyprland.md, "Lock
+-- screen"). Off by default because it also shows your open windows,
+-- blurred, while locked. Needs `quasar-earth hyprlock-config --live --write`.
+------------------------------------------------------------------------------
+-- hl.config({ misc = { session_lock_xray = true, session_lock_blur = true } })
