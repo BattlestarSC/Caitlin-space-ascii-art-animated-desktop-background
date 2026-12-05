@@ -38,6 +38,8 @@ install-core:
 	$(INSTALL) -Dm0644 integrations/systemd/quasar-earth.service $(DESTDIR)$(USERUNITDIR)/quasar-earth.service
 	$(INSTALL) -Dm0644 integrations/systemd/quasar-earth-clouds.service $(DESTDIR)$(USERUNITDIR)/quasar-earth-clouds.service
 	$(INSTALL) -Dm0644 integrations/systemd/quasar-earth-clouds.timer $(DESTDIR)$(USERUNITDIR)/quasar-earth-clouds.timer
+	$(INSTALL) -Dm0644 integrations/systemd/quasar-earth-flares.service $(DESTDIR)$(USERUNITDIR)/quasar-earth-flares.service
+	$(INSTALL) -Dm0644 integrations/systemd/quasar-earth-flares.timer $(DESTDIR)$(USERUNITDIR)/quasar-earth-flares.timer
 	$(INSTALL) -Dm0644 README.md $(DESTDIR)$(DOCDIR)/README.md
 	$(INSTALL) -Dm0644 docs/config.example.toml $(DESTDIR)$(DOCDIR)/config.example.toml
 	$(INSTALL) -Dm0644 docs/TESTING.md $(DESTDIR)$(DOCDIR)/TESTING.md

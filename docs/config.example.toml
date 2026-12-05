@@ -70,9 +70,31 @@ sky_fov = 50.0
 # Seconds between re-shading the Earth and Moon (they move ~1 character
 # every several seconds). Stars and the Milky Way still update every tick.
 earth_step = 2.0
-# Very rarely, a small piece of space history crosses the sky.
-# false: never.
+# Very rarely, a small piece of space history crosses the sky (Earth
+# scene only). false: never.
 visitors = true
+# Which world is drawn: "planet" (the blue ringed planet, default) or
+# "earth" (the inherited quasar-earth scene).
+kind = "planet"
+# Planet scene: the 1952 von Braun ring station, and a ferry that docks
+# with it one to three times per UTC day.
+station = false
+# Planet scene: a comet crosses the sky every few hours.
+comets = true
+# Planet scene: rotation period of the planet in minutes.
+spin_minutes = 80.0
+
+[flares]
+# Aurorae on the planet for solar flares from NASA DONKI. They need the
+# file written by `quasar-earth fetch-flares` (hourly with
+#   systemctl --user enable --now quasar-earth-flares.timer).
+enabled = true
+# Weakest flare drawn ("C1.0", "M1.0", "X1", ...). C1.0 shows an aurora on
+# roughly one day in six at late-2026 activity; "M1.0" on about one in fifty.
+min_class = "C1.0"
+# Only flares within this many degrees of the Sun's central meridian, i.e.
+# on the Earth-facing disk (0-90).
+max_longitude = 90.0
 
 [real]
 # Only used with mode = "real".

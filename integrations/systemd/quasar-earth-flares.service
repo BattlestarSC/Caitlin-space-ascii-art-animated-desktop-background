@@ -1,0 +1,15 @@
+# Downloads the last week of solar flares from NASA DONKI (a few kB) into
+# ~/.cache/quasar-earth/flares.tsv; the planet scene draws them as aurorae.
+# Started by quasar-earth-flares.timer; enable with:
+#   systemctl --user enable --now quasar-earth-flares.timer
+# The wallpaper itself never uses the network; it only reads that file.
+[Unit]
+Description=Quasar Earth: download recent solar flares (NASA DONKI)
+Documentation=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/quasar-earth fetch-flares
+Nice=10
+NoNewPrivileges=yes

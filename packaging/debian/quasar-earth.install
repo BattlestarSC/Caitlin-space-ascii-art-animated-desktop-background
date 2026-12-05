@@ -3,6 +3,8 @@ etc/xdg/autostart/quasar-earth.desktop
 usr/lib/systemd/user/quasar-earth.service
 usr/lib/systemd/user/quasar-earth-clouds.service
 usr/lib/systemd/user/quasar-earth-clouds.timer
+usr/lib/systemd/user/quasar-earth-flares.service
+usr/lib/systemd/user/quasar-earth-flares.timer
 usr/share/doc/quasar-earth/README.md
 usr/share/doc/quasar-earth/config.example.toml
 usr/share/doc/quasar-earth/TESTING.md

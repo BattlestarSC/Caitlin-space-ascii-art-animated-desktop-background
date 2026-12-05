@@ -168,6 +168,27 @@ Default 2.0, range 0\(en60.
 Very rarely, a small piece of space history crosses the sky.
 false: never.
 Default true.
+.TP
+.BR kind " = " \(dqplanet\(dq | \(dqearth\(dq
+Which world is drawn: the blue ringed planet (default) or the inherited
+Earth scene.
+.B visitors
+and the
+.B [real]
+cloud and night-light settings apply to the Earth scene only.
+.TP
+.BR station " = " \fIbool\fR
+Planet scene: the 1952 von Braun ring station follows its track near the
+planet, and a ferry docks with it one to three times per UTC day.
+Default false.
+.TP
+.BR comets " = " \fIbool\fR
+Planet scene: a comet crosses the sky every few hours.
+Default true.
+.TP
+.BR spin_minutes " = " \fIminutes\fR
+Planet scene: the planet's rotation period.
+Default 80, range 1\(en100000.
 .SH [real]
 Only used with
 .BR "mode = \(dqreal\(dq" .
@@ -180,6 +201,32 @@ Default 1.0, range 0\(en2.
 A downloaded cloud map older than this is ignored, and synthetic clouds
 are used until a fresh one arrives.
 Default 6, range 1\(en72.
+.SH [flares]
+Aurorae on the planet for solar flares, from the file written by
+.BR "quasar\-earth fetch\-flares" .
+Without that file, no aurorae are drawn.
+Each flare is drawn from when it becomes known (the later of its peak and
+its DONKI entry) for 3 hours (C class), 8 hours (M class) or 16 hours
+(X class), then fades.
+.TP
+.BR enabled " = " \fIbool\fR
+Draw aurorae.
+Default true.
+.TP
+.BR min_class " = " \fIstring\fR
+Weakest flare drawn, as a GOES class such as
+.BR \(dqC1.0\(dq ,
+.B \(dqM1.0\(dq
+or
+.BR \(dqX1\(dq .
+Default
+.BR \(dqC1.0\(dq .
+.TP
+.BR max_longitude " = " \fIdegrees\fR
+Only flares whose source region lies within this many degrees of the
+Sun's central meridian count, that is on the Earth-facing disk.
+Flares without a reported location count.
+Default 90, range 0\(en90.
 .SH [lock]
 How often the
 .BR hyprlock (1)

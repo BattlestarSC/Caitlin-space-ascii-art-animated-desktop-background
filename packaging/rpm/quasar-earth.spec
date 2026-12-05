@@ -141,10 +141,10 @@ cargo test --release --frozen --offline %{cargo_features}
 %{buildroot}%{_bindir}/quasar-earth --version
 
 %post
-%systemd_user_post quasar-earth.service quasar-earth-clouds.timer
+%systemd_user_post quasar-earth.service quasar-earth-clouds.timer quasar-earth-flares.timer
 
 %preun
-%systemd_user_preun quasar-earth.service quasar-earth-clouds.timer
+%systemd_user_preun quasar-earth.service quasar-earth-clouds.timer quasar-earth-flares.timer
 
 %files
 %license LICENSE
@@ -161,6 +161,8 @@ cargo test --release --frozen --offline %{cargo_features}
 %{_userunitdir}/quasar-earth.service
 %{_userunitdir}/quasar-earth-clouds.service
 %{_userunitdir}/quasar-earth-clouds.timer
+%{_userunitdir}/quasar-earth-flares.service
+%{_userunitdir}/quasar-earth-flares.timer
 
 %if %{with gnome}
 %files gnome

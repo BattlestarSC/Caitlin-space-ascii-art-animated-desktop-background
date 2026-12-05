@@ -74,7 +74,21 @@ Only used with `mode = "real"`.
 | `reserve_controls` | `true` | Keep the column around 70 % width clear for lock-screen controls. |
 | `sky_fov` | `50` | Field of view of the star field (°). |
 | `earth_step` | `2.0` | Seconds between re-shading Earth and Moon. Stars update every tick. |
-| `visitors` | `true` | Very rarely, a small piece of space history crosses the sky. `false`: never. |
+| `visitors` | `true` | Very rarely, a small piece of space history crosses the sky (Earth scene). `false`: never. |
+| `kind` | `"planet"` | `"planet"`: the blue ringed planet. `"earth"`: the inherited quasar-earth scene. |
+| `station` | `false` | Planet scene: the 1952 von Braun ring station; a ferry docks with it 1–3 times per UTC day. |
+| `comets` | `true` | Planet scene: a comet crosses the sky every few hours, for 4–6 minutes. |
+| `spin_minutes` | `80` | Planet scene: rotation period. |
+
+### `[flares]`
+
+Aurorae on the planet for solar flares, from the file `quasar-earth fetch-flares` writes (NASA DONKI, the last 7 days). No file: no aurorae. Each flare is drawn from when it becomes known (the later of its peak and its DONKI entry) for 3 h (C class), 8 h (M) or 16 h (X), then fades; X-class flares add pink and purple.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | Draw aurorae. |
+| `min_class` | `"C1.0"` | Weakest flare drawn. With `"C1.0"`, 55 days of real data (Oct–Dec 2026) gave an aurora about 16 % of the time; with `"M1.0"`, about 2 %. |
+| `max_longitude` | `90` | Only flares whose source is within this many degrees of the Sun's central meridian (the Earth-facing disk). Flares without a location count. |
 
 ### `[hdr]`
 
@@ -120,13 +134,14 @@ reserve_controls = false   # second monitor: no lock-screen column needed
 | `quasar-earth enable` | Per-user activation for the current desktop. Run in a terminal, it asks which version to set up (classic or real); `--mode classic\|real` answers without asking, and without a terminal the configured version is kept. Hyprland: `--hypr-lua` / `--hypr-conf` force the config flavour. KDE Plasma (6 and 5) and GNOME: desktop, lock screen with idle chain, and login screen, with backups; on GNOME the login screen only with `--greeter`. `--desktop` / `--lock-screen` / `--greeter` pick parts, `--lock-after` / `--saver-after` / `--off-after MIN` set the chain (defaults 15 / 10 / 45; GNOME has no screensaver stage, so there the last two only delay suspend). See [kde.md §3](kde.md#3-turn-it-on), [gnome.md §3](gnome.md#3-turn-it-on). |
 | `quasar-earth mode [classic\|real\|toggle]` | Without an argument: show the current version and, in real mode, the cloud status. With one: switch. It sets `mode` in config.toml (comments and other keys are kept) and reloads running wallpapers. Switching to real asks about the hourly cloud download (`--fetch` / `--no-fetch` answer without asking); switching to classic turns it off. |
 | `quasar-earth fetch-clouds` | Real mode: download the current cloud cover (NOAA infrared mosaic, via `curl`) into `~/.cache/quasar-earth/clouds.png`. Run hourly by `quasar-earth-clouds.timer`. `--url URL` for another source or `file:///path`. |
+| `quasar-earth fetch-flares` | Download the last 7 days of solar flares (NASA DONKI, via `curl`) into `~/.cache/quasar-earth/flares.tsv`; the planet draws them as aurorae. Run hourly by `quasar-earth-flares.timer` (opt-in: `systemctl --user enable --now quasar-earth-flares.timer`). `--url URL` for another source or `file:///path`. |
 | `quasar-earth disable` | Undo `enable` and stop the wallpaper. KDE Plasma and GNOME: restore from the backup record, keeping settings changed since `enable`; `--desktop` / `--lock-screen` / `--greeter` restore single parts ([kde.md §6](kde.md#6-backups-and-restore), [gnome.md §8](gnome.md#8-turn-it-off--uninstall)). |
 | `quasar-earth greeter enable\|disable` | Login screen (SDDM, Plasma Login Manager, GDM), as root; `enable` / `disable` run it through sudo. `--size WxH`, `--mode`. `kde-greeter`, the 0.2.6 name, still works. |
 | `quasar-earth screensaver` | Full-screen animation on every output until input (for hypridle / swayidle). |
 | `quasar-earth hyprlock-config` | Print the hyprlock `background` block: one block for every monitor, never tied to a display name. Its `reload_time` follows `[lock] adaptive`. `--write` saves it to `~/.config/hypr/quasar-earth-hyprlock.conf`; `--live` gives the transparent block for xray mode; `--mode` is passed on to its `reload_cmd`. |
 | `quasar-earth frame --size WxH\|auto` | Render one PNG of the current frame and print its path (hyprlock `reload_cmd`). `auto` uses the largest connected monitor. Without `--out` and `--time` (the hyprlock case), it follows the `[lock]` policy: while a frame of that size is newer than the current interval, it prints that frame's path without rendering. A failed render prints the last good frame instead and appends the error to `$XDG_RUNTIME_DIR/quasar-earth/frame.log`. `--out PATH` and `--time UNIX` always render. |
 | `quasar-earth outputs` | List monitors: connector, pixel size, scale. |
-| `quasar-earth render` | Write PNG/TXT/ANSI/HTML/JSON of one frame into `./output`. `--static` reproduces the original artwork exactly. Also `--width N --height N` (default 3840×2160), `--time UNIX`, `--output-dir DIR`, `--force` (overwrite), `--font PATH`, `--font-size PX`. |
+| `quasar-earth render` | Write PNG/TXT/ANSI/HTML/JSON of one frame into `./output`. `--static` reproduces the original Earth artwork exactly (the parity reference; it ignores the config). Also `--width N --height N` (default 3840×2160), `--time UNIX`, `--output-dir DIR`, `--force` (overwrite), `--font PATH`, `--font-size PX`. |
 | `quasar-earth term` | The animation in a 24-bit colour terminal (`--once` prints one frame). |
 | `quasar-earth check` | Validate config and font, show which mode `run` would use here, self-test render. In real mode (`--mode real`), it also reports the sun, Moon phase and cloud source. If `~/.config/hypr/hyprlock.conf` exists, it also runs the hyprlock checks and exits non-zero if one fails. `--hyprlock`: only the hyprlock checks (see [Hyprland §7](hyprland.md#7-lock-screen-hyprlock)). Output explained in [troubleshooting](troubleshooting.md#1-start-with-quasar-earth-check). |
 | `quasar-earth bench --size WxH` | Measure the per-update cost on this machine. |
@@ -147,4 +162,5 @@ Every command also takes `--config PATH` (another config file) and `--mode class
 | `/var/lib/quasar-earth/`, `/etc/plasmalogin.conf.d/90-quasar-earth.conf` | Login screen: the still image, SDDM backup; Plasma Login Manager drop-in |
 | `/usr/share/gdm/dconf/95-quasar-earth` (Debian, Ubuntu), `/etc/dconf/db/gdm.d/95-quasar-earth` (EL) | GDM keyfile written by `greeter enable` |
 | `~/.cache/quasar-earth/clouds.png` | real mode: the latest cloud map from `fetch-clouds` |
+| `~/.cache/quasar-earth/flares.tsv` | planet scene: the recent solar flares from `fetch-flares` |
 | `$XDG_RUNTIME_DIR/quasar-earth/` | pid files, hyprlock frames, `frame.log`, Plasma grids (in RAM, cleared at logout) |

@@ -4,25 +4,28 @@ Instructions for coding agents and human contributors working in this repository
 
 ## 0. Status: read this first
 
-This repository is a **fork** of `quasar-earth` 0.2.7 (`BattlestarSC/animated-ascii-earth-background`), copied on 2026-12-05 without the Gentoo packaging. **The scene has not been started.**
+This repository is a **fork** of `quasar-earth` 0.2.7 (`BattlestarSC/animated-ascii-earth-background`), copied on 2026-12-05 without the Gentoo packaging.
 
-- **Code.** `src/`, `integrations/`, `packaging/`, `tools/` and `docs/setup/` are the upstream code and guides, otherwise unchanged. The binary, packages, GNOME extension UUID, Plasma plugin ID, config and runtime paths are all still `quasar-earth`, and it still renders the **Earth** scene. The rename is open item 1 in §9. Until it is done, this fork cannot be installed next to upstream.
-- **Scene work.** The new scene (§1) exists only as concept renders: `concept/concept.py`, with the output and open questions in `docs/concept/README.md`. **Do not change `src/scene/` until the owner approves a concept.**
+- **Code.** `src/`, `integrations/`, `packaging/`, `tools/` and `docs/setup/` are the upstream code and guides. The binary, packages, GNOME extension UUID, Plasma plugin ID, config and runtime paths are all still `quasar-earth`. The rename is open item 1 in §9. Until it is done, this fork cannot be installed next to upstream.
+- **Scene.** The owner approved **concept B plus the station** on 2026-12-05. It is implemented in `src/scene/planet.rs` and is the default (`[scene] kind = "planet"`). The inherited Earth scene stays selectable (`kind = "earth"`): it is the static-parity reference (`render --static` always draws it) and its Earth-only features are open item 5. `concept/concept.py` is now only the design sketch.
+- **Solar flares** (owner's request, 2026-12-05): `fetch-flares` reads NASA DONKI through `curl` into a cache; the planet draws aurorae from it (`src/flares.rs`). The owner asked for **more frequent** aurorae: hence C class and the whole Earth-facing disk by default, and long display windows.
 - **Where rules apply.** The inherited invariants in §2 and the platform knowledge in §6 describe the inherited code and stay binding while that code is here. §2 marks which invariants are tied to the Earth scene and will be re-targeted.
 
 ## 1. What this project is
 
 An **animated ASCII-art wallpaper, lock-screen background and screensaver**. It renders with the same text-conversion method and Quasar palette as `quasar-earth`, but shows a different image: a **blue, Saturn-like ringed planet** with moons, occasional comets and an optional von Braun ring station.
 
-### Goals (owner's requirements, 2026-12-05; the scene is not final)
+### Goals (owner's requirements and decisions, 2026-12-05)
 
 1. **Same method and style.** Every frame is one printable-ASCII glyph per cell, chosen from the same density ramp `ALPHABET = " .,:;-~=+*oxX%#@"`, in a colour mixed only from Quasar tokens (`quasar-theme-spec.md`) over `crust` `#0F0E14`, drawn in DejaVu Sans Mono Bold. No bitmaps, gradients or painted layers. The shading style carries over from `generate.py`: parallel sun, Lambert^0.6, a faint purple-tinted night side, a cyan scattering rim and hash jitter.
-2. **Scene** (starting point; the owner will adjust it, see `docs/concept/README.md`):
-   - a blue gas giant with clear rings that takes **most of the display**;
-   - several moons;
-   - **comets** that fly by **infrequently**;
-   - **secondary, behind a flag:** a ring station in the **von Braun / Chesley Bonestell 1952** style (wheel, spokes, hub) that orbits the planet.
-3. **Motion.** Use time dilation so that the apparent motion is about as fast as in `quasar-earth` (there, the Earth turns on a stylized 92-minute ISS orbit). Planet spin, moon orbits, the sun swing and cloud-band drift should feel equally calm. The exact rates are not decided.
+2. **Scene: concept B plus the station** (decided). As built in `src/scene/planet.rs`:
+   - a blue gas giant with clear icy rings, low left and cropped, taking **most of the display**; ring and moon shadows;
+   - **gas bands that move slowly and procedurally**: zonal winds by latitude, turbulence that evolves (cross-faded 3 h generations, so shear never piles up), long-lived ovals and small storms that form and fade;
+   - three moons near the ring plane, passing in front of and behind the planet;
+   - **comets**, infrequent (about one per 3–5 h, 4–6 min each);
+   - **behind a flag** (`[scene] station`, default off): the **von Braun / Bonestell 1952** wheel station on a track in the open sky below the rings, dipping behind the planet; while it is on, a **ferry docks, waits and undocks**, flying in from and out to off screen, **1–3 times per UTC day at random** (a pure function of the day);
+   - **aurorae for real solar flares** (§6 "Solar flares").
+3. **Motion** (decided): **like the Earth version**. The camera orbit of the Earth scene (92 min) drives a slow change of ring opening (13 ± 4°) and roll, a small drift of the planet across the screen, and the star field. The planet spins in 80 min (`spin_minutes`). **The sun is the Earth scene's sun**: the classic swing, or in real mode the real subsolar point as seen from the Earth scene's camera.
 4. **Primary target: Linux Mint, Cinnamon edition, current release, x86_64.** See §6 "Linux Mint / Cinnamon". Mint has historically defaulted to an **X11** session, while the inherited code is Wayland-only. How to animate on Cinnamon is **open item 3**: it decides the architecture.
 5. **Dropped:** Gentoo (ebuilds, CI job, docs).
 6. **Inherited and still present, but their status is not decided (open item 4):** GNOME 47–50 extension, KDE Plasma 6 plugin, Hyprland/wlroots layer-shell daemon, the EL 9/10 RPMs and the Debian/Ubuntu debs.
@@ -34,7 +37,7 @@ An **animated ASCII-art wallpaper, lock-screen background and screensaver**. It 
 - Non-x86_64 architectures.
 - A GPU rendering context in the daemon.
 - Network access in the wallpaper processes.
-- **X11** was a non-goal upstream. It is **under review** here, because it is Mint's default session (open item 3). Don't add X11 code before that decision.
+- **X11** was a non-goal upstream. The owner asked for **an X11 version** for users who keep X11 Cinnamon, and for an interactive Mint installer that can switch the default session to Wayland Cinnamon without changing user settings (§9 item 3). Design: `docs/design/mint-cinnamon.md`.
 - The upstream non-goal on editing the user's own config files, and its owner-requested exceptions (KDE kscreenlocker/PowerDevil keys, GNOME dconf keys; backed up and restored by a 3-way merge), stay in force for the inherited code. Any Cinnamon equivalent (`org.cinnamon.*` gsettings) needs the same treatment: backup, manifest and 3-way restore.
 
 ## 2. Hard invariants: do not break these
@@ -44,7 +47,8 @@ These hold for the code as it stands. Rows marked **(Earth scene)** are tied to 
 | Invariant | How it is enforced |
 |---|---|
 | **(Earth scene)** **Static parity** with `generate.py` (cell-exact TXT/ANSI/JSON, pixel-exact PNG under Pillow 13.0.0 + raqm) | CI `rust` job: `render --static`, then `cmp` against `quasar-ascii-earth/rendered/` and a fresh `generate.py` run |
-| **The scene is a pure function of time**: `grid = S(t, params, layout)` in `src/scene/mod.rs`. Every presenter evaluates the same function and never shares state with another. | Determinism tests in `scene/mod.rs` |
+| **The scene is a pure function of time**: `grid = S(t, params, layout)` in `src/scene/mod.rs`; the only other inputs are cached files (Earth real-mode clouds, the flare list), keyed by generation. Every presenter evaluates the same function and never shares state with another. | Determinism tests in `scene/mod.rs` (`matrix_tests`, `planet_tests`) |
+| **(Planet scene)** Ferry visits: 1–3 per UTC day, never overlapping, never crossing midnight; comets rare and brief; station track stays in the open sky; aurorae only while a flare is active | `planet::tests`, `planet_tests`, `flares::tests` |
 | **(Earth scene)** At `t = DEFAULT_EPOCH` (2026-11-11T00:00:00Z), the animated view equals the original Earth view and lighting | Scene tests |
 | Grid size is ~426×127 cells at **every** resolution: the font scales with output height, so compute cost does not grow with resolution | Layout tests over 16 resolutions, 1280×720 to 15360×8640 |
 | Partial (damage) repaint is **byte-identical** to full repaint | `raster::partial_equals_full` |
@@ -65,8 +69,12 @@ When a change could affect rendering output, run the parity check (§4) before c
 src/
   main.rs            CLI (lexopt): render, frame, term, run, enable, disable, screensaver,
                      outputs, hyprlock-config, check, bench, publish (hidden)
-  scene/             time model; earth.rs (globe, clouds, lighting), sky.rs (stars,
-                     twinkle, Milky Way), layout.rs (grid/font size, Moon placement)
+  scene/             time model; planet.rs (the ringed planet: bands, storms, rings,
+                     moons, station + ferry, comets, aurorae; the default), earth.rs
+                     (inherited globe, clouds, lighting), sky.rs (stars, twinkle,
+                     Milky Way), layout.rs (grid/font size, Moon placement)
+  flares.rs          NASA DONKI solar flares: `fetch-flares` via curl, cache, aurora
+                     strength as a pure function of time
   palette.rs         Quasar palette and shading ramps (from generate.py)
   noise.rs geo.rs    value noise, land/lake lookup (data/land_mask.png)
   pyrand.rs          CPython `random` port (Mersenne Twister) for star placement parity
@@ -264,6 +272,14 @@ These are facts from release coverage and Muffin's public source, not from a Min
   - hyprlock cannot render under headless sway without a GPU (its widgets never start). CI therefore tests our side of the chain (`tools/ci-hyprlock-check.sh`), not hyprlock's pixels.
 - Generated snippets quote the binary path: shell-quoted, then Lua-quoted. Paths containing newlines are refused. Keep it that way (`setup.rs`: `sh_quote`, `lua_quote`, `exe_checked`).
 
+### Solar flares (NASA DONKI; checked 2026-12-05)
+
+- **Endpoint:** `https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD`, no key. DONKI moved there on 2026-09-30; the `api.nasa.gov/DONKI` proxy answers 404 and `kauai.ccmc.gsfc.nasa.gov` resets. The range may span at most 60 days; we fetch 7.
+- **Fields used:** `flrID`, `beginTime`, `peakTime`, `submissionTime` (`"2026-12-03T05:03Z"`), `classType` (`"M1.0"`), `sourceLocation` (`"S10E90"`; empty when unknown; longitudes beyond 90 occur, e.g. `W100`, i.e. behind the limb). Entries arrive ~10 min to ~1.5 days after the flare.
+- **Rules:** an event is drawn from `max(peak, submission)`, so the picture is a pure function of time and the cache. Hold 3 h (C), 8 h (M), 16 h (X), then a 90 min e-folding fade. Defaults `min_class = "C1.0"`, `max_longitude = 90`: on 55 days of real data (2026-10-10 to 2026-12-03) that gives 27 events and an aurora ~16 % of the time; M1/70° gave 14 events and ~2 %.
+- DONKI lists notable flares only (about one every two days in that sample), not every GOES C-class flare. A source with every flare (NOAA SWPC GOES lists) would be much more frequent but is not NASA: owner's call.
+- Network: only `fetch-flares` (a separate process running `curl`); the timer `quasar-earth-flares.timer` is opt-in like the clouds timer.
+
 ### Real mode
 
 - Every real-mode change in `scene/` must be guarded, so classic is bit-identical. Static parity and the scene tests enforce this.
@@ -412,11 +428,11 @@ The full threat model and November 2026 review are in `docs/TESTING.md` § "Secu
 
 1. **Name and rename.** Pick the project name. Then rename, in one mechanical change: binary, crate, packages, the GNOME extension UUID, the Plasma plugin ID, config/runtime/cache paths, man pages, the systemd/XDG units, and `WALLPAPER_MARK`. Also reset the version (e.g. 0.1.0, through `tools/bump-version.sh`) and drop upstream's changelog entries. Until then the fork conflicts with an installed upstream `quasar-earth`.
 2. **Licence.** `LICENSE` is CC0 1.0 (created with the repository). The inherited code is MIT (`LICENSE-quasar-earth`, kept because MIT requires its notice), and `Cargo.toml`, the RPM spec and `debian/copyright` say MIT. Choose one: keep MIT (replace `LICENSE`), or relicense to CC0 (the owner holds the upstream copyright). In either case, bundled third-party data keeps its own terms.
-3. **Mint target and session strategy** (§6 "Linux Mint / Cinnamon", `docs/design/mint-cinnamon.md`): Mint 23 vs 22.3, and how to animate on X11. This decides the architecture.
+3. **Mint target.** Decided (2026-12-05): an **interactive Mint installer** (`enable` on Cinnamon) asks whether to show the station and whether to make Wayland Cinnamon the default session (without changing user settings), and there is **an X11 version** for users who keep X11. Still open: Mint 23 vs 22.3 as the reference release, and the exact X11 mechanism (`docs/design/mint-cinnamon.md`; untestable here).
 4. **Secondary targets:** keep the inherited GNOME, KDE and Hyprland support, or drop some. Dropping a platform is the owner's call.
 5. **Earth-only features:** real mode (`astro.rs`, `clouds.rs`, `fetch-clouds`, night lights, Natural Earth/NASA data), the visitors and hidden modes, `geo.rs` and `land_mask`. These mean nothing for a fictional planet. Proposal: remove them with the scene change, and keep the visitor *mechanism* for comets and the station.
-6. **Scene:** the concept questions in `docs/concept/README.md` (composition, ring tilt and tint, moons, comet cadence, station scale, time dilation, the lock-screen controls area).
-7. **Parity reference for the new scene:** proposal: once a concept is approved, turn it into a Python reference generator (like `generate.py`) with committed reference renders, and re-target the static-parity CI step at it.
+6. **Scene, remaining questions:** the lock-screen controls area (the planet scene reserves nothing yet; cinnamon-screensaver's layout is unknown), and tuning after the owner sees it move (rates, station size, ferry legibility: it is ~11 columns long at 4K).
+7. **Parity reference for the planet scene:** none yet. The planet is checked by Rust tests (determinism, glyph ramp, coverage, damage) only. Proposal: a Python reference generator from `concept/concept.py` with committed reference renders, and a CI step that compares them.
 
 **Inherited, still true:**
 

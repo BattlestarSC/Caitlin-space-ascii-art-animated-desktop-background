@@ -2,20 +2,25 @@
 
 An animated ASCII-art wallpaper, lock-screen background and screensaver: a blue, Saturn-like ringed planet with moons, occasional comets and an optional 1952 von Braun ring station. Every frame is printable ASCII in the Quasar palette, drawn with the same text-conversion method as [`quasar-earth`](https://github.com/BattlestarSC/animated-ascii-earth-background). Primary target: **Linux Mint, Cinnamon edition**.
 
-![scene concepts](docs/concept/contact-sheet.png)
+![the planet scene with the station and an aurora](docs/images/planet-preview.png)
 
-## Status: fork set up, scene in concept stage
+*A real frame (3840×2160, shown at half size): the planet with the optional station (lower right) and an aurora drawn for an X-class solar flare.*
+
+## Status
 
 | Part | State |
 |---|---|
-| Code | `quasar-earth` 0.2.7, forked without Gentoo. It still builds as `quasar-earth` and **still renders the Earth scene**. |
-| New scene | Concept renders only: [docs/concept/](docs/concept/README.md). Not implemented. |
-| Linux Mint / Cinnamon | Researched, not built: [docs/design/mint-cinnamon.md](docs/design/mint-cinnamon.md). The inherited code does not animate on Cinnamon's default X11 session. |
+| Code | `quasar-earth` 0.2.7, forked without Gentoo. It still builds and installs as `quasar-earth` (the rename is pending). |
+| Scene | **The blue ringed planet** (concept B plus the station) is the default: spinning planet with procedurally drifting gas bands and storms, rings, three moons, comets, the Earth version's camera motion and sun, and with `[scene] station = true` the von Braun wheel with a ferry that docks 1–3 times a day. The Earth scene stays available as `[scene] kind = "earth"`. |
+| Solar flares | `quasar-earth fetch-flares` reads NASA DONKI; the planet shows an aurora for each recent Earth-facing flare (C class and up by default). Opt-in hourly timer: `systemctl --user enable --now quasar-earth-flares.timer`. |
+| Linux Mint / Cinnamon | Researched, not built yet: [docs/design/mint-cinnamon.md](docs/design/mint-cinnamon.md). The inherited code does not animate on Cinnamon's default X11 session. |
 | GNOME 47–50, KDE Plasma 6, Hyprland | Inherited and unchanged ([docs/setup/](docs/setup/README.md)). Whether they stay is not decided. |
 
 Project rules, invariants and open decisions are in [AGENTS.md](AGENTS.md).
 
-## Build and test (inherited code)
+Earlier concept renders are in [docs/concept/](docs/concept/README.md).
+
+## Build and test
 
 ```bash
 cargo fmt --check
@@ -26,7 +31,7 @@ cargo build --release --locked
 
 Requirements: Rust ≥ 1.80, FreeType ≥ 2.13, pkgconf, DejaVu Sans Mono. Details are in [docs/setup/install.md](docs/setup/install.md).
 
-To make the concept renders you need Python 3 and Pillow (13.0.0 with raqm for exact glyph placement):
+To render a frame: `./target/release/quasar-earth render --output-dir output` (add `--config` with `[scene] station = true` for the station). To make the concept renders you need Python 3 and Pillow (13.0.0 with raqm for exact glyph placement):
 
 ```bash
 python3 -I concept/concept.py --out output/concept

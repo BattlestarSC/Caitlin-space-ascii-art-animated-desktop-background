@@ -183,6 +183,7 @@ jobs:
             echo "::error::package enabled a quasar-earth user unit"; exit 1
           fi
           test -f /usr/lib/systemd/user/quasar-earth-clouds.timer
+          test -f /usr/lib/systemd/user/quasar-earth-flares.timer
           apt-get install -s /build/quasar-earth-gnome_*_all.deb || echo "gnome package not installable on ${{ matrix.image }} (needs GNOME >= 47)"
           apt-get install -s /build/quasar-earth-plasma_*_all.deb || echo "plasma package not installable on ${{ matrix.image }} (needs Plasma 6)"
           apt-get remove -y quasar-earth quasar-earth-hyprland
@@ -244,6 +245,7 @@ jobs:
             echo "::error::package enabled a quasar-earth user unit"; exit 1
           fi
           test -f /usr/lib/systemd/user/quasar-earth-clouds.timer
+          test -f /usr/lib/systemd/user/quasar-earth-flares.timer
           dnf -y install --assumeno rpms/noarch/quasar-earth-plasma-*.rpm || true
           ls rpms/noarch/
           dnf -y remove quasar-earth

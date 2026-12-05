@@ -83,6 +83,7 @@ fn every_config_key_is_documented() {
         ("Config", "TOP-LEVEL KEYS"),
         ("SceneConfig", "[scene]"),
         ("RealConfig", "[real]"),
+        ("FlaresConfig", "[flares]"),
         ("LockConfig", "[lock]"),
         ("HdrConfig", "[hdr]"),
         ("OutputOverride", "[outputs.\"NAME\"]"),
@@ -92,7 +93,7 @@ fn every_config_key_is_documented() {
         let doc = section(&man, heading);
         for k in keys {
             // Tables are documented in their own sections.
-            if strukt == "Config" && matches!(k.as_str(), "scene" | "real" | "lock" | "hdr" | "outputs") {
+            if strukt == "Config" && matches!(k.as_str(), "scene" | "real" | "flares" | "lock" | "hdr" | "outputs") {
                 assert!(man.contains(&format!(".SH [{k}")), "quasar-earth-config.5 lacks section [{k}]");
                 continue;
             }

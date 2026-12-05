@@ -1,0 +1,14 @@
+# Hourly solar-flare list for the aurorae (see quasar-earth-flares.service).
+#   systemctl --user enable --now quasar-earth-flares.timer
+[Unit]
+Description=Quasar Earth: hourly solar flares
+Documentation=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+
+[Timer]
+OnStartupSec=3min
+OnCalendar=hourly
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -100,6 +100,33 @@ pub struct SceneConfig {
     pub earth_step: Option<f64>,
     /// Very rarely, a small piece of space history crosses the sky.
     pub visitors: Option<bool>,
+    /// `planet` (default) or `earth` (the inherited scene).
+    pub kind: Option<crate::scene::Kind>,
+    /// Planet scene: the 1952 von Braun ring station and its ferry.
+    pub station: Option<bool>,
+    /// Planet scene: occasional comets.
+    pub comets: Option<bool>,
+    /// Planet scene: rotation period in minutes.
+    pub spin_minutes: Option<f64>,
+}
+
+/// `[flares]` table: aurorae for solar flares (planet scene).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct FlaresConfig {
+    /// Draw aurorae from the `fetch-flares` cache (no cache: nothing drawn).
+    pub enabled: bool,
+    /// Weakest flare class drawn, e.g. "C1.0" (default), "M1.0" or "X1".
+    pub min_class: String,
+    /// Largest distance of the source region from the Sun's central
+    /// meridian, degrees: only flares on the Earth-facing disk count.
+    pub max_longitude: f64,
+}
+
+impl Default for FlaresConfig {
+    fn default() -> Self {
+        FlaresConfig { enabled: true, min_class: "C1.0".into(), max_longitude: 90.0 }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -124,6 +151,7 @@ pub struct Config {
     pub static_refresh: f64,
     pub scene: SceneConfig,
     pub real: RealConfig,
+    pub flares: FlaresConfig,
     pub lock: LockConfig,
     pub hdr: HdrConfig,
     pub outputs: BTreeMap<String, OutputOverride>,
@@ -139,6 +167,7 @@ impl Default for Config {
             font_scale: 1.0,
             max_buffer_pixels: 7680 * 4320,
             low_priority: true,
+            flares: FlaresConfig::default(),
             static_refresh: 300.0,
             scene: SceneConfig::default(),
             real: RealConfig::default(),
@@ -230,6 +259,11 @@ impl Config {
         range("hdr.highlight_nits", self.hdr.highlight_nits, 80.0, 10_000.0)?;
         range("real.night_lights", self.real.night_lights, 0.0, 2.0)?;
         range("real.cloud_max_age", self.real.cloud_max_age, 1.0, 72.0)?;
+        let flux = crate::flares::parse_class(&self.flares.min_class).ok_or_else(|| {
+            format!("flares.min_class = {:?} is not a flare class like \"M1.0\"", self.flares.min_class)
+        })?;
+        range("flares.min_class", flux, 1e-8, 1e-2)?;
+        range("flares.max_longitude", self.flares.max_longitude, 0.0, 90.0)?;
         range("lock.fps", self.lock.fps, 0.1, 1.0)
             .map_err(|e| format!("{e} (hyprlock reloads its background at most once per second)"))?;
         range("lock.load_factor", self.lock.load_factor, 0.01, 8.0)?;
@@ -249,6 +283,7 @@ impl Config {
         opt("scene.milky_way", s.milky_way, 0.0, 3.0)?;
         opt("scene.sky_fov", s.sky_fov, 10.0, 120.0)?;
         opt("scene.earth_step", s.earth_step, 0.0, 60.0)?;
+        opt("scene.spin_minutes", s.spin_minutes, 1.0, 100_000.0)?;
         for (name, o) in &self.outputs {
             if let Some(v) = o.font_scale {
                 range(&format!("outputs.{name}.font_scale"), v, 0.5, 4.0)?;
@@ -281,6 +316,15 @@ impl Config {
             night_lights: self.real.night_lights,
             cloud_max_age: self.real.cloud_max_age,
             visitors: s.visitors.unwrap_or(d.visitors),
+            kind: s.kind.unwrap_or(d.kind),
+            station: s.station.unwrap_or(d.station),
+            comets: s.comets.unwrap_or(d.comets),
+            spin_minutes: s.spin_minutes.unwrap_or(d.spin_minutes),
+            flares: self.flares.enabled,
+            flare_filter: crate::flares::Filter {
+                min_flux: crate::flares::parse_class(&self.flares.min_class).unwrap_or(d.flare_filter.min_flux),
+                max_longitude: self.flares.max_longitude,
+            },
         }
     }
 

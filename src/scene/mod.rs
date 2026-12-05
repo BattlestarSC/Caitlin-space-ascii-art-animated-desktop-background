@@ -6,6 +6,7 @@
 
 pub mod earth;
 pub mod layout;
+pub mod planet;
 pub mod sky;
 pub mod visitors;
 
@@ -148,8 +149,29 @@ impl Mode {
     }
 }
 
+/// Which world is drawn. `planet` (the default) is this project's blue
+/// ringed planet; `earth` is the inherited quasar-earth scene, kept as the
+/// parity reference and until the owner decides on the Earth-only features.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    #[default]
+    Planet,
+    Earth,
+}
+
+impl Kind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Kind::Planet => "planet",
+            Kind::Earth => "earth",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct SceneParams {
+    pub kind: Kind,
     pub seed: i64,
     pub cloud_amount: f64,
     /// View centre at the epoch, degrees east / north.
@@ -186,8 +208,17 @@ pub struct SceneParams {
     pub night_lights: f64,
     /// Real mode: hours after which a cached cloud map is ignored.
     pub cloud_max_age: f64,
-    /// Rare visitors in the sky (see `visitors`).
+    /// Rare visitors in the sky (see `visitors`; Earth scene only).
     pub visitors: bool,
+    /// Planet scene: the von Braun ring station (and its ferry).
+    pub station: bool,
+    /// Planet scene: occasional comets.
+    pub comets: bool,
+    /// Planet scene: rotation period of the planet, minutes.
+    pub spin_minutes: f64,
+    /// Planet scene: draw aurorae for solar flares from the `fetch-flares` cache.
+    pub flares: bool,
+    pub flare_filter: crate::flares::Filter,
 }
 
 impl Default for SceneParams {
@@ -213,7 +244,21 @@ impl Default for SceneParams {
             night_lights: 1.0,
             cloud_max_age: 6.0,
             visitors: true,
+            kind: Kind::Planet,
+            station: false,
+            comets: true,
+            spin_minutes: 80.0,
+            flares: true,
+            flare_filter: crate::flares::Filter { min_flux: 1e-6, max_longitude: 90.0 },
         }
+    }
+}
+
+impl SceneParams {
+    /// The inherited Earth scene with its original defaults (the parity
+    /// reference for `render --static`).
+    pub fn earth() -> SceneParams {
+        SceneParams { kind: Kind::Earth, ..SceneParams::default() }
     }
 }
 
@@ -224,6 +269,10 @@ pub struct Counts {
     pub atmosphere: u32,
     pub stars: u32,
     pub milky_way: u32,
+    pub rings: u32,
+    pub station: u32,
+    pub aurora: u32,
+    pub comet: u32,
 }
 
 /// Moon placement for one instant, in pixels.
@@ -263,7 +312,22 @@ pub struct Scene {
     stars: Vec<Star>,
     milky: Vec<Particle>,
     clouds: Mutex<CloudState>,
+    flares: Mutex<FlareState>,
 }
+
+/// Planet scene: the cached flare list, re-read when `fetch-flares`
+/// replaces it.
+#[derive(Default)]
+struct FlareState {
+    checked: Option<Instant>,
+    stamp: Option<(SystemTime, u64)>,
+    list: Arc<Vec<crate::flares::Flare>>,
+    generation: u64,
+    fixed: bool,
+    status: String,
+}
+
+const FLARE_CHECK_SECS: u64 = 60;
 
 /// Real mode: the cached cloud map, re-read when `fetch-clouds` replaces it
 /// and dropped once older than `cloud_max_age`.
@@ -293,6 +357,8 @@ struct FgKey {
 struct Fg {
     key: FgKey,
     cells: Vec<Cell>,
+    /// Planet scene: front-most solid depth per cell, for the overlays.
+    depth: Vec<f32>,
     counts: Counts,
 }
 
@@ -327,7 +393,64 @@ impl Scene {
             Vec::new()
         };
         let id = SCENE_IDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Scene { id, params, stars, milky, clouds: Mutex::new(CloudState::default()) }
+        Scene {
+            id,
+            params,
+            stars,
+            milky,
+            clouds: Mutex::new(CloudState::default()),
+            flares: Mutex::new(FlareState::default()),
+        }
+    }
+
+    /// A planet scene with a fixed flare list instead of the cache.
+    #[cfg(test)]
+    pub fn with_flares(params: SceneParams, list: Vec<crate::flares::Flare>) -> Scene {
+        let s = Scene::new(params);
+        {
+            let mut f = s.flares.lock().unwrap_or_else(|e| e.into_inner());
+            f.fixed = true;
+            f.status = format!("fixed flare list ({} events)", list.len());
+            f.list = Arc::new(list);
+            f.generation = 1;
+        }
+        s
+    }
+
+    /// The flare list in effect and its generation. Checks the cache file at
+    /// most every `FLARE_CHECK_SECS`.
+    fn flares_now(&self) -> (Arc<Vec<crate::flares::Flare>>, u64) {
+        let mut f = self.flares.lock().unwrap_or_else(|e| e.into_inner());
+        if !self.params.flares || self.params.kind != Kind::Planet {
+            return (Arc::new(Vec::new()), 0);
+        }
+        let due = f.checked.map_or(true, |t| t.elapsed().as_secs() >= FLARE_CHECK_SECS);
+        if !f.fixed && due {
+            f.checked = Some(Instant::now());
+            let stamp = crate::flares::cache_path()
+                .and_then(|p| std::fs::metadata(p).ok())
+                .and_then(|m| m.modified().ok().map(|t| (t, m.len())));
+            if stamp != f.stamp || f.status.is_empty() {
+                f.stamp = stamp;
+                let (list, status) = crate::flares::load_cached();
+                if *f.list != list {
+                    f.generation += 1;
+                }
+                f.list = Arc::new(list);
+                f.status = status;
+            }
+        }
+        (f.list.clone(), f.generation)
+    }
+
+    /// One line describing where the flare list comes from (for logs and
+    /// `check`). Empty when flares are off or for the Earth scene.
+    pub fn flare_status(&self) -> String {
+        if !self.params.flares || self.params.kind != Kind::Planet {
+            return String::new();
+        }
+        self.flares_now();
+        self.flares.lock().unwrap_or_else(|e| e.into_inner()).status.clone()
     }
 
     /// A scene whose real-mode cloud map is fixed (`None`: synthetic clouds)
@@ -469,6 +592,9 @@ impl Scene {
     /// `t` quantised to `earth_step`, sky at `t`. Both are pure functions of
     /// time, so the result is too; the foreground is cached in `scratch`.
     pub fn grid(&self, l: &Layout, t: f64, scratch: &mut Scratch) -> (Grid, Counts) {
+        if self.params.kind == Kind::Planet {
+            return self.planet_grid(l, t, scratch);
+        }
         let p = &self.params;
         let n = (l.cols * l.rows) as usize;
         let step = p.earth_step.max(0.0);
@@ -484,7 +610,7 @@ impl Scene {
                 }
                 // Replace an older entry for the same layout, if any.
                 scratch.fg.retain(|f| !(f.key.scene == key.scene && f.key.layout == key.layout));
-                scratch.fg.push(Fg { key, cells, counts });
+                scratch.fg.push(Fg { key, cells, depth: Vec::new(), counts });
                 scratch.fg.len() - 1
             }
         };
@@ -620,6 +746,65 @@ impl Scene {
         (cells, counts)
     }
 
+    /// Planet scene: foreground (planet, rings, moons, station, aurorae) at
+    /// `t` quantised to `earth_step` and cached; sky, ferry and comets at `t`.
+    fn planet_grid(&self, l: &Layout, t: f64, scratch: &mut Scratch) -> (Grid, Counts) {
+        let p = &self.params;
+        let n = (l.cols * l.rows) as usize;
+        let step = p.earth_step.max(0.0);
+        let te = if step > 0.0 { (t / step).floor() * step } else { t };
+        let (flares, generation) = self.flares_now();
+        let key = FgKey { scene: self.id, layout: l.key(), t: te.to_bits(), clouds: generation };
+        let fi = match scratch.fg.iter().position(|f| f.key == key) {
+            Some(i) => i,
+            None => {
+                let ve = self.view(te);
+                let aurora = crate::flares::activity(&flares, te, &p.flare_filter);
+                let geo = planet::Geo::new(p, &ve, l, te, aurora);
+                let mut counts = Counts::default();
+                let (cells, depth) = planet::foreground(&geo, l, p.seed, &mut counts);
+                if scratch.fg.len() >= 8 {
+                    scratch.fg.remove(0);
+                }
+                scratch.fg.retain(|f| !(f.key.scene == key.scene && f.key.layout == key.layout));
+                scratch.fg.push(Fg { key, cells, depth, counts });
+                scratch.fg.len() - 1
+            }
+        };
+        scratch.sky.clear();
+        scratch.sky.resize(n, Cell::EMPTY);
+        scratch.star.clear();
+        scratch.star.resize(n, false);
+        let mut counts = Counts::default();
+        let v = self.view(t);
+        self.draw_sky(&v, l, scratch, &mut counts);
+        let fg = &scratch.fg[fi];
+        let mut g = Grid::new(l.cols, l.rows);
+        let (mut sky_stars, mut sky_mw) = (0, 0);
+        for (i, out) in g.cells.iter_mut().enumerate() {
+            let f = fg.cells[i];
+            if f.glyph != 0 {
+                *out = f;
+            } else {
+                *out = scratch.sky[i];
+                if !out.is_empty() {
+                    if scratch.star[i] {
+                        sky_stars += 1;
+                    } else {
+                        sky_mw += 1;
+                    }
+                }
+            }
+        }
+        let fc = fg.counts;
+        counts = Counts { stars: sky_stars, milky_way: sky_mw, ..fc };
+        planet::overlay(p, &v, l, t, &fg.cells, &fg.depth, &mut g, &mut counts);
+        if p.mode == Mode::Phosphor {
+            phosphor(&mut g);
+        }
+        (g, counts)
+    }
+
     fn draw_sky(&self, v: &View, l: &Layout, s: &mut Scratch, counts: &mut Counts) {
         let p = &self.params;
         let dh = l.design.y1 - l.design.y0;
@@ -628,7 +813,9 @@ impl Scene {
         let (cw, ch) = (l.cw as f64, l.ch as f64);
         let fade_margin = 3.0 * cw;
         let fade = |x: f64, y: f64| -> f64 {
-            if !p.reserve_controls {
+            // The planet scene does not reserve the controls column yet
+            // (owner question: cinnamon-screensaver's layout is unknown).
+            if !p.reserve_controls || p.kind == Kind::Planet {
                 return 1.0;
             }
             let r = &l.reserved;
@@ -713,6 +900,10 @@ impl Scene {
     /// The original static artwork (generate.py `build_scene`), reproduced
     /// exactly, including its Mersenne-Twister star field.
     pub fn static_grid(&self, l: &Layout) -> (Grid, Counts) {
+        if self.params.kind == Kind::Planet {
+            // No separate static artwork yet: the scene at its epoch.
+            return self.grid(l, self.params.epoch, &mut Scratch::default());
+        }
         let p = &self.params;
         let basis = camera_basis(p.longitude, p.latitude);
         let moon_basis = camera_basis(0.0, 5.0);
@@ -824,7 +1015,7 @@ mod tests {
 
     #[test]
     fn view_at_epoch_is_original() {
-        let s = Scene::new(SceneParams::default());
+        let s = Scene::new(SceneParams::earth());
         let v = s.view(DEFAULT_EPOCH);
         let b = camera_basis(-30.0, 20.0);
         assert_eq!(v.earth.center, b.center);
@@ -833,7 +1024,7 @@ mod tests {
 
     #[test]
     fn ground_track_respects_inclination() {
-        let s = Scene::new(SceneParams::default());
+        let s = Scene::new(SceneParams::earth());
         for k in 0..200 {
             let v = s.view(DEFAULT_EPOCH + k as f64 * 61.0);
             let lat = v.earth.center[2].asin().to_degrees();
@@ -843,7 +1034,7 @@ mod tests {
 
     #[test]
     fn sun_never_behind_disk() {
-        let s = Scene::new(SceneParams::default());
+        let s = Scene::new(SceneParams::earth());
         for k in 0..400 {
             let v = s.view(DEFAULT_EPOCH + k as f64 * 23.0);
             // Visible hemisphere is z > 0; sun must light part of it well.
@@ -885,7 +1076,7 @@ mod matrix_tests {
 
     #[test]
     fn moon_never_enters_reserved_column() {
-        let s = Scene::new(SceneParams::default());
+        let s = Scene::new(SceneParams::earth());
         let period = s.params.orbit_minutes * 60.0 * s.params.moon_period_factor;
         for &(w, h) in SIZES {
             let Some(l) = layout(w, h) else { return };
@@ -904,7 +1095,7 @@ mod matrix_tests {
 
     #[test]
     fn every_size_renders_and_keeps_proportions() {
-        let s = Scene::new(SceneParams::default());
+        let s = Scene::new(SceneParams::earth());
         let mut scratch = Scratch::default();
         for &(w, h) in SIZES {
             let Some(l) = layout(w, h) else { return };
@@ -917,7 +1108,7 @@ mod matrix_tests {
     }
 
     fn real() -> SceneParams {
-        SceneParams { mode: Mode::Real, ..SceneParams::default() }
+        SceneParams { mode: Mode::Real, ..SceneParams::earth() }
     }
 
     #[test]
@@ -947,7 +1138,7 @@ mod matrix_tests {
 
     #[test]
     fn classic_ignores_real_inputs() {
-        let sc = Scene::new(SceneParams::default());
+        let sc = Scene::new(SceneParams::earth());
         let v = sc.view(DEFAULT_EPOCH + 1234.0);
         assert_eq!(v.moon_sun, v.sun);
         assert!(sc.cloud_status().is_empty());
@@ -1025,7 +1216,7 @@ mod matrix_tests {
             assert!(dot(a, b) > 0.9999, "{m:?}: sun jumps at the daily wrap");
         }
         let sc =
-            Scene::with_cloud_map(SceneParams { mode: Mode::Moment(Moment::Sputnik), ..SceneParams::default() }, None);
+            Scene::with_cloud_map(SceneParams { mode: Mode::Moment(Moment::Sputnik), ..SceneParams::earth() }, None);
         assert!(sc.cloud_status().starts_with("synthetic clouds"));
         // Classic and real are untouched.
         assert_eq!(Mode::Classic.astro_time(123.0), 123.0);
@@ -1035,7 +1226,7 @@ mod matrix_tests {
     #[test]
     fn phosphor_is_monochrome_green() {
         let Some(l) = layout(1280, 720) else { return };
-        let sc = Scene::new(SceneParams { mode: Mode::Phosphor, ..SceneParams::default() });
+        let sc = Scene::new(SceneParams { mode: Mode::Phosphor, ..SceneParams::earth() });
         let (g, _) = sc.grid(&l, DEFAULT_EPOCH + 4321.0, &mut Scratch::default());
         let greens: std::collections::HashSet<Rgb> =
             (0..=200_000).map(|k| quantize(mix(BG, GREEN, k as f64 / 200_000.0))).collect();
@@ -1047,8 +1238,8 @@ mod matrix_tests {
     #[test]
     fn visitors_draw_small_and_outside_the_controls_column() {
         let Some(l) = layout(1920, 1080) else { return };
-        let on = Scene::new(SceneParams::default());
-        let off = Scene::new(SceneParams { visitors: false, ..SceneParams::default() });
+        let on = Scene::new(SceneParams::earth());
+        let off = Scene::new(SceneParams { visitors: false, ..SceneParams::earth() });
         let mut seen = std::collections::HashSet::new();
         let mut t = DEFAULT_EPOCH + 86_400.0;
         while seen.len() < visitors::KINDS.len() && t < DEFAULT_EPOCH + 200.0 * 86_400.0 {
@@ -1085,15 +1276,15 @@ mod matrix_tests {
     #[test]
     fn deterministic() {
         let Some(l) = layout(1920, 1080) else { return };
-        let a = Scene::new(SceneParams::default()).grid(&l, DEFAULT_EPOCH + 999.5, &mut Scratch::default());
-        let b = Scene::new(SceneParams::default()).grid(&l, DEFAULT_EPOCH + 999.5, &mut Scratch::default());
+        let a = Scene::new(SceneParams::earth()).grid(&l, DEFAULT_EPOCH + 999.5, &mut Scratch::default());
+        let b = Scene::new(SceneParams::earth()).grid(&l, DEFAULT_EPOCH + 999.5, &mut Scratch::default());
         assert_eq!(a, b);
     }
 
     #[test]
     fn damage_per_tick_is_small() {
         let Some(l) = layout(3840, 2160) else { return };
-        let s = Scene::new(SceneParams::default());
+        let s = Scene::new(SceneParams::earth());
         let mut scratch = Scratch::default();
         let mut prev = s.grid(&l, DEFAULT_EPOCH, &mut scratch).0;
         let mut changed = Vec::new();
@@ -1107,5 +1298,115 @@ mod matrix_tests {
         let total = (l.cols * l.rows) as usize;
         eprintln!("changed cells per 2 Hz tick: median {median} of {total}, max {}", changed.last().unwrap());
         assert!(median * 20 < total, "median damage {median} >= 5% of {total}");
+    }
+}
+
+#[cfg(test)]
+mod planet_tests {
+    use super::*;
+    use crate::font::{resolve_font, Atlas};
+    use crate::scene::layout::font_px_for;
+
+    fn layout(w: u32, h: u32) -> Option<Layout> {
+        let font = resolve_font(None).ok()?;
+        let a = Atlas::new(&font, font_px_for(w, h, 1.0)).ok()?;
+        Some(Layout::new(w, h, &a).unwrap())
+    }
+
+    fn planet(station: bool) -> SceneParams {
+        SceneParams { station, ..SceneParams::default() }
+    }
+
+    #[test]
+    fn default_is_the_planet_and_static_parity_stays_earth() {
+        assert_eq!(SceneParams::default().kind, Kind::Planet);
+        assert_eq!(SceneParams::earth().kind, Kind::Earth);
+        assert!(!SceneParams::default().station, "the station is behind a flag");
+    }
+
+    #[test]
+    fn deterministic_and_glyphs_from_the_ramp() {
+        let Some(l) = layout(1920, 1080) else { return };
+        let t = DEFAULT_EPOCH + 12_345.5;
+        let a = Scene::with_flares(planet(true), vec![]).grid(&l, t, &mut Scratch::default());
+        let b = Scene::with_flares(planet(true), vec![]).grid(&l, t, &mut Scratch::default());
+        assert_eq!(a, b);
+        assert!(a.0.cells.iter().all(|c| ALPHABET.contains(&c.glyph)));
+        // The planet takes most of the display.
+        assert!(a.1.earth + a.1.rings > (l.cols * l.rows) / 3, "{:?}", a.1);
+    }
+
+    #[test]
+    fn every_size_renders() {
+        let s = Scene::with_flares(planet(true), vec![]);
+        let mut scratch = Scratch::default();
+        for &(w, h) in &[(1280, 720), (1920, 1200), (3440, 1440), (1080, 1920), (7680, 4320)] {
+            let Some(l) = layout(w, h) else { return };
+            let (g, c) = s.grid(&l, DEFAULT_EPOCH + 999.0, &mut scratch);
+            assert_eq!(g.cells.len(), (l.cols * l.rows) as usize);
+            assert!(c.earth > 0 && c.rings > 0 && c.station > 0, "{w}x{h}: {c:?}");
+        }
+    }
+
+    #[test]
+    fn flares_draw_aurorae_only_while_active() {
+        let Some(l) = layout(1920, 1080) else { return };
+        let t = DEFAULT_EPOCH + 5_000.0;
+        let x = crate::flares::Flare {
+            id: "x".into(),
+            begin: t - 1800.0,
+            peak: t - 1700.0,
+            submitted: t - 1600.0,
+            flux: 2e-4,
+            lon: Some(-10.0),
+        };
+        let quiet = Scene::with_flares(planet(false), vec![]).grid(&l, t, &mut Scratch::default());
+        let storm = Scene::with_flares(planet(false), vec![x.clone()]).grid(&l, t, &mut Scratch::default());
+        let later = Scene::with_flares(planet(false), vec![x]).grid(&l, t + 86_400.0, &mut Scratch::default());
+        assert_eq!(quiet.1.aurora, 0);
+        assert_eq!(later.1.aurora, 0);
+        assert!(storm.1.aurora > 200, "{:?}", storm.1);
+        // Bright: some cells are clearly green or pink.
+        let vivid = storm
+            .0
+            .cells
+            .iter()
+            .filter(|c| (c.rgb[1] > c.rgb[2] + 20 && c.rgb[1] > c.rgb[0] + 10) || (c.rgb[0] > c.rgb[1] + 40))
+            .count();
+        assert!(vivid > 100, "only {vivid} vivid cells");
+    }
+
+    #[test]
+    fn ferry_and_comets_change_few_cells() {
+        let Some(l) = layout(1920, 1080) else { return };
+        let seed = SceneParams::default().seed;
+        let day = (DEFAULT_EPOCH / 86_400.0) as i64 + 3;
+        let v = planet::ferry_visits(day, seed)[0];
+        let on = Scene::with_flares(planet(true), vec![]);
+        let off = Scene::with_flares(SceneParams { comets: false, ..planet(true) }, vec![]);
+        // Mid-approach the ferry is drawn; it touches only a small area.
+        let t = v.arrive + 150.0;
+        let a = on.grid(&l, t, &mut Scratch::default()).0;
+        let b = off.grid(&l, t, &mut Scratch::default()).0;
+        let busy = planet::comet_at(t, seed).is_some();
+        let diff = a.cells.iter().zip(&b.cells).filter(|(x, y)| x != y).count();
+        assert!(busy || diff == 0, "comets off changed {diff} cells without a comet");
+    }
+
+    #[test]
+    fn damage_per_tick_is_small() {
+        let Some(l) = layout(3840, 2160) else { return };
+        let s = Scene::with_flares(planet(true), vec![]);
+        let mut scratch = Scratch::default();
+        let mut prev = s.grid(&l, DEFAULT_EPOCH, &mut scratch).0;
+        let mut changed = Vec::new();
+        for k in 1..=120 {
+            let g = s.grid(&l, DEFAULT_EPOCH + k as f64 * 0.5, &mut scratch).0;
+            changed.push(g.diff(&prev, true).len());
+            prev = g;
+        }
+        changed.sort_unstable();
+        let median = changed[changed.len() / 2];
+        assert!(median * 20 < (l.cols * l.rows) as usize, "median damage {median}");
     }
 }

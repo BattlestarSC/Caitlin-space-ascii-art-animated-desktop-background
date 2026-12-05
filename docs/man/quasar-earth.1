@@ -388,6 +388,21 @@ The packaged
 user unit runs it hourly when turned on with
 .BR "quasar\-earth mode real" .
 .TP
+.B fetch\-flares
+Download the last seven days of solar flares from NASA's DONKI database
+(Space Weather Database Of Notifications, Knowledge, Information) with
+.BR curl (1)
+and write them to
+.IR $XDG_CACHE_HOME/quasar\-earth/flares.tsv .
+The planet scene draws an aurora for each flare that passes
+.B [flares]
+in
+.BR quasar\-earth\-config (5).
+The wallpaper only reads the file.
+The packaged
+.B quasar\-earth\-flares.timer
+user unit runs it hourly when turned on.
+.TP
 .B bench
 Measure the cost of one update at a given size: the first full frame, then
 the average per-tick grid and repaint time over 40 ticks.
@@ -578,6 +593,13 @@ line is printed.
 Download from this URL instead of the NOAA default;
 .BI file:// path
 reads a local copy.
+.SS fetch-flares options
+.TP
+.BI \-\-url " url"
+Download from this URL instead of the DONKI default (the date range is
+appended);
+.BI file:// path
+reads a saved DONKI answer.
 .SS check options
 .TP
 .B \-\-hyprlock
@@ -773,9 +795,11 @@ The wallpaper processes open no network connections, no GPU devices and no
 system D-Bus, and need no SELinux policy module.
 Only
 .B fetch\-clouds
-uses the network, through
+and
+.B fetch\-flares
+use the network, through
 .BR curl (1);
-it sends no location or identifier.
+they send no location or identifier.
 The only part that runs as root is the opt-in login-screen helper
 .RB ( greeter ,
 started through

@@ -4,6 +4,7 @@ mod astro;
 mod clouds;
 mod config;
 mod export;
+mod flares;
 mod font;
 mod frame;
 mod geo;
@@ -40,7 +41,7 @@ use scene::layout::{font_px_for, Layout};
 use scene::{Scene, Scratch};
 
 const USAGE: &str = "\
-quasar-earth — animated ASCII Earth and Moon wallpaper (Quasar palette)
+quasar-earth — animated ASCII wallpaper: a blue ringed planet (Quasar palette)
 
 USAGE:
     quasar-earth <COMMAND> [OPTIONS]
@@ -62,8 +63,10 @@ COMMANDS:
     mode        Show or switch the version: `mode classic`, `mode real`, `mode toggle`
                 (updates config.toml and running wallpapers)
     check       Validate the configuration and font, print what would run
-    fetch-clouds  Download the current real cloud cover (for --mode real; run
-                  hourly by the quasar-earth-clouds systemd user timer)
+    fetch-clouds  Download the current real cloud cover (Earth scene, --mode real;
+                  run hourly by the quasar-earth-clouds systemd user timer)
+    fetch-flares  Download the last week of solar flares from NASA DONKI (aurorae
+                  on the planet; run hourly by the quasar-earth-flares user timer)
     bench       Measure the per-update cost (--size WxH)
     greeter enable|disable  Set up or undo the login screen: SDDM, Plasma Login
                 Manager or GDM (as root; `enable`/`disable` run it through sudo)
@@ -84,7 +87,8 @@ RENDER OPTIONS:
     --width N --height N  Pixel size (default 3840x2160)
     --font-size PX        Glyph size (default: 14 px per 2160 px of height)
     --font PATH           Monospaced TTF/OTF (default: DejaVu Sans Mono Bold)
-    --static              Reproduce the original static artwork exactly
+    --static              Reproduce the original static Earth artwork exactly
+                          (the parity reference; ignores the config)
     --time UNIX           Scene time (default: now)
     --force               Overwrite existing outputs
 
@@ -128,6 +132,10 @@ GREETER OPTIONS:
 FETCH-CLOUDS OPTIONS:
     --url URL             Source (default: NOAA GMGSI infrared mosaic via nowCOAST;
                           file:///path for a local copy)
+
+FETCH-FLARES OPTIONS:
+    --url URL             Source (default: NASA DONKI FLR at ccmc.gsfc.nasa.gov;
+                          file:///path for a saved DONKI answer)
 
 MODE / ENABLE OPTIONS:
     --fetch / --no-fetch  real mode: turn the hourly cloud download on / off
@@ -279,7 +287,7 @@ fn cmd_render(a: Args) -> Result<(), String> {
     let atlas = Atlas::new(&font_path, px)?;
     let layout = Layout::new(width, height, &atlas)?;
     // --static ignores the config so it always reproduces the original.
-    let scene = if a.static_mode { Scene::new(scene::SceneParams::default()) } else { make_scene(&a, &cfg)? };
+    let scene = if a.static_mode { Scene::new(scene::SceneParams::earth()) } else { make_scene(&a, &cfg)? };
     let t = a.time.unwrap_or_else(now);
     let (grid, counts) =
         if a.static_mode { scene.static_grid(&layout) } else { scene.grid(&layout, t, &mut Scratch::default()) };
@@ -488,6 +496,11 @@ fn cmd_check(a: Args) -> Result<(), String> {
         println!("  {}", make_scene(&a, &cfg)?.cloud_status());
         println!("  night lights: {}", if cfg.real.night_lights > 0.0 { "on" } else { "off" });
     }
+    println!("scene: {}", cfg.scene_params().kind.as_str());
+    let st = make_scene(&a, &cfg)?.flare_status();
+    if !st.is_empty() {
+        println!("  {st}");
+    }
     println!("run plan for this session: {:?}", session::detect());
     println!(
         "session: XDG_CURRENT_DESKTOP={} WAYLAND_DISPLAY={}",
@@ -558,6 +571,10 @@ fn main() -> ExitCode {
             )
         }),
         "outputs" => setup::outputs(),
+        "fetch-flares" => load_config(&a).and_then(|cfg| {
+            flares::fetch(a.url.as_deref().unwrap_or(flares::FLARE_URL), &cfg.scene_params().flare_filter)
+                .map(|line| println!("{line}"))
+        }),
         "fetch-clouds" => clouds::fetch(a.url.as_deref().unwrap_or(clouds::CLOUD_URL)).map(|line| println!("{line}")),
         "hyprlock-config" => setup::hyprlock_config(a.write, a.live, a.mode).map(|t| {
             if !a.write {
