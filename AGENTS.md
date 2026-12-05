@@ -191,6 +191,8 @@ Packages: build them locally only in containers (Docker `almalinux:9|10`, `ubunt
 | `rpm` | AlmaLinux 9/10, Rocky 9, CentOS Stream 10 → `quasar-earth-rpm-<distro>` |
 | `plasma-shader` | GPU vs CPU pixel identity; `tools/ci-hyprlock-check.sh` (hyprlock setup and `check --hyprlock`) |
 
+**This repository uses SHA-256 object IDs** (64-digit commit hashes; `extensions.objectformat = sha256`). Both workflows set `GIT_DEFAULT_HASH: sha256` so that `actions/checkout`'s `git init` can fetch them; removing it breaks every job at checkout. Any tool that assumes 40-digit SHA-1 hashes will break here too.
+
 `.github/workflows/release.yml`:
 
 - **Triggers:** a `v*` tag push (including a release created in the web UI), or a manual run started **from the tag** ("Use workflow from" → Tags). A manual run from a branch is refused: a branch's newer CI would test the older tagged source (release run 3 failed that way). Tags created before 0.1.1 have no manual trigger.
