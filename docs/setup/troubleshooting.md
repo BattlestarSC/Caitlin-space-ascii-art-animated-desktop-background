@@ -32,9 +32,10 @@ animated-space-background writes its messages to stderr, prefixed `animated-spac
 | you, in a terminal | the terminal. This is the quickest way to see what is wrong: stop the running copy with `pkill -f '^([^ ]*/)?animated-space-background (run|screensaver)'` and run `animated-space-background run`. On GNOME 47+ this does not work, because the extension owns the renderer. |
 | GNOME extension | `journalctl -b --user \| grep -i animated-space-background`. This shows the extension's `[animated-space-background] …` lines and the renderer's messages. |
 | Plasma, GNOME ≤ 46 (XDG autostart) | `journalctl -b --user \| grep animated-space-background` |
-| GDM login screen (extension, Debian 13 / EL 10) | `journalctl -b _UID=$(id -u gdm) \| grep -i quasar` (needs root or the `adm`/`systemd-journal` group; on Debian the user is `Debian-gdm`) |
+| GDM login screen (extension, Debian 13 / EL 10) | `journalctl -b _UID=$(id -u gdm) \| grep -i animated-space-background` (needs root or the `adm`/`systemd-journal` group; on Debian the user is `Debian-gdm`) |
 | Hyprland `hl.exec_cmd` / `exec-once` | wherever Hyprland's own stderr goes. Under uwsm or a systemd-managed session that is the journal; otherwise it is usually not kept. Run it in a terminal instead. |
 | `animated-space-background.service` (user unit) | `journalctl --user -b -u animated-space-background` |
+| `animated-space-background enable` (the copy it starts right away; later logins start it through autostart, see the rows above) | `$XDG_RUNTIME_DIR/animated-space-background/daemon.log`, replaced each time `enable` starts the daemon |
 | hyprlock's `reload_cmd` (`frame`) | `$XDG_RUNTIME_DIR/animated-space-background/frame.log`. hyprlock shows nothing of the command's stderr, so `frame` appends its errors to this file. `check --hyprlock` shows the latest ones. |
 | the cloud download (real mode) | `systemctl --user status animated-space-background-clouds.service` and `journalctl --user -u animated-space-background-clouds` |
 

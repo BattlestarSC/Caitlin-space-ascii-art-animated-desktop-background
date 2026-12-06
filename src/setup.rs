@@ -115,17 +115,34 @@ fn start_daemon() {
     }
     use std::os::unix::process::CommandExt;
     let me = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| exe());
-    match Command::new(me)
-        .arg("run")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .process_group(0)
-        .spawn()
+    // Its messages go to a log file: with stderr discarded, a daemon that
+    // failed or never drew left no trace.
+    let log = daemon_log();
+    let stderr = log.as_ref().and_then(|(_, f)| f.try_clone().ok()).map(Stdio::from).unwrap_or_else(Stdio::null);
+    match Command::new(me).arg("run").stdin(Stdio::null()).stdout(Stdio::null()).stderr(stderr).process_group(0).spawn()
     {
-        Ok(c) => println!("daemon: started (pid {})", c.id()),
+        Ok(c) => match &log {
+            Some((path, _)) => println!("daemon: started (pid {}); its messages go to {}", c.id(), path.display()),
+            None => println!("daemon: started (pid {})", c.id()),
+        },
         Err(e) => println!("daemon: could not start: {e}"),
     }
+}
+
+/// `$XDG_RUNTIME_DIR/animated-space-background/daemon.log`, created or
+/// truncated, mode 0600, never through a symlink.
+fn daemon_log() -> Option<(PathBuf, std::fs::File)> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let path = crate::config::runtime_dir().ok()?.join("daemon.log");
+    let file = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(&path)
+        .ok()?;
+    Some((path, file))
 }
 
 /// PID from a pid file, only if that process really is animated-space-background (the
@@ -614,7 +631,8 @@ pub struct EnableOptions {
     pub lock_after: Option<u32>,
     pub saver_after: Option<u32>,
     pub off_after: Option<u32>,
-    /// Cinnamon: answers to the station, flares and session questions.
+    /// Answers to the station question (every desktop) and, on Cinnamon,
+    /// the flares and session questions.
     pub cinnamon: crate::cinnamon::Answers,
 }
 
@@ -673,6 +691,11 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
     };
     if let Some(m) = mode {
         apply_mode(m, opts.fetch)?;
+    }
+    // The station, on every desktop, so one `enable` sets everything up;
+    // a running wallpaper re-reads config.toml right away.
+    if crate::cinnamon::station_step(opts.cinnamon.station)? {
+        reload_daemons();
     }
     match desk() {
         Desk::Gnome => {

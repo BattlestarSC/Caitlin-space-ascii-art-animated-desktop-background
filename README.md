@@ -65,7 +65,7 @@ animated-space-background enable
 It asks a few questions. In each one, the answer in capitals or marked "default" is what you get by just pressing Enter.
 
 1. **Which sunlight?** Type `1` for **classic** (a slowly swinging sun, the default) or `2` for **real** (the sun's real direction right now). Either is fine; `1` is a good start.
-2. **Show the 1952 von Braun ring station …? `[y/N]`** Type `y` for the ring station, a wheel-shaped space station that circles the planet, with a small ferry that docks with it one to three times a day. Press Enter for no. See [step 5](#5-station).
+2. **Show the 1952 von Braun ring station …? `[y/N]`** Type `y` for the ring station, a wheel-shaped space station that circles the planet, with a small ferry that docks with it one to three times a day. Press Enter for no. Your answer takes effect right away; see [step 5](#5-station).
 3. **Show aurorae for real solar flares …? `[Y/n]`** Press Enter for yes. Once an hour the program downloads NASA's list of recent solar flares (a few kilobytes), and the planet then shows glowing aurorae for a while after each real flare. Type `n` if you would rather it never use the internet.
 4. **Make Wayland Cinnamon your default session …?** This only appears if your desktop runs on X11, which is Mint's default.
    - **Mint 22.x:** type `n`. Cinnamon's Wayland mode is still experimental there, and the wallpaper works fully on X11.
@@ -76,14 +76,14 @@ The wallpaper starts within a few seconds, and from then on at every login. It i
 
 ### 5. Station
 
-The station is off by default. To turn it on (or off) later, run `enable` again and answer the station question, or skip that question with an option:
+`enable` asks about the station (question 2 in step 4) and switches it on or off at once. There is nothing else to run. To change your mind later, run `enable` again and give a different answer, or skip that question with an option:
 
 ```bash
 animated-space-background enable --station        # turn the station on
 animated-space-background enable --no-station     # turn it off
 ```
 
-`enable` still asks its other questions; give the same answers as before.
+`enable` still asks its other questions; give the same answers as before. A running wallpaper follows the new choice within a moment.
 
 `enable` saves the choice in `~/.config/animated-space-background/config.toml` as:
 
@@ -92,15 +92,13 @@ animated-space-background enable --no-station     # turn it off
 station = true
 ```
 
-You can also edit that file yourself, for example with Mint's text editor: `xed ~/.config/animated-space-background/config.toml`.
-
-**A running wallpaper does not notice the change by itself.** Apply it right away with:
+You can also edit that file yourself, for example with Mint's text editor: `xed ~/.config/animated-space-background/config.toml`. After editing it by hand, tell the running wallpaper to re-read it:
 
 ```bash
 pkill -HUP -f '^([^ ]*/)?animated-space-background run'
 ```
 
-Logging out and back in also applies it. (This `pkill` command looks complicated because Linux shortens long program names; the shorter, usual form, `pkill animated-space-background`, finds nothing.)
+Logging out and back in also works. (This `pkill` command looks complicated because Linux shortens long program names; the shorter, usual form, `pkill animated-space-background`, finds nothing.)
 
 **What to expect:** the station circles the planet below the rings every three hours, so part of the time it is hidden behind the planet. The ferry flies in from off screen, docks, waits and leaves, one to three times per day at random times. You may have to wait a while to see it.
 

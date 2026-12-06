@@ -2,7 +2,7 @@
 .\" Every command and option in `animated-space-background --help` must appear here;
 .\" `cargo test` (src/man_tests.rs) checks it, and that the version in .TH
 .\" matches Cargo.toml.
-.TH ANIMATED-SPACE-BACKGROUND 1 2026-12-06 "animated-space-background 0.1.0" "User Commands"
+.TH ANIMATED-SPACE-BACKGROUND 1 2026-12-06 "animated-space-background 0.1.1" "User Commands"
 .nh
 .SH NAME
 animated-space-background \- animated ASCII Earth and Moon wallpaper, lock screen and screensaver for Wayland
@@ -540,15 +540,18 @@ exists or no Hyprland configuration exists yet).
 Write
 .I animated\-space\-background.conf
 (hyprlang, Hyprland older than 0.55).
-.SS enable options (Cinnamon)
+.SS enable options (station; Cinnamon)
 At a terminal,
 .B enable
 asks these questions; the options answer them without asking.
 Without a terminal and without the options, nothing is changed.
+The station question comes on every desktop (planet scene only), the
+others on Cinnamon.
 .TP
 .BR \-\-station ", " \-\-no\-station
 Show the 1952 ring station and its ferry, or not
 .RB ( "[scene] station" ).
+A running wallpaper re-reads its configuration at once.
 .TP
 .BR \-\-flares ", " \-\-no\-flares
 Turn the hourly solar-flare download
@@ -768,6 +771,10 @@ Real mode: the latest cloud map from
 .I $XDG_RUNTIME_DIR/animated\-space\-background/
 Pid files, lock-screen frames,
 .IR frame.log ,
+.I daemon.log
+(messages of the daemon that
+.B enable
+starts),
 Plasma grids. Mode 0700, in memory, cleared at logout.
 .TP
 .I /etc/xdg/autostart/animated\-space\-background.desktop

@@ -7,7 +7,7 @@ Start with **Install**, then the guide for your desktop. Everything else is refe
 ## Getting started
 
 1. [Install](install.md): release packages for EL 9/10, Ubuntu 24.04/26.04 and Debian 13; building from source.
-2. Run `animated-space-background enable` once per user, in a terminal inside your desktop session. It asks: classic or real.
+2. Run `animated-space-background enable` once per user, in a terminal inside your desktop session. It asks which sunlight (classic or real) and whether to show the ring station, then sets up your desktop.
 3. Follow your desktop's guide:
 
    | Desktop | Guide |
@@ -43,6 +43,6 @@ Installed packages put these pages in `/usr/share/doc/animated-space-background/
 | `~/.local/share/animated-space-background/gnome-backup/` | GNOME: the record of the settings `enable` changed, which `disable` restores from |
 | `/var/lib/animated-space-background/` | Login screen: the still image (and the SDDM backup) |
 | `~/.cache/animated-space-background/clouds.png` | real mode: the latest downloaded cloud map |
-| `$XDG_RUNTIME_DIR/animated-space-background/` | pid files, lock-screen frames, `frame.log`, Plasma grids (in RAM; cleared at logout) |
+| `$XDG_RUNTIME_DIR/animated-space-background/` | pid files, lock-screen frames, `frame.log`, `daemon.log` (the daemon started by `enable`), Plasma grids (in RAM; cleared at logout) |
 
 The full list is in [configuration.md](configuration.md#files).

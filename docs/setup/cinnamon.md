@@ -27,7 +27,7 @@ The wallpaper then starts at every login (XDG autostart) and right away.
 
 ### The station later
 
-`enable --station` or `--no-station` changes only that setting (`[scene] station` in `~/.config/animated-space-background/config.toml`; editing the file works too). If the wallpaper is already running, `enable` does not reload it, so apply the change with
+Run `enable` again and answer the station question differently, or pass `--station` / `--no-station`. It writes `[scene] station` in `~/.config/animated-space-background/config.toml` and makes a running wallpaper re-read it at once (since 0.1.1). After editing the file by hand, reload with
 
 ```bash
 pkill -HUP -f '^([^ ]*/)?animated-space-background run'

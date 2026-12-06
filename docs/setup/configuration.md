@@ -163,4 +163,4 @@ Every command also takes `--config PATH` (another config file) and `--mode class
 | `/usr/share/gdm/dconf/95-animated-space-background` (Debian, Ubuntu), `/etc/dconf/db/gdm.d/95-animated-space-background` (EL) | GDM keyfile written by `greeter enable` |
 | `~/.cache/animated-space-background/clouds.png` | real mode: the latest cloud map from `fetch-clouds` |
 | `~/.cache/animated-space-background/flares.tsv` | planet scene: the recent solar flares from `fetch-flares` |
-| `$XDG_RUNTIME_DIR/animated-space-background/` | pid files, hyprlock frames, `frame.log`, Plasma grids (in RAM, cleared at logout) |
+| `$XDG_RUNTIME_DIR/animated-space-background/` | pid files, hyprlock frames, `frame.log`, `daemon.log` (the daemon started by `enable`), Plasma grids (in RAM, cleared at logout) |

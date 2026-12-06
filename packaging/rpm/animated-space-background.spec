@@ -25,7 +25,7 @@
 %{!?qsb: %global qsb %{_libdir}/qt6/bin/qsb}
 
 Name:           animated-space-background
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Animated ASCII space wallpaper: a blue ringed planet in the Quasar palette
 # Program, docs and derived data: CC0-1.0. Bundled data: Natural Earth (public
@@ -181,6 +181,14 @@ cargo test --release --frozen --offline %{cargo_features}
 %{_datadir}/animated-space-background/hyprland/
 
 %changelog
+* Sun Dec 06 2026 Animated Space Background packagers - 0.1.1-1
+- KDE Plasma 6: the wallpaper no longer stays on the static picture when the
+  plugin starts before the daemon (at login, right after enable).
+- Cinnamon (X11): follow monitor layout changes made after start.
+- enable asks about the ring station on every desktop; a running wallpaper
+  follows the answer at once. The daemon that enable starts logs to
+  daemon.log.
+
 * Sun Dec 06 2026 Animated Space Background packagers - 0.1.0-1
 - First release, forked from quasar-earth 0.2.7 and released under CC0-1.0: a blue
   ringed planet with moons, comets, an optional von Braun station with a

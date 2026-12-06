@@ -1,6 +1,6 @@
 [package]
 name = "animated-space-background"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.80"
 description = "Animated ASCII space wallpaper and lock-screen backdrop: a blue ringed planet in the Quasar palette"
