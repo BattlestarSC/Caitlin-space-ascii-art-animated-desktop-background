@@ -261,24 +261,36 @@ fn wayland_session() -> Option<String> {
     pick_wayland_session(&names)
 }
 
-/// The Cinnamon part of `enable`, after the mode question. `exe` is the
+/// `enable`'s station question, on every desktop (planet scene only):
+/// `answer` from `--station`/`--no-station`, else asked at a terminal; a
+/// script without the option keeps the configured value. Returns true when
+/// config.toml changed, so the caller can reload running daemons.
+pub fn station_step(answer: Option<bool>) -> Result<bool, String> {
+    let cfg = crate::config::Config::load(None)?;
+    if cfg.scene_params().kind != crate::scene::Kind::Planet {
+        return Ok(false);
+    }
+    let current = cfg.scene.station.unwrap_or(false);
+    let want = match answer {
+        Some(v) => v,
+        None if interactive() => ask_yes_no(
+            "Show the 1952 von Braun ring station orbiting the planet (with a ferry that docks 1-3 times a day)?",
+            current,
+        ),
+        None => return Ok(false),
+    };
+    if cfg.scene.station == Some(want) {
+        return Ok(false);
+    }
+    write_config_key("scene", "station", if want { "true" } else { "false" })?;
+    Ok(want != current)
+}
+
+/// The Cinnamon part of `enable`, after the mode and station questions. `exe` is the
 /// shell-quoted path of this binary for printed commands.
 pub fn enable(a: Answers, exe: &str) -> Result<(), String> {
     let tty = interactive();
-    let cfg = crate::config::Config::load(None)?;
     println!("Linux Mint / Cinnamon setup\n");
-
-    let station = match a.station {
-        Some(v) => Some(v),
-        None if tty => Some(ask_yes_no(
-            "Show the 1952 von Braun ring station orbiting the planet (with a ferry that docks 1-3 times a day)?",
-            cfg.scene.station.unwrap_or(false),
-        )),
-        None => None,
-    };
-    if let Some(v) = station {
-        write_config_key("scene", "station", if v { "true" } else { "false" })?;
-    }
 
     let flares = match a.flares {
         Some(v) => Some(v),

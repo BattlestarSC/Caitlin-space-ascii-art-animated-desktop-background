@@ -54,8 +54,9 @@ COMMANDS:
     term        Animate in a 24-bit colour terminal (Ctrl-C to quit)
     run         Run the animated wallpaper (the daemon)
     enable      Turn the wallpaper on for this desktop (Cinnamon, GNOME, Plasma,
-                Hyprland). On Cinnamon (Linux Mint) it asks about the station, the
-                solar-flare download and, on X11, the default session;
+                Hyprland). It asks about the sunlight and the ring station; on
+                Cinnamon (Linux Mint) also the solar-flare download and, on X11,
+                the default session;
                 on KDE and GNOME also the lock screen, the idle timeouts and the
                 login screen (GNOME: only with --greeter)
     disable     Turn it off again and stop the daemon (KDE, GNOME: restore the
@@ -123,10 +124,12 @@ ENABLE OPTIONS (Hyprland):
                           hyprland.lua exists or no config exists yet)
     --hypr-conf           Write animated-space-background.conf (hyprlang, Hyprland < 0.55)
 
-ENABLE OPTIONS (Cinnamon; answer the questions without asking):
+ENABLE OPTIONS (answer the questions without asking):
     --station / --no-station   Show the 1952 ring station and its ferry, or not
-    --flares / --no-flares     Turn the hourly NASA solar-flare download on / off
-    --wayland / --x11          X11 session: make Wayland Cinnamon the default
+                               (every desktop; a running wallpaper follows at once)
+    --flares / --no-flares     Cinnamon: turn the hourly NASA solar-flare
+                               download on / off
+    --wayland / --x11          Cinnamon on X11: make Wayland Cinnamon the default
                                session from the next login / keep X11
 
 ENABLE / DISABLE OPTIONS (KDE Plasma, GNOME):

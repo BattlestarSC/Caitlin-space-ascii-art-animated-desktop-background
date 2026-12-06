@@ -1,3 +1,17 @@
+animated-space-background (0.1.1-1) unstable; urgency=medium
+
+  * KDE Plasma 6: the wallpaper no longer stays on the static picture when
+    the plugin starts before the daemon (at login, right after enable); it
+    re-checks the grid folder every 3 s until the animation is live.
+  * Linux Mint / Cinnamon (X11): follow monitor layout changes made after
+    start (RandR CRTC/output events plus a 5 s re-check).
+  * enable asks about the ring station on every desktop, and a running
+    wallpaper follows the answer at once.
+  * The daemon that enable starts logs to $XDG_RUNTIME_DIR/
+    animated-space-background/daemon.log.
+
+ -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Sun, 06 Dec 2026 23:39:17 +0000
+
 animated-space-background (0.1.0-1) unstable; urgency=medium
 
   * First release, forked from quasar-earth 0.2.7 and released under

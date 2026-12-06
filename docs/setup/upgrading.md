@@ -33,7 +33,23 @@ A package upgrade never touches your settings (`~/.config/animated-space-backgro
 
 ## Version-specific steps
 
-Apply every section between your old version and the new one. 0.1.0 is the first release, so there are none yet.
+Apply every section between your old version and the new one.
+
+### 0.1.0 → 0.1.1: restart Plasma once (plugin changed)
+
+**KDE Plasma 6 only.** The wallpaper plugin changed: it no longer stays on the static picture when it starts before the daemon, which happened at most logins and right after `enable`. Plasma loads plugin code only when the shell starts, so after upgrading run once:
+
+```bash
+systemctl --user restart plasma-plasmashell
+```
+
+or log out and in. Everything else needs only the usual restart above.
+
+Also new in 0.1.1, nothing to do:
+
+- **Every desktop:** `enable` asks whether to show the ring station, and a running wallpaper follows the answer at once (before, a changed answer showed only after the next login).
+- **Linux Mint / Cinnamon on X11:** the wallpaper follows monitor changes made after it started, such as the layout Cinnamon applies at login or a monitor plugged in later.
+- Messages of the daemon that `enable` starts now go to `$XDG_RUNTIME_DIR/animated-space-background/daemon.log`.
 
 ### Coming from quasar-earth (upstream)
 

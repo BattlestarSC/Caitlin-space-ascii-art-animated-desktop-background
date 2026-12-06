@@ -63,6 +63,7 @@ Record the results per machine and desktop.
 
 - [ ] `animated-space-background enable`. The desktop and lock screen (System Settings → Screen Locking) show the animation.
 - [ ] Before the daemon publishes, the static artwork shows. After the daemon is killed, the last frame stays.
+- [ ] After a fresh login (and right after `enable`), the desktop starts animating by itself within a few seconds of the daemon starting, without restarting plasmashell.
 - [ ] Multiple monitors at different resolutions each get a native grid (`ls $XDG_RUNTIME_DIR/animated-space-background/grid`); identical monitors share one and show the same frame, also on the lock screen.
 - [ ] Restart the daemon in-session (`pkill -f '^([^ ]*/)?animated-space-background (run|screensaver)'; animated-space-background run & disown`): the wallpaper keeps moving (grid numbers continue, they don't restart at 1).
 - [ ] Change `font_scale` and `pkill -HUP -f '^([^ ]*/)?animated-space-background run'`: the wallpaper switches to the new glyph size without garbling.
@@ -104,7 +105,7 @@ For each case, `getenforce` must report `Enforcing`. Then expose dontaudit rules
 
 ```bash
 sudo semodule -DB
-sudo ausearch -m AVC,USER_AVC -ts boot | grep -Ei 'quasar|hyprlock|plasmashell|kscreenlocker|gnome-shell'
+sudo ausearch -m AVC,USER_AVC -ts boot | grep -Ei 'animated-space|hyprlock|plasmashell|kscreenlocker|gnome-shell'
 sudo semodule -B
 ```
 

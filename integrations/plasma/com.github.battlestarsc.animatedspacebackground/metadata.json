@@ -11,7 +11,7 @@
         "Id": "com.github.battlestarsc.animatedspacebackground",
         "License": "MIT",
         "Name": "Animated Space Background",
-        "Version": "0.1.0",
+        "Version": "0.1.1",
         "Website": "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

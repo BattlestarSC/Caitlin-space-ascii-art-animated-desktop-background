@@ -261,10 +261,11 @@ The plugin itself has no settings page; everything is in the daemon's config.
 
 | Symptom | Check / fix |
 |---|---|
+| Static artwork although new grid files keep appearing (`ls -l $XDG_RUNTIME_DIR/animated-space-background/grid/` shows new `grid-…png` files every few seconds) | 0.1.0 and older: the plugin started before the daemon had created that folder and never noticed it. Run `systemctl --user restart plasma-plasmashell` (or log out and in). Fixed in 0.1.1: the plugin looks again every 3 s until the animation is live. |
 | Static artwork, never animates after an upgrade | Restart the daemon and plasmashell ([upgrading](upgrading.md#after-every-upgrade)). |
 | Static artwork, never animates | Is the daemon running? `pgrep -af animated-space-background`. Are grids published? `ls $XDG_RUNTIME_DIR/animated-space-background/grid/`. Start it by hand to see its log: `animated-space-background run`. A message about the Plasma plugin not being selected means it isn't selected for any desktop or the lock screen yet (re-checked every 30 s). |
 | "Animated Space Background" missing from Wallpaper type | `ls /usr/share/plasma/wallpapers/com.github.battlestarsc.animatedspacebackground`; log out and in. |
-| Plasma errors | `journalctl --user -b -u plasma-plasmashell \| grep -i -A3 quasar`. Restart the shell without logging out: `systemctl --user restart plasma-plasmashell`. |
+| Plasma errors | `journalctl --user -b -u plasma-plasmashell \| grep -i -A3 -E 'animated-?space-?background'`. Restart the shell without logging out: `systemctl --user restart plasma-plasmashell`. |
 | Black wallpaper | Usually a QML/shader error, reported in the journal as above. Missing QML modules on Debian/Ubuntu: `sudo apt install qml6-module-qtcore qml6-module-qt-labs-folderlistmodel`. |
 | Lock screen shows the static artwork | The daemon wasn't running when you locked, or the lock screen uses another plugin; check `kreadconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin`. |
 | X11 session | Only the static artwork is available (section 1). |
@@ -275,7 +276,7 @@ The plugin itself has no settings page; everything is in the daemon's config.
 | Login screen unchanged | Plasma Login Manager: does `/etc/plasmalogin.conf` set a wallpaper (`enable` warns)? SDDM: is the theme Breeze? `sudo animated-space-background greeter enable` shows the reason. The login screen updates only when it next appears (log out). |
 | CPU use | `animated-space-background bench`; lower `fps` / `battery_fps`. |
 
-Daemon logs go to stderr. Started by autostart, they reach the journal: `journalctl --user -b | grep animated-space-background`. If that reports "No journal files were found", see [troubleshooting §2](troubleshooting.md#2-where-the-logs-are).
+Daemon logs go to stderr. Started by autostart, they reach the journal: `journalctl --user -b | grep animated-space-background`. The copy that `animated-space-background enable` starts writes to `$XDG_RUNTIME_DIR/animated-space-background/daemon.log` instead. If that reports "No journal files were found", see [troubleshooting §2](troubleshooting.md#2-where-the-logs-are).
 
 ## 11. Plasma 5 (Kubuntu 24.04 and older)
 

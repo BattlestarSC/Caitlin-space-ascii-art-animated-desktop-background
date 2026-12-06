@@ -4,6 +4,10 @@
 # the same grid. Then, while the view runs, a new process republishes with
 # another font_scale (a daemon restart plus a config change): the view must
 # pick up the new grid and the rewritten atlas and match the CPU again.
+# Phase 3 starts a view while the grid folder does not exist (the order at
+# every login and right after `enable`), then publishes: the view must go
+# live by itself (FolderListModel cannot watch a missing folder; the view
+# rescans until it is live).
 # Used by CI; needs sway, grim, Qt 6 QML + Wayland, Mesa.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -73,6 +77,51 @@ t2=$((t + 3600))
 "$root/target/release/animated-space-background" frame --config "$work/scaled.toml" --size 1280x720 --time $t2 --out "$work/cpu2.png" >/dev/null
 ls "$XDG_RUNTIME_DIR/animated-space-background/grid"
 wait $qml_pid
+
+# Phase 3: the view starts before the daemon has created the grid folder.
+rm -rf "$XDG_RUNTIME_DIR/animated-space-background"
+cat >"$work/harness3.qml" <<EOF
+import QtQuick
+import QtQuick.Window
+import "file://$root/integrations/plasma/com.github.battlestarsc.animatedspacebackground/contents/ui"
+Window {
+    width: 1280; height: 720; visible: true
+    AsciiView { id: v; width: 1280; height: 720 }
+    // The script copies go.png once it has published and rendered the CPU
+    // reference; poll for it by reloading an Image.
+    Image { id: go; cache: false; visible: false }
+    Timer {
+        id: poll
+        interval: 250; repeat: true; running: true
+        onTriggered: {
+            if (go.status === Image.Ready) { stop(); settle.start(); return; }
+            go.source = "";
+            go.source = "file://$work/go.png";
+        }
+    }
+    Timer {
+        id: settle
+        interval: 1500
+        onTriggered: v.grabToImage(function(r) {
+            r.saveToFile("$work/qml3.png");
+            console.log("phase3 live=" + v.live);
+            Qt.quit();
+        })
+    }
+}
+EOF
+QT_QPA_PLATFORM=wayland timeout 90 /usr/lib/qt6/bin/qml "$work/harness3.qml" &
+qml_pid=$!
+sleep 4
+for i in 1 2 3; do
+    "$root/target/release/animated-space-background" publish --size 1280x720 --time $((t + 7200 + i * 60)) >/dev/null
+    sleep 2
+done
+t3=$((t + 7200 + 3 * 60))
+"$root/target/release/animated-space-background" frame --size 1280x720 --time $t3 --out "$work/cpu3.png" >/dev/null
+cp "$work/cpu3.png" "$work/go.png"
+wait $qml_pid || true
+[ -s "$work/qml3.png" ] || { echo "phase 3 grab never happened"; exit 1; }
 python3 - "$work" <<'EOF'
 import sys
 from PIL import Image, ImageChops
@@ -83,7 +132,9 @@ def worst(a, b):
     return max(e[1] for e in ImageChops.difference(a, b).getextrema())
 first = worst(f"{w}/cpu.png", f"{w}/qml.png")
 second = worst(f"{w}/cpu2.png", f"{w}/qml2.png")
+third = worst(f"{w}/cpu3.png", f"{w}/qml3.png")
 print("max channel difference GPU vs CPU:", first)
 print("after restart + font_scale change:", second)
-sys.exit(0 if first <= 2 and second <= 2 else 1)
+print("view started before the grid folder existed:", third)
+sys.exit(0 if first <= 2 and second <= 2 and third <= 2 else 1)
 EOF

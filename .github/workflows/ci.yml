@@ -245,7 +245,7 @@ jobs:
           grep -rhs '^deb .*packages.linuxmint.com' /etc/apt/sources.list /etc/apt/sources.list.d/ \
             || { echo "::error::not a Linux Mint image (no packages.linuxmint.com source)"; exit 1; }
           apt-get update
-          apt-get install -y ./deb/animated-space-background_*_amd64.deb xvfb x11-utils
+          apt-get install -y ./deb/animated-space-background_*_amd64.deb xvfb x11-utils x11-xserver-utils
           animated-space-background --version
       - name: Check, then the X11 presenter as on X11 Cinnamon
         run: |
@@ -258,7 +258,7 @@ jobs:
           animated-space-background check | tee /tmp/check.log
           grep -q 'run plan for this session: X11' /tmp/check.log \
             || { echo "::error::Cinnamon on X11 did not choose the X11 presenter"; exit 1; }
-          timeout 12 animated-space-background run >/tmp/run.log 2>&1 &
+          timeout 25 animated-space-background run >/tmp/run.log 2>&1 &
           rp=$!
           sleep 9
           w=$(xwininfo -root -tree | awk '/"animated-space-background"/ {print $1; exit}')
@@ -266,9 +266,20 @@ jobs:
           xprop -id "$w" _NET_WM_WINDOW_TYPE | tee /tmp/type.log
           grep -q _NET_WM_WINDOW_TYPE_DESKTOP /tmp/type.log \
             || { echo "::error::window is not a desktop window"; exit 1; }
+          # A monitor layout applied after start (as Cinnamon may do at
+          # login) must be followed: `--setmonitor` sends no RandR event, so
+          # this relies on the periodic re-check.
+          xrandr --setmonitor L 960/254x1080/286+0+0 none
+          xrandr --setmonitor R 960/254x1080/286+960+0 none
+          sleep 8
+          xwininfo -root -tree | grep '"animated-space-background"' | tee /tmp/wins.log
           wait "$rp" || true
           cat /tmp/run.log
           grep -q 'X11 presenter on :99' /tmp/run.log
+          grep -q 'monitor layout changed' /tmp/run.log \
+            || { echo "::error::the X11 presenter did not follow a monitor layout change"; exit 1; }
+          grep -q '960x1080+960+0' /tmp/wins.log \
+            || { echo "::error::no window for the new right-hand monitor"; exit 1; }
       - name: Remove
         run: apt-get remove -y animated-space-background
 

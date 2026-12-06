@@ -97,6 +97,9 @@ impl Atoms {
     }
 }
 
+/// How often the monitor list is re-read, besides the RandR events.
+const MONITOR_CHECK_SECS: u64 = 5;
+
 /// Monitors from RandR 1.5, or the whole screen if that is unavailable.
 fn monitors(c: &RustConnection, root: xproto::Window, screen: &xproto::Screen) -> Vec<Monitor> {
     let whole = vec![Monitor { x: 0, y: 0, w: screen.width_in_pixels, h: screen.height_in_pixels }];
@@ -292,7 +295,8 @@ pub fn run(mut cfg: Config, config_path: Option<PathBuf>, mode: Option<Mode>) ->
     if !xfixes {
         log("XFIXES missing: the wallpaper window will take clicks on the bare desktop");
     }
-    if c.randr_select_input(screen.root, randr::NotifyMask::SCREEN_CHANGE).is_err() {
+    let mask = randr::NotifyMask::SCREEN_CHANGE | randr::NotifyMask::CRTC_CHANGE | randr::NotifyMask::OUTPUT_CHANGE;
+    if c.randr_select_input(screen.root, mask).is_err() {
         log("RandR missing: monitor changes need a restart");
     }
     let atoms = Atoms::new(&c)?;
@@ -321,6 +325,7 @@ pub fn run(mut cfg: Config, config_path: Option<PathBuf>, mode: Option<Mode>) ->
     let mut power_checked = Instant::now();
     let mut dpms_off = false;
     let mut dpms_checked: Option<Instant> = None;
+    let mut monitors_checked = Instant::now();
     let mut last_t = f64::NAN;
     let mut flare_status = String::new();
     let (mut ticks, mut bytes) = (0u64, 0u64);
@@ -391,6 +396,18 @@ pub fn run(mut cfg: Config, config_path: Option<PathBuf>, mode: Option<Mode>) ->
                 },
                 Ok(None) => break,
                 Err(e) => return Err(format!("X11 connection lost: {e}")),
+            }
+        }
+        // Not every layout change arrives as an event (a RandR 1.5 monitor
+        // set with `xrandr --setmonitor` sends none, and the session may
+        // apply its monitor layout just after autostart started us), so
+        // also compare the monitor list now and then.
+        if !rebuild && monitors_checked.elapsed() >= Duration::from_secs(MONITOR_CHECK_SECS) {
+            monitors_checked = Instant::now();
+            let now: Vec<Monitor> = monitors(&x.c, x.root, &screen);
+            if now.iter().ne(outs.iter().map(|o| &o.mon)) {
+                log("monitor layout changed");
+                rebuild = true;
             }
         }
         if rebuild {

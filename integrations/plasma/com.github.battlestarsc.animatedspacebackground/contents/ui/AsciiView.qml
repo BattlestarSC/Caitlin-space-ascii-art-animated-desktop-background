@@ -4,7 +4,8 @@
 //   atlas-WxH.png        glyph coverage tiles + layout metadata (row 0)
 //   grid-WxH-SEQ.png     2 pixels per cell: colour, (glyph*16, boost, 0)
 // A new grid file appears only when the picture changes; the directory is
-// watched (inotify via FolderListModel), so nothing here polls.
+// watched (inotify via FolderListModel). Only while nothing is live does a
+// timer re-point the models every 3 s (see rescanSuffix).
 import QtQuick
 import QtCore
 import Qt.labs.folderlistmodel
@@ -16,6 +17,15 @@ Item {
     readonly property int pixelWidth: Math.round(width * pixelRatio)
     readonly property int pixelHeight: Math.round(height * pixelRatio)
     property url gridDir: StandardPaths.writableLocation(StandardPaths.RuntimeLocation) + "/animated-space-background/grid"
+    // FolderListModel cannot watch a folder that does not exist yet, and
+    // never notices it appearing. That is the normal case at login
+    // ($XDG_RUNTIME_DIR starts empty and Plasma loads the wallpaper before
+    // autostart runs the daemon) and right after `animated-space-background enable`.
+    // So while nothing is live, the models' folder alternates between two
+    // spellings of the same path, which makes each one list and watch it
+    // again.
+    property string rescanSuffix: ""
+    readonly property url watchDir: gridDir + rescanSuffix
     property url fallbackSource: Qt.resolvedUrl("../images/fallback.png")
     property string sizeTag: ""
     // The atlas's modification time: it is rewritten in place when the font
@@ -75,7 +85,7 @@ Item {
 
     FolderListModel {
         id: atlases
-        folder: view.gridDir
+        folder: view.watchDir
         nameFilters: ["atlas-*.png"]
         showDirs: false
         onStatusChanged: view.pickSize()
@@ -91,7 +101,7 @@ Item {
 
     FolderListModel {
         id: grids
-        folder: view.gridDir
+        folder: view.watchDir
         nameFilters: view.sizeTag !== "" ? ["grid-" + view.sizeTag + "-*.png"] : ["-"]
         showDirs: false
         sortField: FolderListModel.Name
@@ -106,6 +116,14 @@ Item {
         function onRowsInserted() { view.refreshGrid(); }
         function onModelReset() { view.refreshGrid(); }
         function onDataChanged() { view.refreshGrid(); }
+    }
+
+    Timer {
+        id: rescan
+        interval: 3000
+        repeat: true
+        running: !view.live
+        onTriggered: view.rescanSuffix = view.rescanSuffix === "" ? "/" : ""
     }
 
     Image {
