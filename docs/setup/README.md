@@ -13,6 +13,7 @@ Start with **Install**, then the guide for your desktop. Everything else is refe
    | Desktop | Guide |
    |---|---|
    | Hyprland (≥ 0.55 Lua config, or older hyprlang) | [hyprland.md](hyprland.md) |
+   | **Linux Mint, Cinnamon** (X11 or Wayland) | [cinnamon.md](cinnamon.md) |
    | GNOME 47–50 (and GNOME 40–46) | [gnome.md](gnome.md) |
    | KDE Plasma 6 (and Plasma 5.27) | [kde.md](kde.md) |
    | sway, river, niri, labwc, Wayfire | [other-wlroots.md](other-wlroots.md) |

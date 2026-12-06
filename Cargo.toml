@@ -32,6 +32,8 @@ wayland-client = "0.31"
 wayland-protocols = { version = "0.32.6", features = ["client", "staging", "unstable"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 serde_json = "1"
+# X11 presenter (Cinnamon on X11): pure-Rust protocol, no libxcb.
+x11rb = { version = "0.13", default-features = false, features = ["randr", "xfixes", "dpms"] }
 
 [dev-dependencies]
 

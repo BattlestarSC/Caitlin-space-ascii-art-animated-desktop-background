@@ -1,6 +1,16 @@
 # Linux Mint (Cinnamon) as the primary target
 
-Status: research only, 2026-12-05. Nothing here has been run on a Mint machine. Decision needed: AGENTS.md §9 item 3.
+Status: research of 2026-12-05; **decisions and build of 2026-12-06** in §0. Nothing here has been run on a Mint machine.
+
+## 0. What was decided and built (2026-12-06)
+
+The owner asked for an interactive Mint installer (station question; optionally make Wayland Cinnamon the default session without changing user settings) and for an X11 version for users who keep X11. Built:
+
+- **X11: option D, not A.** A desktop-type window per monitor from our own process (`src/x11.rs`, the pure-Rust `x11rb`), core `PutImage` instead of MIT-SHM. It reuses the CPU renderer exactly and needs no shader inside Cinnamon, whose JS access to GLSL effects could not be confirmed (unknown 2 below). Its open risks are those listed for D: stacking against `nemo-desktop` (we ask for the bottom of the desktop layer; untested on Muffin) and bandwidth (the whole planet re-shades every `earth_step`: ~10 MB per step at 1440p over the X socket).
+- **Wayland: option B**, the layer-shell daemon, untested on Muffin.
+- **Installer and session switch:** `src/cinnamon.rs`; see [cinnamon.md](../setup/cinnamon.md) and AGENTS.md §6.
+- **Not built:** the static/lock-screen path (option C) and a Mint CI job.
+
 
 ## 1. Short answer
 

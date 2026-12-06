@@ -18,6 +18,8 @@ pub enum Plan {
     Export,
     /// Periodically re-render a static wallpaper (older GNOME / Plasma 5).
     StaticRefresh(LegacyDesktop),
+    /// Cinnamon on X11: desktop-type windows through the X11 presenter.
+    X11,
     /// Nothing to do in this session; the message says why.
     Exit(String),
 }
@@ -95,6 +97,14 @@ pub fn detect() -> Plan {
             )),
             _ => Plan::StaticRefresh(LegacyDesktop::Gnome),
         };
+    }
+    if has("x-cinnamon") || has("cinnamon") {
+        // Cinnamon 6.8+ on Wayland: Muffin has wlr-layer-shell, so the
+        // layer-shell daemon (untested on Muffin). On X11: the X11 presenter.
+        if std::env::var_os("WAYLAND_DISPLAY").is_none() && std::env::var_os("DISPLAY").is_some() {
+            return Plan::X11;
+        }
+        return Plan::Layer;
     }
     if has("kde") {
         return match plasma_major() {

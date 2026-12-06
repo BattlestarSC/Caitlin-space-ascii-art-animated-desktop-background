@@ -1,6 +1,7 @@
 //! quasar-earth: animated ASCII Earth/Moon wallpaper in the Quasar palette.
 
 mod astro;
+mod cinnamon;
 mod clouds;
 mod config;
 mod export;
@@ -25,6 +26,7 @@ mod setup;
 mod sha256;
 mod term;
 mod wayland;
+mod x11;
 
 #[cfg(test)]
 mod man_tests;
@@ -51,7 +53,9 @@ COMMANDS:
     frame       Write one PNG for hyprlock and print its path (reload_cmd)
     term        Animate in a 24-bit colour terminal (Ctrl-C to quit)
     run         Run the animated wallpaper (the daemon)
-    enable      Turn the wallpaper on for this desktop (GNOME, Plasma, Hyprland);
+    enable      Turn the wallpaper on for this desktop (Cinnamon, GNOME, Plasma,
+                Hyprland). On Cinnamon (Linux Mint) it asks about the station, the
+                solar-flare download and, on X11, the default session;
                 on KDE and GNOME also the lock screen, the idle timeouts and the
                 login screen (GNOME: only with --greeter)
     disable     Turn it off again and stop the daemon (KDE, GNOME: restore the
@@ -70,6 +74,9 @@ COMMANDS:
     bench       Measure the per-update cost (--size WxH)
     greeter enable|disable  Set up or undo the login screen: SDDM, Plasma Login
                 Manager or GDM (as root; `enable`/`disable` run it through sudo)
+    session wayland|restore  Cinnamon: make Wayland Cinnamon the default session,
+                or put the recorded one back (as root; `enable`/`disable` run it
+                through sudo; desktop settings are not changed)
 
 COMMON OPTIONS:
     --config PATH         Config file (default: $XDG_CONFIG_HOME/quasar-earth/config.toml)
@@ -99,7 +106,8 @@ FRAME OPTIONS:
     --time UNIX           Scene time (default: now)
 
 RUN OPTIONS:
-    --role ROLE           auto (default), layer (Hyprland/wlroots), window (GNOME
+    --role ROLE           auto (default), layer (Hyprland/wlroots, Cinnamon on
+                          Wayland), x11 (Cinnamon on X11), window (GNOME
                           extension), export (Plasma 6 plugin), static (GNOME < 47),
                           static-plasma5
     --autostart           Used by the XDG autostart entry: only start where the
@@ -114,6 +122,12 @@ ENABLE OPTIONS (Hyprland):
     --hypr-lua            Write quasar-earth.lua (Hyprland >= 0.55; default if
                           hyprland.lua exists or no config exists yet)
     --hypr-conf           Write quasar-earth.conf (hyprlang, Hyprland < 0.55)
+
+ENABLE OPTIONS (Cinnamon; answer the questions without asking):
+    --station / --no-station   Show the 1952 ring station and its ferry, or not
+    --flares / --no-flares     Turn the hourly NASA solar-flare download on / off
+    --wayland / --x11          X11 session: make Wayland Cinnamon the default
+                               session from the next login / keep X11
 
 ENABLE / DISABLE OPTIONS (KDE Plasma, GNOME):
     --desktop             Only the desktop wallpaper
@@ -189,6 +203,7 @@ struct Args {
     lock_after: Option<u32>,
     saver_after: Option<u32>,
     off_after: Option<u32>,
+    cinnamon: cinnamon::Answers,
 }
 
 fn parse_args(mut p: lexopt::Parser) -> Result<Args, String> {
@@ -223,6 +238,12 @@ fn parse_args(mut p: lexopt::Parser) -> Result<Args, String> {
             Long("url") => a.url = Some(p.value().map_err(e)?.string().map_err(e)?),
             Long("fetch") => a.fetch = Some(true),
             Long("no-fetch") => a.fetch = Some(false),
+            Long("station") => a.cinnamon.station = Some(true),
+            Long("no-station") => a.cinnamon.station = Some(false),
+            Long("flares") => a.cinnamon.flares = Some(true),
+            Long("no-flares") => a.cinnamon.flares = Some(false),
+            Long("wayland") => a.cinnamon.wayland = Some(true),
+            Long("x11") => a.cinnamon.wayland = Some(false),
             Value(v) => a.positional.push(v.string().map_err(e)?),
             Long("clouds") => a.clouds = Some(p.value().map_err(e)?.into()),
             Long("hypr-lua") => a.hypr_lua = true,
@@ -375,13 +396,17 @@ fn cmd_run(a: Args) -> Result<(), String> {
         Some("export") => session::Plan::Export,
         Some("static") => session::Plan::StaticRefresh(session::LegacyDesktop::Gnome),
         Some("static-plasma5") => session::Plan::StaticRefresh(session::LegacyDesktop::Plasma5),
-        Some(r) => return Err(format!("unknown role {r:?} (auto, layer, window, export, static, static-plasma5)")),
+        Some("x11") => session::Plan::X11,
+        Some(r) => {
+            return Err(format!("unknown role {r:?} (auto, layer, x11, window, export, static, static-plasma5)"))
+        }
     };
     let role = match plan {
         session::Plan::Layer => wayland::RoleKind::Layer,
         session::Plan::Window => wayland::RoleKind::Window,
         session::Plan::Export => wayland::RoleKind::Export,
         session::Plan::StaticRefresh(d) => wayland::RoleKind::Static(d),
+        session::Plan::X11 => return x11::run(cfg, a.config.clone(), a.mode),
         session::Plan::Exit(why) => {
             eprintln!("quasar-earth: {why}");
             return Ok(());
@@ -552,7 +577,7 @@ fn main() -> ExitCode {
         }
     };
     let args = parse_args(p).and_then(|a| {
-        let max = if matches!(sub.as_str(), "mode" | "greeter" | "kde-greeter") { 1 } else { 0 };
+        let max = if matches!(sub.as_str(), "mode" | "greeter" | "kde-greeter" | "session") { 1 } else { 0 };
         match a.positional.get(max) {
             Some(extra) => Err(format!("unexpected argument {extra:?}")),
             None => Ok(a),
@@ -596,7 +621,9 @@ fn main() -> ExitCode {
             lock_after: a.lock_after,
             saver_after: a.saver_after,
             off_after: a.off_after,
+            cinnamon: a.cinnamon,
         }),
+        "session" => cinnamon::session_cmd(a.positional.first().map(String::as_str)),
         "disable" => setup::disable(a.parts),
         // `kde-greeter`: the 0.2.6 name, kept as an alias.
         "greeter" | "kde-greeter" => kde::greeter_cmd(

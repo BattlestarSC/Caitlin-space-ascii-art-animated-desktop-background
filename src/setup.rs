@@ -13,6 +13,7 @@ enum Desk {
     Gnome,
     Plasma,
     Hyprland,
+    Cinnamon,
     Other,
 }
 
@@ -22,6 +23,8 @@ fn desk() -> Desk {
         Desk::Hyprland
     } else if d.contains("kde") {
         Desk::Plasma
+    } else if d.contains("cinnamon") {
+        Desk::Cinnamon
     } else if d.contains("gnome") || d.split(':').any(|x| x == "ubuntu") {
         Desk::Gnome
     } else {
@@ -304,11 +307,21 @@ fn ask_yes_no(question: &str, default: bool) -> bool {
 /// Which style to set up; Enter keeps `current`.
 fn ask_mode(current: crate::scene::Mode) -> crate::scene::Mode {
     use crate::scene::Mode;
-    println!(
-        "Which version of the wallpaper?\n  \
-         1) classic  the original stylised Earth and Moon (default)\n  \
-         2) real     real sun and day/night, real Moon phase, city lights, real cloud cover"
-    );
+    let planet = crate::config::Config::load(None).map(|c| c.scene_params().kind).unwrap_or_default()
+        == crate::scene::Kind::Planet;
+    if planet {
+        println!(
+            "Which sunlight?\n  \
+             1) classic  a slowly swinging sun, as in the original artwork (default)\n  \
+             2) real     the real sun's direction, as seen from a satellite in Earth orbit"
+        );
+    } else {
+        println!(
+            "Which version of the wallpaper?\n  \
+             1) classic  the original stylised Earth and Moon (default)\n  \
+             2) real     real sun and day/night, real Moon phase, city lights, real cloud cover"
+        );
+    }
     let def = if current == Mode::Real { "2" } else { "1" };
     match ask(&format!("Choose 1 or 2 [{def}]:")).as_deref() {
         Some("1") | Some("classic") => Mode::Classic,
@@ -374,6 +387,12 @@ fn set_cloud_download(on: bool) -> Result<(), String> {
 fn apply_mode(mode: crate::scene::Mode, fetch: Option<bool>) -> Result<(), String> {
     use crate::scene::Mode;
     write_config_mode(mode)?;
+    let planet = crate::config::Config::load(None).map(|c| c.scene_params().kind).unwrap_or_default()
+        == crate::scene::Kind::Planet;
+    if planet && fetch.is_none() {
+        // The planet has no clouds to download; only its sunlight changes.
+        return Ok(());
+    }
     match (mode, fetch) {
         (Mode::Classic, _) => set_cloud_download(false),
         (Mode::Real, Some(on)) => set_cloud_download(on),
@@ -579,6 +598,8 @@ pub struct EnableOptions {
     pub lock_after: Option<u32>,
     pub saver_after: Option<u32>,
     pub off_after: Option<u32>,
+    /// Cinnamon: answers to the station, flares and session questions.
+    pub cinnamon: crate::cinnamon::Answers,
 }
 
 impl EnableOptions {
@@ -699,6 +720,11 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
                 d.join("quasar-earth-hyprlock.conf").display()
             );
         }
+        Desk::Cinnamon => {
+            crate::cinnamon::enable(opts.cinnamon, &sh_quote(&exe_checked()?))?;
+            start_daemon();
+            println!("\nThe wallpaper starts at every login (XDG autostart). Undo with `quasar-earth disable`.");
+        }
         Desk::Other => {
             start_daemon();
             println!(
@@ -730,6 +756,7 @@ pub fn disable(parts: crate::kde::Parts) -> Result<(), String> {
     set_opt_in(false);
     match d {
         Desk::Gnome | Desk::Plasma => {}
+        Desk::Cinnamon => crate::cinnamon::disable(),
         Desk::Hyprland => {
             // Leave harmless stubs instead of deleting: a `require`/`source`
             // line still in the user's config must never break Hyprland or

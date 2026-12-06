@@ -30,11 +30,12 @@ Release:        1%{?dist}
 Summary:        Animated ASCII Earth and Moon wallpaper in the Quasar palette
 # Program: MIT. Bundled data: Natural Earth (public domain), NASA SVS CGI Moon
 # Kit imagery (NASA media guidelines). Vendored crates: MIT/Apache-2.0/Zlib/
-# Unicode-3.0; EL9's bundled FreeType: FTL.
+# Unicode-3.0, and gethostname (via x11rb) Apache-2.0 only; EL9's bundled
+# FreeType: FTL.
 %if 0%{?rhel} && 0%{?rhel} < 10
-License:        MIT AND (MIT OR Apache-2.0) AND Unicode-3.0 AND Zlib AND FTL
+License:        MIT AND (MIT OR Apache-2.0) AND Apache-2.0 AND Unicode-3.0 AND Zlib AND FTL
 %else
-License:        MIT AND (MIT OR Apache-2.0) AND Unicode-3.0 AND Zlib
+License:        MIT AND (MIT OR Apache-2.0) AND Apache-2.0 AND Unicode-3.0 AND Zlib
 %endif
 URL:            https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
 Source0:        %{name}-%{version}.tar.xz

@@ -240,6 +240,29 @@ did (disables the extension, stops the wallpaper);
 on Plasma 6 (enable never ran, or ran with 0.2.5 or older) it changes
 nothing, exits with status 1 and prints how to turn each part off by hand.
 .TP
+.B session \fR\fIwayland\fR|\fIrestore\fR
+Cinnamon (Linux Mint): make the Wayland Cinnamon session the default from
+the next login, or put the recorded default back.
+Must run as root;
+.B enable
+and
+.B disable
+run it through
+.BR sudo (8)
+and it takes the user from
+.BR SUDO_UID .
+It records the user's remembered session (AccountsService
+.BR XSession )
+in
+.IR /var/lib/quasar\-earth/session\-backup/manifest ,
+sets it to the Wayland session, and writes the LightDM drop-in
+.I /etc/lightdm/lightdm.conf.d/90\-quasar\-earth.conf
+for users who never logged in.
+.B restore
+puts the old value back only if the session is still ours.
+Desktop settings are not touched: Cinnamon's X11 and Wayland sessions share
+them.
+.TP
 .B greeter \fR\fIenable\fR|\fIdisable\fR
 Set up or undo the login screen
 .RB ( kde\-greeter ,
@@ -477,7 +500,10 @@ Force the role instead of detecting it:
 .B auto
 (default),
 .B layer
-(layer shell: Hyprland and other wlroots compositors),
+(layer shell: Hyprland and other wlroots compositors, Cinnamon 6.8 on
+Wayland),
+.B x11
+(desktop windows on Cinnamon's X11 session),
 .B window
 (the window the GNOME extension shows),
 .B export
@@ -517,6 +543,26 @@ exists or no Hyprland configuration exists yet).
 Write
 .I quasar\-earth.conf
 (hyprlang, Hyprland older than 0.55).
+.SS enable options (Cinnamon)
+At a terminal,
+.B enable
+asks these questions; the options answer them without asking.
+Without a terminal and without the options, nothing is changed.
+.TP
+.BR \-\-station ", " \-\-no\-station
+Show the 1952 ring station and its ferry, or not
+.RB ( "[scene] station" ).
+.TP
+.BR \-\-flares ", " \-\-no\-flares
+Turn the hourly solar-flare download
+.RB ( quasar\-earth\-flares.timer )
+on or off.
+.TP
+.BR \-\-wayland ", " \-\-x11
+On an X11 session: make Wayland Cinnamon the default session from the next
+login (runs
+.B session wayland
+through sudo), or keep X11, where the X11 version animates the desktop.
 .SS enable and disable options (KDE Plasma, GNOME)
 .TP
 .B \-\-desktop
@@ -800,14 +846,20 @@ and
 use the network, through
 .BR curl (1);
 they send no location or identifier.
-The only part that runs as root is the opt-in login-screen helper
-.RB ( greeter ,
-started through
-.BR sudo );
-it renders from built-in data and writes only
+The only parts that run as root are the opt-in login-screen helper
+.RB ( greeter )
+and the Cinnamon session helper
+.RB ( session ),
+both started through
+.BR sudo .
+The greeter helper renders from built-in data and writes only
 .IR /var/lib/quasar\-earth ,
 its own drop-in or keyfile (Plasma Login Manager, GDM), or the SDDM theme's
 .IR theme.conf.user .
+The session helper writes only
+.I /var/lib/quasar\-earth/session\-backup
+and its own LightDM drop-in, and calls AccountsService for the invoking
+user.
 Signals are sent from pid files only after checking that
 .I /proc/<pid>/exe
 is the quasar-earth binary.
