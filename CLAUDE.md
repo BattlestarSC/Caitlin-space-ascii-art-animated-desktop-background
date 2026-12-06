@@ -15,7 +15,7 @@
   - Run `tools/ci-gnome-check.sh` if `gnome.rs`, the GDM code in `kde.rs`, the GNOME paths in `setup.rs`/`session.rs` or the extension's `metadata.json` changed. It needs dbus-daemon, dconf and GNOME's schemas (the CI step lists the packages); `--system` likewise only in a throwaway container (Docker `ubuntu:24.04` works).
 - **CI is the authority.**
   - After pushing, confirm the GitHub Actions run for that commit is green, through the GitHub tools. Then report it, with the run link. Work-branch pushes run CI only through their PR (pushes to `main` run it directly); without a PR, say that CI has not run.
-  - The owner's Actions minutes are limited: run every check locally first, batch commits, and push rarely.
+  - The repository is public, so standard runners are free, but a run takes ~20 minutes: run every check locally first and batch commits.
   - If a job fails, read its log before changing anything, and state the root cause.
 - **Workflow edits:**
   - Lint with `actionlint`.

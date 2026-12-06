@@ -2,8 +2,8 @@ name: CI
 
 on:
   # Branch pushes run CI on main only; work branches get it from their pull
-  # request, so a PR's commit is not built twice (Actions minutes are
-  # limited). Tags are handled by release.yml, which calls this workflow.
+  # request, so a PR's commit is not built twice. Tags are handled by
+  # release.yml, which calls this workflow.
   push:
     branches: [main]
   pull_request:
@@ -212,6 +212,62 @@ jobs:
         with:
           name: animated-space-background-deb-${{ matrix.tag }}
           path: /out/*.deb
+
+  mint:
+    # The Ubuntu debs on the Linux Mint team's images (linuxmintd): installs
+    # from Mint's own apt sources, `check`, and the X11 presenter under Xvfb
+    # with a Cinnamon session environment. No real Cinnamon/Muffin here.
+    name: Linux Mint ${{ matrix.mint }} (deb ${{ matrix.deb }})
+    needs: deb
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mint: "22.3", deb: "ubuntu-24.04" }
+          - { mint: "23", deb: "ubuntu-26.04" }
+    container: linuxmintd/mint${{ matrix.mint }}-amd64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: animated-space-background-deb-${{ matrix.deb }}
+          path: deb
+      - name: Install from Mint's apt sources
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          grep -rhs '^deb .*packages.linuxmint.com' /etc/apt/sources.list /etc/apt/sources.list.d/ \
+            || { echo "::error::not a Linux Mint image (no packages.linuxmint.com source)"; exit 1; }
+          apt-get update
+          apt-get install -y ./deb/animated-space-background_*_amd64.deb xvfb x11-utils
+          animated-space-background --version
+      - name: Check, then the X11 presenter as on X11 Cinnamon
+        run: |
+          mkdir -p -m 0700 /tmp/rt
+          export XDG_RUNTIME_DIR=/tmp/rt
+          animated-space-background check
+          Xvfb :99 -screen 0 1920x1080x24 >/dev/null 2>&1 &
+          sleep 2
+          export DISPLAY=:99 XDG_CURRENT_DESKTOP=X-Cinnamon XDG_SESSION_TYPE=x11
+          animated-space-background check | tee /tmp/check.log
+          grep -q 'run plan for this session: X11' /tmp/check.log \
+            || { echo "::error::Cinnamon on X11 did not choose the X11 presenter"; exit 1; }
+          timeout 12 animated-space-background run >/tmp/run.log 2>&1 &
+          rp=$!
+          sleep 9
+          w=$(xwininfo -root -tree | awk '/"animated-space-background"/ {print $1; exit}')
+          [ -n "$w" ] || { echo "::error::no desktop window"; cat /tmp/run.log; exit 1; }
+          xprop -id "$w" _NET_WM_WINDOW_TYPE | tee /tmp/type.log
+          grep -q _NET_WM_WINDOW_TYPE_DESKTOP /tmp/type.log \
+            || { echo "::error::window is not a desktop window"; exit 1; }
+          wait "$rp" || true
+          cat /tmp/run.log
+          grep -q 'X11 presenter on :99' /tmp/run.log
+      - name: Remove
+        run: apt-get remove -y animated-space-background
 
   rpm:
     name: rpm ${{ matrix.image }}

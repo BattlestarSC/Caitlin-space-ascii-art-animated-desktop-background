@@ -188,7 +188,7 @@ Packages: build them locally only in containers (Docker `almalinux:9|10`, `ubunt
 
 ## 5. CI and releases
 
-`.github/workflows/ci.yml` runs on pushes to `main`, PRs, manual dispatch, and `workflow_call` with an optional `ref` input. Pushes to work branches run nothing until a PR exists (owner's Actions minutes are limited, 2026-12-06): batch commits, and expect CI from the PR.
+`.github/workflows/ci.yml` runs on pushes to `main`, PRs, manual dispatch, and `workflow_call` with an optional `ref` input. Pushes to work branches run nothing until a PR exists: batch commits, and expect CI from the PR. The repository is public (2026-12-06), so standard GitHub-hosted runners cost no minutes; before that, minutes ran out and jobs were refused at start with a billing message, which is not a test failure.
 
 | Job | What it checks |
 |---|---|
@@ -196,6 +196,7 @@ Packages: build them locally only in containers (Docker `almalinux:9|10`, `ubunt
 | `msrv` | builds with 1.80, plain and with `bundled-freetype` |
 | `tarball` | vendored source tarball → artifact `animated-space-background-source` |
 | `deb` | Ubuntu 24.04 / 26.04, Debian 13: build **one** deb with every integration, install, smoke test → `animated-space-background-deb-<distro>` |
+| `mint` | the Ubuntu 24.04 deb on Linux Mint 22.3 and the 26.04 deb on Mint 23 (the Mint team's `linuxmintd/mint<ver>-amd64` images; Mint 23 is pre-release until it ships): install from Mint's apt sources, `check`, then the X11 presenter under Xvfb with `XDG_CURRENT_DESKTOP=X-Cinnamon` (plan X11, a `_NET_WM_WINDOW_TYPE_DESKTOP` window), remove. No Cinnamon/Muffin runs here. |
 | `rpm` | AlmaLinux 9/10, Rocky 9, CentOS Stream 10 → `animated-space-background-rpm-<distro>` |
 | `plasma-shader` | GPU vs CPU pixel identity; `tools/ci-hyprlock-check.sh` (hyprlock setup and `check --hyprlock`) |
 
@@ -241,7 +242,7 @@ These are facts from release coverage and Muffin's public source, not from a Min
   - `session::detect()` recognises `X-Cinnamon`: **X11** (no `WAYLAND_DISPLAY`, `DISPLAY` set) → `Plan::X11`, the X11 presenter (`src/x11.rs`); **Wayland** → `Plan::Layer`, the layer-shell daemon (Muffin 6.8 has wlr-layer-shell; **untested on Muffin**).
   - `src/x11.rs`: one `_NET_WM_WINDOW_TYPE_DESKTOP` window per RandR monitor (sticky, below, skip taskbar/pager, no decorations, **empty input shape** through XFIXES), asked to the bottom of the desktop layer so `nemo-desktop`'s transparent icon window stays above. Pixels go by core `PutImage` (no MIT-SHM: no shared mapping, no new `unsafe`), damage merged per cell row. Pauses while DPMS is off; no frame callbacks on X11, so it keeps ticking behind full-screen windows. Under Xvfb (no window manager) it draws correctly; ~10 MB per foreground step at 2560×1440 (the planet re-shades every `earth_step`), ~20 kB per tick otherwise. **Stacking under Muffin with nemo-desktop is untested.**
   - `enable` on Cinnamon (`src/cinnamon.rs`) asks: station (`[scene] station`), the hourly flare download (`animated-space-background-flares.timer`), and on X11 whether to make Wayland Cinnamon the default session (`--station/--no-station`, `--flares/--no-flares`, `--wayland/--x11` answer without asking). The session switch is the root helper `session wayland|restore` (through sudo; user from `SUDO_UID`): AccountsService `SetXSession` (LightDM prefers the user's remembered session over `user-session`) plus the drop-in `/etc/lightdm/lightdm.conf.d/90-animated-space-background.conf`, recorded first in `/var/lib/animated-space-background/session-backup/manifest`, 3-way restore by `disable`. The Wayland session's name is found in `/usr/share/wayland-sessions` (prefers `cinnamon-wayland`). **Not run on Mint**; AccountsService/LightDM behaviour is from their sources and docs.
-  - Still missing: a lock-screen still for cinnamon-screensaver (it shows `org.cinnamon.desktop.background`; setting that needs the gsettings backup/restore treatment and a refresher that works on X11), and a Mint CI job (skipped to save Actions minutes).
+  - Still missing: a lock-screen still for cinnamon-screensaver (it shows `org.cinnamon.desktop.background`; setting that needs the gsettings backup/restore treatment and a refresher that works on X11), and any test with real Cinnamon/Muffin: the CI `mint` job covers installing on Mint images and the X11 presenter under Xvfb only.
 - **Candidate architectures** (open item 3; recommendation in `docs/design/mint-cinnamon.md`):
   1. A Cinnamon extension (CJS, a gnome-shell 3.2 descendant) that expands the inherited `--role export` grid/atlas PNGs with a Clutter shader, as the Plasma plugin does. This works on X11 and Wayland alike, and the CPU-vs-GPU pixel-identity CI pattern carries over.
   2. The inherited layer-shell daemon, on Wayland sessions only.
