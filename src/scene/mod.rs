@@ -7,6 +7,7 @@
 pub mod earth;
 pub mod layout;
 pub mod planet;
+mod santa;
 pub mod sky;
 pub mod visitors;
 
@@ -799,6 +800,9 @@ impl Scene {
         let fc = fg.counts;
         counts = Counts { stars: sky_stars, milky_way: sky_mw, ..fc };
         planet::overlay(p, &v, l, t, &fg.cells, &fg.depth, &mut g, &mut counts);
+        if p.visitors {
+            santa::draw(t, p.seed, l, &mut g);
+        }
         if p.mode == Mode::Phosphor {
             phosphor(&mut g);
         }

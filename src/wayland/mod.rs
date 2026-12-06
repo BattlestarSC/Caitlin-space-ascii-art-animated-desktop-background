@@ -1117,7 +1117,7 @@ pub fn run(cfg: Config, opts: RunOptions) -> Result<(), String> {
     match opts.role {
         RoleKind::Layer | RoleKind::Overlay if layer_shell.is_none() => {
             return Err("this compositor does not support wlr-layer-shell. On GNOME the \
-                        quasar-earth-gnome extension starts the wallpaper; on KDE Plasma select the \
+                        quasar-earth GNOME extension starts the wallpaper; on KDE Plasma select the \
                         \"Quasar Earth\" wallpaper plugin. See `quasar-earth enable`."
                 .into())
         }

@@ -268,7 +268,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
         let r = (|| -> Result<(), String> {
             if !extension_installed() {
                 return Err(format!(
-                    "the {UUID} extension is not installed; install the quasar-earth-gnome package, log out and \
+                    "the {UUID} extension is not installed; install the quasar-earth package, log out and \
                      back in once, then run this again"
                 ));
             }
@@ -279,7 +279,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
             run(&["gnome-extensions", "enable", UUID]).map_err(|e| {
                 format!(
                     "{e}\nIf GNOME reports the extension as unknown, log out and back in once after installing \
-                     quasar-earth-gnome (GNOME discovers new extensions at login)."
+                     quasar-earth (GNOME discovers new extensions at login)."
                 )
             })
         })();

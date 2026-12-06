@@ -302,6 +302,7 @@ These are facts from release coverage and Muffin's public source, not from a Min
   - Sprites use only the atlas `ALPHABET` and palette tokens, are lit by the scene's sun, and stay out of the controls column.
   - The only user-facing trace is `[scene] visitors` (documented neutrally).
   - Every object must be public domain and office-appropriate. No franchise designs (Star Trek etc.), no agency logos, no disasters.
+- **Santa's sleigh** (`src/scene/santa.rs`, planet scene; owner's request, 2026-12-06): 18–25 December (UTC), twice a day for 30 minutes, at hashed times in each half of the UTC day, riding left or right across the top sky. Deliberately huge (about half the screen wide; it may overlap the planet's top and is drawn in front). Four reindeer (the lead one's nose glows, HDR), Santa, sack, sleigh and a sparkle trail, filled by coverage into the atlas alphabet and palette tokens. Off only with `[scene] visitors = false`. Not in `--help`, the man pages or the user docs: keep it that way.
 - **Hidden modes** (`scene::Mode`): `phosphor` (classic scene in monochrome GREEN) and the moments `sputnik`, `gagarin`, `earthrise`, `apollo11`, `bluemarble`.
   - A moment is real-mode lighting on that date at the current UTC time of day (`Mode::astro_time`), with synthetic clouds and its visitor every 20 min.
   - They are accepted by `--mode`, `mode = …` and `quasar-earth mode …`, but are absent from `--help`, the docs and the parse error message. Keep them that way.

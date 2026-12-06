@@ -28,7 +28,7 @@ echo $XDG_SESSION_TYPE       # wayland
 
 ## 2. Install
 
-Install `quasar-earth` and `quasar-earth-gnome` ([install.md](install.md)), then **log out and back in once**. GNOME Shell only discovers newly installed extensions at login. Then check:
+Install `quasar-earth` (on EL also `quasar-earth-gnome`; [install.md](install.md)), then **log out and back in once**. GNOME Shell only discovers newly installed extensions at login. Then check:
 
 ```bash
 gnome-extensions info quasar-earth@battlestarsc.github.io    # State: INACTIVE / DISABLED is fine at this point

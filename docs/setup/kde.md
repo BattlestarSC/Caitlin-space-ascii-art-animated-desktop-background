@@ -49,7 +49,7 @@ On a **Plasma X11 session** the plugin loads but the daemon cannot read monitor 
 
 ## 2. Install
 
-Install `quasar-earth` and `quasar-earth-plasma` as described in [install.md](install.md):
+Install `quasar-earth` (on EL also `quasar-earth-plasma`) as described in [install.md](install.md):
 
 - **EL:** enable EPEL and CRB first.
 - **Debian/Ubuntu:** the package pulls in the QML modules it needs (`qml6-module-qtquick`, `qml6-module-qtcore`, `qml6-module-qt-labs-folderlistmodel`).

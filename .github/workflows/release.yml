@@ -112,14 +112,14 @@ jobs:
           cat > notes.md <<EOF
           Animated ASCII Earth and Moon wallpaper in the Quasar palette.
 
-          **Pick the files for your system** (main package, plus the integration for your desktop):
+          **Pick the files for your system** (Debian/Ubuntu/Mint: one package; EL: main package plus the integration for your desktop):
 
           | System | Files |
           |---|---|
           | EL 10 (RHEL, Alma, Rocky, Stream) | \`quasar-earth-${v}-1.el10.x86_64.rpm\` + \`-hyprland\` / \`-plasma\` / \`-gnome\` \`.el10.noarch.rpm\` |
           | EL 9 | \`quasar-earth-${v}-1.el9.x86_64.rpm\` + \`-hyprland\` / \`-plasma\` \`.el9.noarch.rpm\` (GNOME 40: static fallback) |
-          | Ubuntu 26.04 | \`*_ubuntu-26.04_*.deb\` |
-          | Ubuntu 24.04 | \`*_ubuntu-24.04_*.deb\` (GNOME 46 / Plasma 5: static fallback; Hyprland fully supported) |
+          | Ubuntu 26.04, Linux Mint 23 | \`*_ubuntu-26.04_*.deb\` |
+          | Ubuntu 24.04, Linux Mint 22.x | \`*_ubuntu-24.04_*.deb\` (GNOME 46 / Plasma 5: static fallback; Cinnamon and Hyprland animated) |
           | Debian 13 | \`*_debian-13_*.deb\` |
           | From source | \`quasar-earth-${v}.tar.xz\` (vendored crates; builds offline) |
 

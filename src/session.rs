@@ -80,6 +80,11 @@ pub fn detect_autostart() -> Plan {
     }
 }
 
+/// The session is Cinnamon (Linux Mint).
+pub fn is_cinnamon() -> bool {
+    desktops().iter().any(|x| x == "x-cinnamon" || x == "cinnamon")
+}
+
 pub fn detect() -> Plan {
     let d = desktops();
     let has = |n: &str| d.iter().any(|x| x == n);

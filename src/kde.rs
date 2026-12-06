@@ -1014,11 +1014,12 @@ fn gdm_enable(root: &Path) -> Result<(), String> {
     let style = gdm_style(root, crate::session::gnome_shell_major())?;
     if style == GdmStyle::Extension {
         let meta = root.join("usr/share/gnome-shell/extensions").join(crate::setup::GNOME_UUID).join("metadata.json");
-        let text = std::fs::read_to_string(&meta)
-            .map_err(|e| format!("{}: {e} (install the quasar-earth-gnome package)", meta.display()))?;
+        let text = std::fs::read_to_string(&meta).map_err(|e| {
+            format!("{}: {e} (install the quasar-earth package; on EL, quasar-earth-gnome)", meta.display())
+        })?;
         if !text.contains("\"gdm\"") {
             return Err(format!(
-                "{} does not allow the login screen (\"gdm\" session mode); update quasar-earth-gnome to this version",
+                "{} does not allow the login screen (\"gdm\" session mode); update the quasar-earth package (EL: quasar-earth-gnome) to this version",
                 meta.display()
             ));
         }

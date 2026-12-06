@@ -13,3 +13,6 @@ usr/share/doc/quasar-earth/setup
 usr/share/man/man1/quasar-earth.1
 usr/share/man/man5/quasar-earth-config.5
 usr/share/man/man7/quasar-earth-setup.7
+usr/share/gnome-shell/extensions/quasar-earth@battlestarsc.github.io
+usr/share/plasma/wallpapers/com.github.battlestarsc.quasarearth
+usr/share/quasar-earth/hyprland

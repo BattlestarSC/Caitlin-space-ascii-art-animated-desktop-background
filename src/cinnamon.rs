@@ -337,6 +337,14 @@ pub fn enable(a: Answers, exe: &str) -> Result<(), String> {
             println!("Keeping X11.");
         }
     }
+    println!(
+        "\nWhat runs where (chosen again at every login, so switching sessions needs no new setup):\n  \
+         X11 session:     the X11 version (desktop windows behind your icons)\n  \
+         Wayland session: the layer-shell wallpaper (Cinnamon 6.8+); without layer shell,\n                   \
+         the X11 version through XWayland\n\
+         This session: {}.",
+        if x11 { "X11" } else { "Wayland" }
+    );
     Ok(())
 }
 

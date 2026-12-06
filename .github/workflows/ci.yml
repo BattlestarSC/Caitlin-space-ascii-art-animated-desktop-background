@@ -176,7 +176,17 @@ jobs:
           for page in man1/quasar-earth.1 man5/quasar-earth-config.5 man7/quasar-earth-setup.7; do
             dpkg -c /build/quasar-earth_*_amd64.deb | grep -q "usr/share/man/$page.gz" || { echo "::error::$page missing from the deb"; exit 1; }
           done
-          apt-get install -y /build/quasar-earth_*_amd64.deb /build/quasar-earth-hyprland_*_all.deb
+          # One package for every desktop: the GNOME extension, the Plasma
+          # plugin and the Hyprland examples are in it.
+          for f in usr/share/gnome-shell/extensions/quasar-earth@battlestarsc.github.io/metadata.json \
+                   usr/share/plasma/wallpapers/com.github.battlestarsc.quasarearth/metadata.json \
+                   usr/share/quasar-earth/hyprland; do
+            dpkg -c /build/quasar-earth_*_amd64.deb | grep -q "\./$f" || { echo "::error::$f missing from the deb"; exit 1; }
+          done
+          if ls /build/*.deb | grep -v -e '/quasar-earth_' -e '-dbgsym_'; then
+            echo "::error::expected a single quasar-earth deb"; exit 1
+          fi
+          apt-get install -y /build/quasar-earth_*_amd64.deb
           XDG_RUNTIME_DIR=/tmp quasar-earth check
           # User units are opt-in: installing must not enable them for anyone.
           if ls /etc/systemd/user/*/quasar-earth* 2>/dev/null; then
@@ -184,9 +194,7 @@ jobs:
           fi
           test -f /usr/lib/systemd/user/quasar-earth-clouds.timer
           test -f /usr/lib/systemd/user/quasar-earth-flares.timer
-          apt-get install -s /build/quasar-earth-gnome_*_all.deb || echo "gnome package not installable on ${{ matrix.image }} (needs GNOME >= 47)"
-          apt-get install -s /build/quasar-earth-plasma_*_all.deb || echo "plasma package not installable on ${{ matrix.image }} (needs Plasma 6)"
-          apt-get remove -y quasar-earth quasar-earth-hyprland
+          apt-get remove -y quasar-earth
       - name: Name packages by distribution
         run: |
           # Every distro builds e.g. quasar-earth_<ver>-1_amd64.deb; add the

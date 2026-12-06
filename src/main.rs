@@ -412,7 +412,20 @@ fn cmd_run(a: Args) -> Result<(), String> {
             return Ok(());
         }
     };
-    wayland::run(cfg, wayland::RunOptions { role, config_path: a.config.clone(), mode: a.mode })
+    // Cinnamon on Wayland before 6.8 (Mint 22.x) has no wlr-layer-shell: draw
+    // through XWayland with the X11 version instead of showing nothing.
+    let fallback = role == wayland::RoleKind::Layer
+        && session::is_cinnamon()
+        && std::env::var_os("DISPLAY").is_some()
+        && a.role.as_deref().map_or(true, |r| r == "auto");
+    let backup = fallback.then(|| cfg.clone());
+    match wayland::run(cfg, wayland::RunOptions { role, config_path: a.config.clone(), mode: a.mode }) {
+        Err(e) if e.contains("wlr-layer-shell") && backup.is_some() => {
+            eprintln!("quasar-earth: this Cinnamon has no layer shell; using the X11 version through XWayland");
+            x11::run(backup.unwrap(), a.config.clone(), a.mode)
+        }
+        r => r,
+    }
 }
 
 /// Hidden: publish one grid (Plasma transport) for a size/time; used by tests.

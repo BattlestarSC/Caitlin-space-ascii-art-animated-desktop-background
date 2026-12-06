@@ -21,9 +21,13 @@
 
 ## 1. Packages
 
+**Debian, Ubuntu, Linux Mint: one package.** `quasar-earth` holds everything: the program (with both its Wayland and X11 presenters), man pages, the XDG autostart entry, the optional systemd user units (wallpaper, cloud and solar-flare downloads), the GNOME Shell 47–50 extension, the Plasma 6 wallpaper plugin and the Hyprland / hyprlock / hypridle examples (`/usr/share/quasar-earth/hyprland/`). Install it, then run `quasar-earth enable` in your desktop session: it asks its questions and sets up what your session needs (on Cinnamon: the X11 version on X11, the layer-shell daemon on Wayland). The Plasma plugin needs Qt 6 QML modules that Plasma 6 normally has; they are listed as Suggests.
+
+**EL (RPM):** still split:
+
 | Package | Contents | Install when |
 |---|---|---|
-| `quasar-earth` | the program, man pages, XDG autostart entry, optional systemd user units (wallpaper, real-mode cloud download), docs | always |
+| `quasar-earth` | the program, man pages, XDG autostart entry, optional systemd user units, docs | always |
 | `quasar-earth-hyprland` | Hyprland / hyprlock / hypridle examples in `/usr/share/quasar-earth/hyprland/` | Hyprland, other wlroots compositors |
 | `quasar-earth-plasma` | Plasma 6 wallpaper plugin | KDE Plasma 6 |
 | `quasar-earth-gnome` | GNOME Shell 47–50 extension | GNOME 47+ |
@@ -38,24 +42,23 @@ Every [release](https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated
 |---|---|
 | EL 9 (RHEL, AlmaLinux, Rocky, Oracle) | `quasar-earth-<ver>-1.el9.x86_64.rpm`, `-hyprland`, `-plasma` (`.noarch.rpm`) |
 | EL 10 (also CentOS Stream 10) | `quasar-earth-<ver>-1.el10.x86_64.rpm`, `-hyprland`, `-plasma`, `-gnome` |
-| Ubuntu 26.04 | `quasar-earth_<ver>-1_ubuntu-26.04_amd64.deb`, `-hyprland`, `-plasma`, `-gnome` (`_all.deb`) |
-| Ubuntu 24.04 | `quasar-earth_<ver>-1_ubuntu-24.04_amd64.deb`, `-hyprland`. The `-gnome` and `-plasma` debs are attached but **do not install** there, because 24.04 has GNOME 46 and Plasma 5. |
-| Debian 13 | `quasar-earth_<ver>-1_debian-13_amd64.deb`, `-hyprland`, `-plasma`, `-gnome` |
+| Ubuntu 26.04, Linux Mint 23 | `quasar-earth_<ver>-1_ubuntu-26.04_amd64.deb` |
+| Ubuntu 24.04, Linux Mint 22.x | `quasar-earth_<ver>-1_ubuntu-24.04_amd64.deb` (GNOME 46 and Plasma 5 get the static fallback; the extension and plugin files are present but unused there) |
+| Debian 13 | `quasar-earth_<ver>-1_debian-13_amd64.deb` |
 | any | `quasar-earth-<ver>.tar.xz` (source with vendored crates, builds offline), `SHA256SUMS` |
 
-Download the main package and the one for your desktop into an empty directory, then verify them:
+Download the package for your distribution (EL: the main package and the one for your desktop) into an empty directory, then verify:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS
 ```
 
-You can also download from the command line, here for 0.2.7 on Ubuntu 26.04 with GNOME:
+You can also download from the command line, here for 0.2.7 on Ubuntu 26.04 / Mint 23:
 
 ```bash
 VER=0.2.7 DIST=ubuntu-26.04
 base=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background/releases/download/v$VER
 curl -L -O "$base/quasar-earth_${VER}-1_${DIST}_amd64.deb" \
-        -O "$base/quasar-earth-gnome_${VER}-1_${DIST}_all.deb" \
         -O "$base/SHA256SUMS"
 ```
 
@@ -72,17 +75,19 @@ sudo dnf install ./quasar-earth-*.rpm
 - **Hyprland** is not part of EL or EPEL. Third-party COPR repositories have it; this project does not vet or endorse them.
 - **SELinux** (enforcing, targeted or MLS) needs no extra steps and no policy module. To verify that there are no denials, see [TESTING.md](../TESTING.md#selinux-el-910).
 
-### Debian 13 / Ubuntu 24.04+
+### Debian 13 / Ubuntu 24.04+ / Linux Mint 22–23
 
 ```bash
-sudo apt install ./quasar-earth*.deb
+sudo apt install ./quasar-earth_*.deb
+quasar-earth enable        # in your desktop session, as yourself
 ```
 
-`apt` needs the `./` to treat the arguments as files. The Plasma package pulls in the QML modules it needs (`qml6-module-qtquick`, `qml6-module-qtcore`, `qml6-module-qt-labs-folderlistmodel`).
+`apt` needs the `./` to treat the argument as a file. On KDE Plasma 6, the plugin needs `qml6-module-qtquick`, `qml6-module-qtcore` and `qml6-module-qt-labs-folderlistmodel`. Plasma normally has the first two; `sudo apt install qml6-module-qt-labs-folderlistmodel` if `quasar-earth check` or the wallpaper dialog complains.
 
 | Release | GNOME / Plasma | Result |
 |---|---|---|
-| Ubuntu 26.04, Debian 13 | GNOME 50 / 48, Plasma 6 | full animation everywhere |
+| Ubuntu 26.04, Debian 13, Mint 23 | GNOME 50 / 48, Plasma 6, Cinnamon 6.8 | full animation everywhere |
+| Linux Mint 22.x | Cinnamon 6.6 | animated on X11 (the X11 version); Wayland Cinnamon there is experimental (falls back to the X11 version through XWayland) |
 | Ubuntu 24.04 | GNOME 46, Plasma 5.27 | refreshed stills on GNOME and Plasma, with the same `enable` setup (idle chain, login screen, backups); Hyprland and other wlroots compositors fully supported |
 
 `curl` is a recommended dependency of both the RPM and deb packages. Only real mode's opt-in cloud download uses it. `dconf`, the glib tools and `dbus-send` are recommended too (`dconf-cli`, `libglib2.0-bin`, `dbus-bin`; EL: `dconf`, `glib2`, `dbus-tools`): `enable` and `disable` use them on GNOME and KDE. Default GNOME and KDE installs already have them.
@@ -191,7 +196,7 @@ sudo dnf remove 'quasar-earth*'
 ```
 
 ```bash
-sudo apt remove quasar-earth quasar-earth-hyprland quasar-earth-plasma quasar-earth-gnome
+sudo apt remove quasar-earth
 ```
 
 

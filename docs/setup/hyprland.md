@@ -48,7 +48,7 @@ The Hyprland *ecosystem* tools did **not** move to Lua. `hyprlock.conf`, `hyprid
 
 ## 2. Install
 
-Install `quasar-earth` and `quasar-earth-hyprland` (examples and snippets) for your distribution as described in [install.md](install.md). Then check:
+Install `quasar-earth` (on EL also `quasar-earth-hyprland`, the examples and snippets) for your distribution as described in [install.md](install.md). Then check:
 
 ```bash
 quasar-earth check
