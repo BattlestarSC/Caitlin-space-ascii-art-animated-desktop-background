@@ -1,6 +1,6 @@
 # Scene concepts: the blue ringed planet
 
-Status: **for evaluation**. Nothing here is implemented in `src/`. The concepts exist so the owner can steer composition and style before any Rust is written.
+Status: **decided** on 2026-12-05: concept **B plus the station**, implemented in `src/scene/planet.rs` (see the [README](../../README.md) preview and AGENTS.md §1). These renders and the questions below are kept as the design record; questions 1–7 are answered by that decision and by the built scene, question 8 (lock-screen area) is still open.
 
 ![contact sheet](contact-sheet.png)
 
