@@ -4,7 +4,7 @@ Status: **new and not yet run on a Mint machine.** Everything below has been tes
 
 ## 1. Install
 
-Mint is Ubuntu-based, so the Ubuntu package fits: the 24.04 build for Mint 22.x, the 26.04 build for Mint 23. See [install.md](install.md).
+Mint is Ubuntu-based, so the Ubuntu package fits: the 24.04 build for Mint 22.x, the 26.04 build for Mint 23. The [README](../../README.md#install-on-linux-mint) walks through download, install and setup step by step for new Linux users; [install.md](install.md) has the reference details.
 
 ## 2. Turn it on
 
@@ -24,6 +24,18 @@ It asks:
 To answer without questions: `animated-space-background enable --mode classic --station --flares --x11`. The options are `--station`/`--no-station`, `--flares`/`--no-flares` and `--wayland`/`--x11`.
 
 The wallpaper then starts at every login (XDG autostart) and right away.
+
+### The station later
+
+`enable --station` or `--no-station` changes only that setting (`[scene] station` in `~/.config/animated-space-background/config.toml`; editing the file works too). If the wallpaper is already running, `enable` does not reload it, so apply the change with
+
+```bash
+pkill -HUP -f '^([^ ]*/)?animated-space-background run'
+```
+
+or log out and in. The long pattern is needed because the kernel shortens process names to 15 characters, so `pkill animated-space-background` matches nothing.
+
+The station circles the planet below the rings every 3 hours and is hidden behind it for part of each orbit; the ferry docks 1–3 times per UTC day at random times.
 
 ## 3. X11 or Wayland
 
