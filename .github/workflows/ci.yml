@@ -1,8 +1,11 @@
 name: CI
 
 on:
+  # Branch pushes run CI on main only; work branches get it from their pull
+  # request, so a PR's commit is not built twice (Actions minutes are
+  # limited). Tags are handled by release.yml, which calls this workflow.
   push:
-    branches: ["**"]   # tags are handled by release.yml, which calls this workflow
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:

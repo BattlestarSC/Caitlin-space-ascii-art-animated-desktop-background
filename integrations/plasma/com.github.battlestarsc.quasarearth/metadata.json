@@ -11,7 +11,7 @@
         "Id": "com.github.battlestarsc.quasarearth",
         "License": "MIT",
         "Name": "Quasar Earth",
-        "Version": "0.2.7",
+        "Version": "0.1.0",
         "Website": "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

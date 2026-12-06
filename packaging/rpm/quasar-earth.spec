@@ -25,7 +25,7 @@
 %{!?qsb: %global qsb %{_libdir}/qt6/bin/qsb}
 
 Name:           quasar-earth
-Version:        0.2.7
+Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Animated ASCII Earth and Moon wallpaper in the Quasar palette
 # Program: MIT. Bundled data: Natural Earth (public domain), NASA SVS CGI Moon
@@ -179,47 +179,9 @@ cargo test --release --frozen --offline %{cargo_features}
 %{_datadir}/quasar-earth/hyprland/
 
 %changelog
-* Sat Dec 05 2026 Quasar Earth packagers - 0.2.7-1
-- Full GNOME (40-50) and Plasma 5 setup: idle chain, still or extension, backups and merging restore; GDM login screen (opt-in); 'greeter' replaces 'kde-greeter' (alias kept)
-
-* Sat Dec 05 2026 Quasar Earth packagers - 0.2.6-1
-- KDE Plasma 6: enable/disable set up the desktop, lock screen idle chain and login screen, with backups and a merging restore
-- Plasma: wallpaper no longer freezes after an in-session daemon restart; font_scale reloads update the plugin's atlas
-
-* Thu Dec 03 2026 Quasar Earth packagers - 0.2.5-1
-- Publishes the 0.2.2 to 0.2.4 changes (man pages, visitors); none of
-  them was released as packages
-- tools/bump-version.sh sets every version site; cargo test checks
-  that they agree
-
-* Thu Dec 03 2026 Quasar Earth packagers - 0.2.3-1
-- Very rarely, a small piece of space history crosses the sky
-  ([scene] visitors = false turns it off)
-- Includes the 0.2.2 man pages (0.2.2 was not released)
-
-* Wed Dec 02 2026 Quasar Earth packagers - 0.2.2-1
-- Man pages: quasar-earth(1), quasar-earth-config(5), quasar-earth-setup(7);
-  cargo test checks they cover every command, option and config key
-
-* Wed Dec 02 2026 Quasar Earth packagers - 0.2.1-1
-- hyprlock: adaptive lock-screen refresh ([lock]): a new frame every
-  second on mains power at low load, every 10 s otherwise; check
-  --hyprlock reports the decision and flags a stale reload_time
-- Docs: rewritten README and guides; new upgrading and troubleshooting
-  pages
-
-* Tue Dec 01 2026 Quasar Earth packagers - 0.2.0-1
-- Real mode (opt-in): real sun and day/night, real Moon phase, city
-  lights and moonlight on the night side, real cloud cover from NOAA via
-  the opt-in hourly quasar-earth-clouds.timer
-- enable asks which version to set up; quasar-earth mode switches it
-- hyprlock: one background block for every monitor
-- Debian: user units are no longer enabled for every user
-
-* Sun Nov 29 2026 Quasar Earth packagers - 0.1.1-1
-- hyprlock: one background block for every monitor (no display names);
-  frame --size auto; check --hyprlock diagnostics
-- Release workflow fixes; MIT licence; privacy cleanup
-
-* Wed Nov 25 2026 Quasar Earth packagers - 0.1.0-1
-- Initial package
+* Sun Dec 06 2026 Quasar Earth packagers - 0.1.0-1
+- First release of the Caitlin space fork of quasar-earth 0.2.7: a blue
+  ringed planet with moons, comets, an optional von Braun station with a
+  docking ferry, and aurorae from NASA DONKI solar-flare data.
+- Linux Mint Cinnamon: X11 presenter, layer-shell on Wayland, interactive
+  enable. Gentoo packaging dropped.

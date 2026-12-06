@@ -10,7 +10,7 @@ An animated ASCII-art wallpaper, lock-screen background and screensaver: a blue,
 
 | Part | State |
 |---|---|
-| Code | `quasar-earth` 0.2.7, forked without Gentoo. It still builds and installs as `quasar-earth` (the rename is pending). |
+| Code | Version 0.1.0, forked from `quasar-earth` 0.2.7 without Gentoo. It still builds and installs as `quasar-earth` (the rename is pending). |
 | Scene | **The blue ringed planet** (concept B plus the station) is the default: spinning planet with procedurally drifting gas bands and storms, rings, three moons, comets, the Earth version's camera motion and sun, and with `[scene] station = true` the von Braun wheel with a ferry that docks 1–3 times a day. The Earth scene stays available as `[scene] kind = "earth"`. |
 | Solar flares | `quasar-earth fetch-flares` reads NASA DONKI; the planet shows an aurora for each recent Earth-facing flare (C class and up by default). Opt-in hourly timer: `systemctl --user enable --now quasar-earth-flares.timer`. |
 | Linux Mint / Cinnamon | Built, **not yet run on Mint**: an X11 version (desktop windows behind the icons) and the layer-shell daemon on Wayland; `quasar-earth enable` asks about the station, the flare download and, on X11, whether to make Wayland Cinnamon the default session without touching your settings. Guide: [docs/setup/cinnamon.md](docs/setup/cinnamon.md). The lock screen still shows the normal background. |

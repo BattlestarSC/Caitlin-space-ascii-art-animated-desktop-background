@@ -35,6 +35,15 @@ A package upgrade never touches your settings (`~/.config/quasar-earth/`) or the
 
 Apply every section between your old version and the new one.
 
+### From upstream quasar-earth 0.2.7 → this fork's 0.1.0
+
+This fork restarts its version numbers at 0.1.0 but still uses the package name `quasar-earth` (the rename is pending).
+
+- **apt and dnf see 0.1.0 as a downgrade** from upstream's 0.2.7. Install the file explicitly: `sudo apt install --allow-downgrades ./quasar-earth_0.1.0-*.deb` (EL: `sudo dnf downgrade ./quasar-earth*.rpm`).
+- **Debian/Ubuntu/Mint: one package now.** It replaces `quasar-earth-gnome`, `-plasma` and `-hyprland`, which apt removes.
+- **The default picture is now the blue ringed planet.** To keep the Earth: `[scene] kind = "earth"` in `~/.config/quasar-earth/config.toml`. Your other settings keep working.
+- **Linux Mint / Cinnamon:** run `quasar-earth enable` once; see [cinnamon.md](cinnamon.md).
+
 ### 0.2.6 → 0.2.7: GNOME and Plasma 5 setup helpers
 
 - **GNOME 47–50:** the extension's metadata changed (it may now run on the GDM login screen). Log out and back in once so GNOME Shell loads it.

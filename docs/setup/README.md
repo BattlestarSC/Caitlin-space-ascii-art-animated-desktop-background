@@ -1,6 +1,6 @@
 # quasar-earth documentation
 
-> **Fork status.** These guides describe the inherited `quasar-earth` 0.2.7 code (Earth scene; GNOME, KDE, Hyprland). They are not yet about the new ringed-planet scene or Linux Mint: there is no Cinnamon guide because there is no Cinnamon integration yet. See the repository [README](../../README.md) and [AGENTS.md](../../AGENTS.md) §0.
+> **Fork status (0.1.0).** The default picture is the blue ringed planet; Linux Mint has its own guide ([cinnamon.md](cinnamon.md)). The GNOME, KDE and Hyprland guides come from upstream quasar-earth and still describe the Earth where they show pictures; the setup steps are the same. See the repository [README](../../README.md) and [AGENTS.md](../../AGENTS.md) §0.
 
 Start with **Install**, then the guide for your desktop. Everything else is reference.
 

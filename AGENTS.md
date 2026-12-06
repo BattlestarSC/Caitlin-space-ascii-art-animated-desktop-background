@@ -188,14 +188,14 @@ Packages: build them locally only in containers (Docker `almalinux:9|10`, `ubunt
 
 ## 5. CI and releases
 
-`.github/workflows/ci.yml` runs on branch pushes, PRs, manual dispatch, and `workflow_call` with an optional `ref` input.
+`.github/workflows/ci.yml` runs on pushes to `main`, PRs, manual dispatch, and `workflow_call` with an optional `ref` input. Pushes to work branches run nothing until a PR exists (owner's Actions minutes are limited, 2026-12-06): batch commits, and expect CI from the PR.
 
 | Job | What it checks |
 |---|---|
 | `rust` | fmt, clippy `-D warnings`, tests, parity; KDE `enable`/`disable` (Plasma 6 and 5) end to end with a stubbed session, plus the root login-screen helper against fake SDDM / Plasma Login Manager setups (`tools/ci-kde-check.sh --system`); GNOME `enable`/`disable` on a real dconf service and GNOME's schemas, plus GDM keyfiles compiled into real databases (`tools/ci-gnome-check.sh --system`) |
 | `msrv` | builds with 1.80, plain and with `bundled-freetype` |
 | `tarball` | vendored source tarball → artifact `quasar-earth-source` |
-| `deb` | Ubuntu 24.04 / 26.04, Debian 13: build, install, smoke test → `quasar-earth-deb-<distro>` |
+| `deb` | Ubuntu 24.04 / 26.04, Debian 13: build **one** deb with every integration, install, smoke test → `quasar-earth-deb-<distro>` |
 | `rpm` | AlmaLinux 9/10, Rocky 9, CentOS Stream 10 → `quasar-earth-rpm-<distro>` |
 | `plasma-shader` | GPU vs CPU pixel identity; `tools/ci-hyprlock-check.sh` (hyprlock setup and `check --hyprlock`) |
 
@@ -203,7 +203,7 @@ Packages: build them locally only in containers (Docker `almalinux:9|10`, `ubunt
 
 `.github/workflows/release.yml`:
 
-- **Triggers:** a `v*` tag push (including a release created in the web UI), or a manual run started **from the tag** ("Use workflow from" → Tags). A manual run from a branch is refused: a branch's newer CI would test the older tagged source (release run 3 failed that way). Tags created before 0.1.1 have no manual trigger.
+- **Triggers:** a `v*` tag push (including a release created in the web UI), or a manual run started **from the tag** ("Use workflow from" → Tags). A manual run from a branch is refused: a branch's newer CI would test the older tagged source (release run 3 failed that way). (Upstream's tags before its 0.1.1 had no manual trigger; this fork starts at 0.1.0 with it.)
 - **Steps:**
   1. Checks the tag against `Cargo.toml` **at the tagged commit**.
   2. Runs the whole CI on that tag.

@@ -53,10 +53,10 @@ Download the package for your distribution (EL: the main package and the one for
 sha256sum --ignore-missing -c SHA256SUMS
 ```
 
-You can also download from the command line, here for 0.2.7 on Ubuntu 26.04 / Mint 23:
+You can also download from the command line, here for 0.1.0 on Ubuntu 26.04 / Mint 23:
 
 ```bash
-VER=0.2.7 DIST=ubuntu-26.04
+VER=0.1.0 DIST=ubuntu-26.04
 base=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background/releases/download/v$VER
 curl -L -O "$base/quasar-earth_${VER}-1_${DIST}_amd64.deb" \
         -O "$base/SHA256SUMS"
@@ -210,9 +210,9 @@ The `Release` workflow (`.github/workflows/release.yml`) attaches the packages. 
 
 | How | What happens |
 |---|---|
-| `git tag -a v0.2.7 -m "quasar-earth 0.2.7" && git push origin v0.2.7` | The workflow creates the release with the files and install notes. |
-| GitHub web UI → *Releases* → *Draft a new release* → new tag `v0.2.7` → *Publish* | The release appears at once with only GitHub's automatic "Source code" archives. The tag push starts the workflow, and the packages, tarball and `SHA256SUMS` are added about 7 minutes later. Your title and text are kept; the install table is added below them. |
-| *Actions* → *Release* → *Run workflow*, with **Use workflow from** set to the tag (*Tags* → `v0.2.7`) | Rebuilds and re-attaches the files for an existing tag, replacing files with the same names. Use it if a run failed or the files were deleted. Starting it from a branch is refused, because the tests must come from the tagged commit. |
+| `git tag -a v0.1.0 -m "quasar-earth 0.1.0" && git push origin v0.1.0` | The workflow creates the release with the files and install notes. |
+| GitHub web UI → *Releases* → *Draft a new release* → new tag `v0.1.0` → *Publish* | The release appears at once with only GitHub's automatic "Source code" archives. The tag push starts the workflow, and the packages, tarball and `SHA256SUMS` are added about 7 minutes later. Your title and text are kept; the install table is added below them. |
+| *Actions* → *Release* → *Run workflow*, with **Use workflow from** set to the tag (*Tags* → `v0.1.0`) | Rebuilds and re-attaches the files for an existing tag, replacing files with the same names. Use it if a run failed or the files were deleted. Starting it from a branch is refused, because the tests must come from the tagged commit. |
 
 Rules:
 
