@@ -1,0 +1,34 @@
+# ~/.config/hypr/hypridle.conf — idle chain with the animated-space-background screensaver.
+# hypridle keeps its own hyprlang config (it did not move to Lua); the
+# `hyprctl dispatch` arguments below are Lua because Hyprland >= 0.55 expects
+# hl.dsp.* expressions there (older Hyprland: `hyprctl dispatch dpms off|on`).
+# Start hypridle from hyprland.lua:  hl.exec_cmd("hypridle")  inside hyprland.start.
+
+general {
+    lock_cmd = pidof hyprlock || hyprlock          # `loginctl lock-session` runs this
+    before_sleep_cmd = loginctl lock-session        # lock before suspend
+    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'  # screens on after resume
+}
+
+# 1. Screensaver after 5 minutes. Any key, click, scroll or mouse movement
+#    dismisses it; on-resume also stops it if hypridle sees activity first.
+listener {
+    timeout = 300
+    on-timeout = animated-space-background screensaver
+    on-resume = pkill -TERM -f '^([^ ]*/)?animated-space-background screensaver'
+}
+
+# 2. Lock after 10 minutes. hyprlock covers the screensaver; unlocking shows
+#    the desktop again (the screensaver exits on the unlock keystrokes).
+listener {
+    timeout = 600
+    on-timeout = loginctl lock-session
+}
+
+# 3. Displays off after 15 minutes. animated-space-background idles automatically while
+#    outputs are off (no frame callbacks).
+listener {
+    timeout = 900
+    on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })'
+    on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'
+}

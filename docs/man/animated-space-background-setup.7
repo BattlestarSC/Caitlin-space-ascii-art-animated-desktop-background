@@ -1,0 +1,493 @@
+.\" Manual page for animated-space-background-setup(7): desktop integration overview.
+.\" The long-form guides are docs/setup/*.md (installed in
+.\" /usr/share/doc/animated-space-background/setup/); keep this page consistent with them.
+.TH ANIMATED-SPACE-BACKGROUND-SETUP 7 2026-12-06 "animated-space-background 0.1.0" "Miscellaneous"
+.nh
+.SH NAME
+animated-space-background-setup \- setting up animated-space-background on GNOME, KDE Plasma, Hyprland and other Wayland compositors
+.SH DESCRIPTION
+This page summarises how
+.BR animated-space-background (1)
+fits into each desktop, what
+.B "animated\-space\-background enable"
+changes, and how the lock screen, screensaver and real mode are wired up.
+The full guides, with every step explained, are in
+.IR /usr/share/doc/animated\-space\-background/setup/ .
+.PP
+Packages:
+.B animated\-space\-background
+(always),
+.B animated\-space\-background\-gnome
+(GNOME 47\(en50),
+.B animated\-space\-background\-plasma
+(Plasma 6),
+.B animated\-space\-background\-hyprland
+(examples for Hyprland and other wlroots compositors).
+Installing them changes nothing until a user runs
+.B "animated\-space\-background enable"
+or selects the Plasma wallpaper; no user unit is enabled and nothing uses
+the network.
+.SH GETTING STARTED
+In a terminal inside the desktop session:
+.PP
+.in +4n
+.EX
+animated\-space\-background check     # font, session, what would run, self\-test
+animated\-space\-background enable    # asks: classic or real
+.EE
+.in
+.PP
+On GNOME, log out and back in once after installing the package before
+running
+.BR enable .
+.SH GNOME
+GNOME 47\(en50 use the
+.B animated\-space\-background@battlestarsc.github.io
+Shell extension.
+It starts the renderer as a private client of GNOME Shell
+.RB ( "run \-\-role window" ),
+keeps its windows out of the overview and Alt+Tab, and paints them as the
+background on the desktop, in the overview and behind the lock screen.
+If the renderer exits, the extension restarts it.
+The XDG autostart entry does nothing on these versions.
+.PP
+GNOME 46 and older get a still instead: the current frame is rendered every
+.B static_refresh
+seconds to
+.I ~/.local/share/animated\-space\-background/wallpaper\-{a,b}.png
+and set as the desktop background; GNOME shows it, blurred, on the lock
+screen.
+.PP
+.B enable
+sets up two parts (both unless
+.B \-\-desktop
+or
+.B \-\-lock\-screen
+picks one), all in dconf:
+.TP
+.B desktop
+GNOME 47\(en50: enables the extension.
+GNOME 46 and older:
+.B org.gnome.desktop.background picture\-uri
+(and
+.B picture\-uri\-dark
+on 42+) to the still,
+.B picture\-options
+.BR zoom .
+.TP
+.B lock screen
+.B org.gnome.desktop.session idle\-delay
+=
+.B \-\-lock\-after
+minutes,
+.B org.gnome.desktop.screensaver lock\-enabled
+true and
+.B lock\-delay
+0;
+.B org.gnome.settings\-daemon.plugins.power sleep\-inactive\-ac\-timeout
+raised to 30 minutes after lock + saver + off if it would come sooner
+("never" and longer times are kept).
+GNOME fades the screen to black when it locks and turns the displays off 30
+seconds later (fixed in GNOME), so there is no screensaver stage;
+.B \-\-saver\-after
+and
+.B \-\-off\-after
+only delay suspend.
+.TP
+.B login screen
+Only with
+.BR \-\-greeter :
+.B enable
+runs
+.B "sudo animated\-space\-background greeter enable"
+at a terminal, which renders
+.IR /var/lib/animated\-space\-background/greeter.png .
+Ubuntu (24.04, 26.04): Ubuntu's
+.B com.ubuntu.login\-screen background\-picture\-uri
+in the keyfile
+.IR /usr/share/gdm/dconf/95\-animated\-space\-background ,
+compiled by
+.IR /usr/share/gdm/generate\-config .
+Debian 13 and EL 10 (GNOME 47 and newer): the extension, enabled for GDM's
+session in
+.I /usr/share/gdm/dconf/95\-animated\-space\-background
+(Debian) or
+.I /etc/dconf/db/gdm.d/95\-animated\-space\-background
+with
+.B "dconf update"
+(EL).
+EL 9 (GNOME 40) is refused.
+GDM shows it from its next start.
+.PP
+Every key is recorded with its old and new value in
+.I ~/.local/share/animated\-space\-background/gnome\-backup/manifest
+before it is written, together with whether the extension was enabled
+before.
+.B disable
+restores them like on KDE (below); the extension is disabled unless it was
+enabled before.
+Without a record (enable never ran, or the record was deleted),
+.B disable
+only disables the extension or stops the still.
+.SH KDE PLASMA
+Plasma 6 uses the
+.B com.github.battlestarsc.animatedspacebackground
+wallpaper plugin, on the desktop and on the lock screen.
+The daemon
+.RB ( "run \-\-role export" ,
+started by the XDG autostart entry) writes a small character grid to
+.I $XDG_RUNTIME_DIR/animated\-space\-background/grid/
+whenever the picture changes; the plugin expands it on the GPU with a shader
+whose output is pixel-identical to the CPU renderer.
+Until the first grid arrives, or if the daemon stops, the plugin shows the
+static artwork.
+.PP
+Every screen, on the desktop and the lock screen, gets a complete scene at
+its native resolution: the daemon publishes one grid per distinct monitor
+size, and monitors of the same size share it (and show the same frame).
+On HDR outputs KWin composites the wallpaper as SDR content: the palette is
+unchanged, but there are no HDR highlights on Plasma.
+.PP
+.B enable
+(as the desktop user, in a terminal) sets up three parts; pick some with
+.BR \-\-desktop ,
+.BR \-\-lock\-screen ,
+.BR \-\-greeter :
+.TP
+.B desktop
+The plugin on every desktop (all screens and activities), through
+plasmashell's scripting interface; the daemon is started.
+.TP
+.B lock screen
+.I kscreenlockerrc
+.B [Greeter] WallpaperPlugin
+selects the plugin.
+The idle chain: lock after
+.B \-\-lock\-after
+minutes (default 15;
+.BR "[Daemon] Autolock" ,
+.BR Timeout );
+the screensaver; displays off
+.B \-\-saver\-after
++
+.B \-\-off\-after
+minutes after the lock (defaults 10 and 45), set in PowerDevil's AC profile
+.RI ( powerdevilrc ,
+.BR [AC][Display] :
+.BR TurnOffDisplayIdleTimeoutSec ,
+.BR TurnOffDisplayIdleTimeoutWhenLockedSec ,
+.B DimDisplayIdleTimeoutSec
+one minute earlier).
+.B [AC][SuspendAndShutdown] AutoSuspendIdleTimeoutSec
+is raised to 30 minutes after the chain if it would suspend sooner
+(Plasma's default suspends after 15 minutes).
+Battery profiles are not changed.
+.IP
+The screensaver is the lock screen without its controls: Breeze hides the
+password field 10 seconds after the last input (fixed by Plasma), and
+.B enable
+hides the clock with it
+.RB ( "[Greeter][LnF][General] hideClockWhenIdle=true"
+on Plasma 6.6 and newer,
+.B alwaysShowClock=false
+before).
+So
+.B \-\-saver\-after
+only moves the time the displays turn off.
+.TP
+.B login screen
+Needs root:
+.B enable
+runs
+.B "sudo animated\-space\-background greeter enable"
+at a terminal
+.RB ( kde\-greeter ,
+the 0.2.6 name, still works).
+A still of the scene,
+.IR /var/lib/animated\-space\-background/greeter.png .
+Plasma Login Manager: the drop-in
+.IR /etc/plasmalogin.conf.d/\:90\-animated\-space\-background.conf ;
+.I /etc/plasmalogin.conf
+overrides drop-ins, and
+.B enable
+names any lines there that do.
+SDDM: the current theme's
+.I theme.conf.user
+.RB ( background ,
+.BR type ),
+for Breeze and themes like it.
+.PP
+Before changing a file,
+.B enable
+copies it to
+.I ~/.local/share/animated\-space\-background/kde\-backup/<file>.before\-enable
+(only the first time) and records each key's old and new value in
+.I manifest
+there.
+.B disable
+restores from the manifest: a key that still holds the value
+.B enable
+wrote gets its old value back (or is removed); a key changed since is kept
+and reported.
+Desktops get their earlier wallpaper plugin back, with its own settings.
+Without a manifest,
+.B disable
+changes nothing and prints how to turn each part off by hand.
+.PP
+Plasma 5 (5.27) cannot run the plugin and gets stills, re-rendered every
+.B static_refresh
+seconds, with the same parts, backups and restore:
+the desktop still is applied with
+.B plasma\-apply\-wallpaperimage
+(each desktop's earlier plugin and image are recorded and put back by
+.BR disable );
+the lock screen shows
+.I ~/.local/share/animated\-space\-background/lockscreen.png
+through the Image wallpaper in
+.IR kscreenlockerrc ,
+with
+.BR alwaysShowClock=false ;
+the idle chain goes into PowerDevil 5's
+.IR powermanagementprofilesrc ,
+AC profile only:
+.B [AC][DPMSControl] idleTime
+(seconds) = lock + saver + off,
+.B [AC][DimDisplay] idleTime
+(milliseconds) one minute earlier,
+.B [AC][SuspendSession] idleTime
+(milliseconds) raised to 30 minutes after the chain.
+PowerDevil 5 has no separate time while locked.
+SDDM is handled as on Plasma 6.
+.SH HYPRLAND
+animated-space-background draws the wallpaper itself as a layer-shell background surface on
+every monitor.
+Stop any other wallpaper program first (hyprpaper, swww, swaybg, mpvpaper):
+they draw on the same layer.
+.PP
+Hyprland 0.55 and newer use
+.IR hyprland.lua .
+.B enable
+writes
+.I ~/.config/hypr/animated\-space\-background.lua
+(autostart through
+.BR hl.on("hyprland.start") ,
+layer rules, background colour); load it with one line in
+.IR hyprland.lua :
+.PP
+.in +4n
+.EX
+pcall(require, "animated\-space\-background")
+.EE
+.in
+.PP
+Older Hyprland uses
+.IR hyprland.conf :
+.B "enable \-\-hypr\-conf"
+writes
+.I ~/.config/hypr/animated\-space\-background.conf
+for a
+.B source =
+line.
+.PP
+Fractional scaling, hot-plugging and up to 8 monitors are handled without
+configuration.
+Per-monitor overrides go in
+.B [outputs."NAME"]
+in
+.BR animated-space-background-config (5).
+On outputs Hyprland runs in HDR mode, star twinkles, the sun glint and the
+atmosphere rim exceed SDR white; the palette is unchanged.
+.SH LOCK SCREEN (HYPRLOCK)
+.BR hyprlock (1)
+still uses a hyprlang configuration, also on Hyprland 0.55 and newer.
+.B enable
+(or
+.BR "hyprlock\-config \-\-write" )
+writes
+.IR ~/.config/hypr/animated\-space\-background\-hyprlock.conf .
+Add one line to
+.I ~/.config/hypr/hyprlock.conf
+and delete its other
+.B background
+blocks:
+.PP
+.in +4n
+.EX
+source = ~/.config/hypr/animated\-space\-background\-hyprlock.conf
+.EE
+.in
+.PP
+The generated block names no monitor
+.RB ( "monitor =" ),
+so it covers the laptop panel, any dock and monitors plugged in while
+locked.
+hyprlock runs
+.B "animated\-space\-background frame \-\-size auto"
+every second; it renders at the largest connected monitor and the other
+monitors show the same frame scaled to cover them.
+Whether there is a new frame follows
+.BR [lock] :
+every second on mains power at low load, every 10 seconds otherwise.
+hyprlock 0.7 or newer is required.
+.PP
+.B "animated\-space\-background check \-\-hyprlock"
+walks the same steps hyprlock does and names the fix for each failure: a
+missing
+.B source
+line, a competing
+.B background
+block, an old per-monitor file, a missing first frame, a failing
+.BR reload_cmd .
+.PP
+Live mode
+.RB ( "hyprlock\-config \-\-live \-\-write"
+plus
+.B misc.session_lock_xray
+in Hyprland) keeps the wallpaper fully animated on the lock screen, but
+also shows open windows through the lock.
+It is never turned on by
+.BR enable .
+.SH SCREENSAVER (HYPRIDLE)
+A typical
+.I ~/.config/hypr/hypridle.conf
+chain: screensaver, then lock, then displays off.
+Each timeout counts from the last input, so keep them in increasing order.
+.PP
+.in +4n
+.EX
+general {
+    lock_cmd = pidof hyprlock || hyprlock
+    before_sleep_cmd = loginctl lock\-session
+}
+listener {
+    timeout = 300
+    on\-timeout = animated\-space\-background screensaver
+    on\-resume = pkill \-TERM \-f \(aq^([^ ]*/)?animated\-space\-background screensaver\(aq
+}
+listener {
+    timeout = 600
+    on\-timeout = loginctl lock\-session
+}
+listener {
+    timeout = 900
+    on\-timeout = hyprctl dispatch \(aqhl.dsp.dpms({ action = "disable" })\(aq
+    on\-resume = hyprctl dispatch \(aqhl.dsp.dpms({ action = "enable" })\(aq
+}
+.EE
+.in
+.PP
+Hyprland older than 0.55 uses
+.B "hyprctl dispatch dpms off"
+and
+.BR on .
+.SH OTHER WAYLAND COMPOSITORS
+Any compositor with
+.B wlr\-layer\-shell
+(sway, river, niri, labwc, Wayfire) runs the wallpaper like Hyprland.
+Start
+.B "animated\-space\-background run"
+from the compositor's autostart, for example
+.B "exec animated\-space\-background run"
+in sway's configuration, and remove other wallpaper programs.
+.BR swaylock (1)
+cannot animate; lock with a still of the current frame:
+.PP
+.in +4n
+.EX
+swaylock \-i "$(animated\-space\-background frame \-\-size auto)"
+.EE
+.in
+.PP
+Sessions that activate
+.B graphical\-session.target
+(for example under uwsm) can use the user unit instead:
+.BR "systemctl \-\-user enable \-\-now animated\-space\-background.service" .
+.SH REAL MODE
+.B "animated\-space\-background mode real"
+switches every desktop to real mode at once: the real subsolar point, the
+real Moon phase, city lights and moonlight on the night side.
+Real clouds need the cloud map, which only the separate
+.B fetch\-clouds
+command downloads.
+Switching asks whether to turn on the hourly download: the
+.B animated\-space\-background\-clouds.timer
+user unit with systemd, or a printed
+.BR crontab (5)
+line otherwise.
+.B "animated\-space\-background mode classic"
+switches back and turns the download off.
+.PP
+The download is one global image from NOAA (nowCOAST GMGSI infrared
+mosaic); it sends no location or identifier.
+The wallpaper processes never use the network.
+.SH UPGRADING
+A running wallpaper keeps the old binary until it is restarted:
+.B "pkill \-f \(aq^([^ ]*/)?animated\-space\-background (run|screensaver)\(aq"
+(GNOME's extension then starts the new one), or log out and back in.
+Then run
+.BR "animated\-space\-background check" ;
+on Hyprland it says when the generated hyprlock file must be regenerated with
+.BR "animated\-space\-background hyprlock\-config \-\-write" .
+.SH TURNING IT OFF
+.B "animated\-space\-background disable"
+reverts what
+.B enable
+did and stops the wallpaper.
+On KDE Plasma and GNOME it restores the recorded settings as described under
+.B "KDE PLASMA"
+and
+.BR GNOME ;
+.BR \-\-desktop ,
+.B \-\-lock\-screen
+and
+.B \-\-greeter
+restore single parts.
+On Hyprland it leaves stub files, so leftover
+.B require
+and
+.B source
+lines cannot break Hyprland or hyprlock; remove those lines, then the
+packages.
+.SH LOGS
+animated-space-background writes to standard error.
+Started by GNOME or by XDG autostart, its messages are in the journal:
+.PP
+.in +4n
+.EX
+journalctl \-b \-\-user | grep animated\-space\-background
+.EE
+.in
+.PP
+If that finds no journal files (volatile journal storage), use
+.BR "journalctl \-b _UID=$(id \-u)" .
+Started by Hyprland, output usually goes nowhere; restart it in a terminal
+with
+.B "pkill \-f \(aq^([^ ]*/)?animated\-space\-background (run|screensaver)\(aq; animated\-space\-background run"
+to see it.
+hyprlock frame errors are in
+.IR $XDG_RUNTIME_DIR/animated\-space\-background/frame.log .
+.SH SELINUX
+No policy module is needed, in enforcing mode with the targeted or MLS
+policy.
+The program runs in the user's own domain and uses only the Wayland socket,
+.IR $XDG_RUNTIME_DIR ,
+memfd shared memory, files under the user's home directory, fonts,
+.I /sys/class/power_supply
+and
+.IR /proc/loadavg .
+The login-screen helper
+.RB ( greeter )
+runs as root through
+.BR sudo (8)
+and writes
+.I /var/lib/animated\-space\-background
+and one drop-in or keyfile (Plasma Login Manager, SDDM theme, GDM);
+whether a confined display manager may read that image under SELinux has
+not been tested.
+.SH SEE ALSO
+.BR animated-space-background (1),
+.BR animated-space-background-config (5),
+.BR hyprlock (1),
+.BR hypridle (1),
+.BR gnome-extensions (1),
+.BR journalctl (1)

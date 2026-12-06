@@ -1,0 +1,347 @@
+name: CI
+
+on:
+  # Branch pushes run CI on main only; work branches get it from their pull
+  # request, so a PR's commit is not built twice. Tags are handled by
+  # release.yml, which calls this workflow.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to build (release.yml passes the tag); empty = the triggering ref"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # This repository uses SHA-256 object IDs. actions/checkout@v4 runs a plain
+  # `git init` (SHA-1) and then cannot fetch a 64-digit commit ("couldn't find
+  # remote ref"); git >= 2.29 honours GIT_DEFAULT_HASH for that init.
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  rust:
+    name: fmt, clippy, test, parity
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: No personal home paths in tracked files
+        run: |
+          # Use ~, $HOME or a <user> placeholder instead (AGENTS.md, Privacy).
+          if git grep -nIE '(/home|/Users)/[A-Za-z0-9._-]+/' -- . ':!.github'; then
+            echo "::error::concrete home path found (see above)"; exit 1
+          fi
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype-dev fonts-dejavu-core fonts-dejavu-mono pkgconf python3-venv libfribidi0 mandoc groff-base
+          # Pillow 13.0.0 with raqm layout rendered the original artwork. The
+          # wheel's raqm needs libfribidi at runtime; without it Pillow falls
+          # back to basic layout (hinted advances, 480 instead of 426 columns).
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet pillow==13.0.0
+          /tmp/venv/bin/python -c 'from PIL import features; assert features.check("raqm"), "Pillow lacks raqm"' 
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --release --all-targets --locked -- -D warnings
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Man pages lint clean (mandoc and groff)
+        run: |
+          make lint-man
+          for page in docs/man/*.[157]; do
+            out=$(groff -man -ww -z "$page" 2>&1)
+            if [ -n "$out" ]; then echo "$out"; echo "::error::groff warnings in $page"; exit 1; fi
+          done
+      - name: Static render reproduces the original artwork
+        run: |
+          ./target/release/animated-space-background render --static --output-dir /tmp/r
+          cmp /tmp/r/animated-space-background.txt quasar-ascii-earth/rendered/quasar-earth-moon.txt
+          (cd quasar-ascii-earth && /tmp/venv/bin/python generate.py --output-dir /tmp/py)
+          cmp /tmp/r/animated-space-background.ansi /tmp/py/quasar-earth-moon.ansi
+          /tmp/venv/bin/python - <<'EOF'
+          import sys
+          from PIL import Image, ImageChops
+          a = Image.open('/tmp/r/animated-space-background.png').convert('RGB')
+          b = Image.open('/tmp/py/quasar-earth-moon.png').convert('RGB')
+          worst = max(e[1] for e in ImageChops.difference(a, b).getextrema())
+          print('max channel difference vs generate.py:', worst)
+          sys.exit(0 if worst == 0 else 1)
+          EOF
+      - name: Real mode end to end (offline cloud fixture; classic stays the default)
+        run: |
+          export XDG_CACHE_HOME=/tmp/rc XDG_CONFIG_HOME=/tmp/rcfg
+          /tmp/venv/bin/python - <<'EOF'
+          from PIL import Image
+          im = Image.new("LA", (1440, 720), (90, 255))
+          for x in range(300, 500):
+              for y in range(200, 300):
+                  im.putpixel((x, y), (200, 255))
+          im.save("/tmp/ir.png")
+          EOF
+          ./target/release/animated-space-background fetch-clouds --url file:///tmp/ir.png
+          ./target/release/animated-space-background check --mode real | tee /tmp/check.txt
+          grep -q "real clouds from" /tmp/check.txt
+          ./target/release/animated-space-background render --mode real --output-dir /tmp/real --width 1280 --height 720
+          test -s /tmp/real/animated-space-background.png
+          ./target/release/animated-space-background check > /tmp/check-default.txt
+          grep -qx "mode: classic" /tmp/check-default.txt
+      - name: KDE enable/disable end to end (stubbed session; login screen helper as root)
+        run: tools/ci-kde-check.sh target/release/animated-space-background --system
+      - name: GNOME enable/disable end to end (real dconf and schemas; GDM helper as root)
+        run: |
+          sudo apt-get install -y --no-install-recommends dbus-daemon dconf-cli dconf-service \
+            dconf-gsettings-backend libglib2.0-bin gsettings-desktop-schemas gnome-settings-daemon-common \
+            gnome-shell-common
+          tools/ci-gnome-check.sh target/release/animated-space-background --system
+      - name: Live cloud source still answers (informational, does not gate)
+        continue-on-error: true
+        run: XDG_CACHE_HOME=/tmp/live ./target/release/animated-space-background fetch-clouds
+
+  msrv:
+    name: MSRV 1.80
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - run: sudo apt-get update && sudo apt-get install -y libfreetype-dev pkgconf
+      - uses: dtolnay/rust-toolchain@1.80
+      - run: cargo build --release --locked
+      - name: Build with bundled FreeType (the EL9 configuration)
+        run: cargo build --release --locked --features bundled-freetype
+
+  tarball:
+    name: vendored release tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: packaging/make-release-tarball.sh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animated-space-background-source
+          path: dist/*.tar.xz
+
+  deb:
+    name: deb ${{ matrix.image }}
+    needs: tarball
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "ubuntu:24.04", tag: "ubuntu-24.04" }
+          - { image: "ubuntu:26.04", tag: "ubuntu-26.04" }
+          - { image: "debian:13", tag: "debian-13" }
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: animated-space-background-source
+          path: dist
+      - name: Build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y dpkg-dev debhelper xz-utils pkgconf libfreetype-dev fonts-dejavu-core qt6-shader-baker
+          apt-get install -y cargo-1.80 rustc-1.80 || apt-get install -y cargo rustc
+      - name: Build
+        run: |
+          mkdir -p /build && cd /build
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' "$GITHUB_WORKSPACE"/Cargo.toml | head -1)
+          cp "$GITHUB_WORKSPACE"/dist/animated-space-background-$v.tar.xz animated-space-background_$v.orig.tar.xz
+          tar -xJf animated-space-background_$v.orig.tar.xz
+          cp -r "$GITHUB_WORKSPACE"/packaging/debian animated-space-background-$v/debian
+          cd animated-space-background-$v && dpkg-buildpackage -us -uc -b
+      - name: Install and smoke test
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # Man pages are packaged (the container's dpkg excludes
+          # /usr/share/man on install, so check the package contents).
+          for page in man1/animated-space-background.1 man5/animated-space-background-config.5 man7/animated-space-background-setup.7; do
+            dpkg -c /build/animated-space-background_*_amd64.deb | grep -q "usr/share/man/$page.gz" || { echo "::error::$page missing from the deb"; exit 1; }
+          done
+          # One package for every desktop: the GNOME extension, the Plasma
+          # plugin and the Hyprland examples are in it.
+          for f in usr/share/gnome-shell/extensions/animated-space-background@battlestarsc.github.io/metadata.json \
+                   usr/share/plasma/wallpapers/com.github.battlestarsc.animatedspacebackground/metadata.json \
+                   usr/share/animated-space-background/hyprland; do
+            dpkg -c /build/animated-space-background_*_amd64.deb | grep -q "\./$f" || { echo "::error::$f missing from the deb"; exit 1; }
+          done
+          if ls /build/*.deb | grep -v -e '/animated-space-background_' -e '-dbgsym_'; then
+            echo "::error::expected a single animated-space-background deb"; exit 1
+          fi
+          apt-get install -y /build/animated-space-background_*_amd64.deb
+          XDG_RUNTIME_DIR=/tmp animated-space-background check
+          # User units are opt-in: installing must not enable them for anyone.
+          if ls /etc/systemd/user/*/animated-space-background* 2>/dev/null; then
+            echo "::error::package enabled an animated-space-background user unit"; exit 1
+          fi
+          test -f /usr/lib/systemd/user/animated-space-background-clouds.timer
+          test -f /usr/lib/systemd/user/animated-space-background-flares.timer
+          apt-get remove -y animated-space-background
+      - name: Name packages by distribution
+        run: |
+          # Every distro builds e.g. animated-space-background_<ver>-1_amd64.deb; add the
+          # distro so downloads from several builds don't collide.
+          mkdir -p /out
+          for f in /build/*.deb; do
+            b=$(basename "$f" .deb); arch=${b##*_}; base=${b%_*}
+            cp "$f" "/out/${base}_${{ matrix.tag }}_${arch}.deb"
+          done
+          ls -1 /out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animated-space-background-deb-${{ matrix.tag }}
+          path: /out/*.deb
+
+  mint:
+    # The Ubuntu debs on the Linux Mint team's images (linuxmintd): installs
+    # from Mint's own apt sources, `check`, and the X11 presenter under Xvfb
+    # with a Cinnamon session environment. No real Cinnamon/Muffin here.
+    name: Linux Mint ${{ matrix.mint }} (deb ${{ matrix.deb }})
+    needs: deb
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mint: "22.3", deb: "ubuntu-24.04" }
+          # Mint 23 (deb ubuntu-26.04): add it back once linuxmintd/mint23-amd64
+          # is rebuilt for the release. The pre-release image points at the
+          # `alfa` repository, which packages.linuxmint.com removed (404 on its
+          # Release file, 2026-12-06), so apt-get update fails before any test.
+    container: linuxmintd/mint${{ matrix.mint }}-amd64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: animated-space-background-deb-${{ matrix.deb }}
+          path: deb
+      - name: Install from Mint's apt sources
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          grep -rhs '^deb .*packages.linuxmint.com' /etc/apt/sources.list /etc/apt/sources.list.d/ \
+            || { echo "::error::not a Linux Mint image (no packages.linuxmint.com source)"; exit 1; }
+          apt-get update
+          apt-get install -y ./deb/animated-space-background_*_amd64.deb xvfb x11-utils
+          animated-space-background --version
+      - name: Check, then the X11 presenter as on X11 Cinnamon
+        run: |
+          mkdir -p -m 0700 /tmp/rt
+          export XDG_RUNTIME_DIR=/tmp/rt
+          animated-space-background check
+          Xvfb :99 -screen 0 1920x1080x24 >/dev/null 2>&1 &
+          sleep 2
+          export DISPLAY=:99 XDG_CURRENT_DESKTOP=X-Cinnamon XDG_SESSION_TYPE=x11
+          animated-space-background check | tee /tmp/check.log
+          grep -q 'run plan for this session: X11' /tmp/check.log \
+            || { echo "::error::Cinnamon on X11 did not choose the X11 presenter"; exit 1; }
+          timeout 12 animated-space-background run >/tmp/run.log 2>&1 &
+          rp=$!
+          sleep 9
+          w=$(xwininfo -root -tree | awk '/"animated-space-background"/ {print $1; exit}')
+          [ -n "$w" ] || { echo "::error::no desktop window"; cat /tmp/run.log; exit 1; }
+          xprop -id "$w" _NET_WM_WINDOW_TYPE | tee /tmp/type.log
+          grep -q _NET_WM_WINDOW_TYPE_DESKTOP /tmp/type.log \
+            || { echo "::error::window is not a desktop window"; exit 1; }
+          wait "$rp" || true
+          cat /tmp/run.log
+          grep -q 'X11 presenter on :99' /tmp/run.log
+      - name: Remove
+        run: apt-get remove -y animated-space-background
+
+  rpm:
+    name: rpm ${{ matrix.image }}
+    needs: tarball
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "almalinux:9", tag: "almalinux-9" }
+          - { image: "almalinux:10", tag: "almalinux-10" }
+          - { image: "rockylinux:9", tag: "rockylinux-9" }
+          - { image: "quay.io/centos/centos:stream10", tag: "centos-stream-10" }
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: animated-space-background-source
+          path: dist
+      - name: Build dependencies
+        run: |
+          dnf -y install epel-release dnf-plugins-core
+          dnf config-manager --set-enabled crb
+          dnf -y install rpm-build cargo rust gcc make pkgconf-pkg-config freetype-devel \
+            systemd-rpm-macros dejavu-sans-mono-fonts qt6-qtshadertools-devel
+      - name: Build
+        run: rpmbuild -bb --define "_sourcedir $GITHUB_WORKSPACE/dist" --define "_rpmdir $GITHUB_WORKSPACE/rpms" packaging/rpm/animated-space-background.spec
+      - name: Install and smoke test
+        run: |
+          # Man pages are packaged (images with tsflags=nodocs skip them on
+          # install, so check the package contents).
+          for page in man1/animated-space-background.1 man5/animated-space-background-config.5 man7/animated-space-background-setup.7; do
+            rpm -qlp rpms/x86_64/animated-space-background-0*.rpm | grep -q "/usr/share/man/$page" || { echo "::error::$page missing from the rpm"; exit 1; }
+          done
+          dnf -y install rpms/x86_64/animated-space-background-0*.rpm rpms/noarch/animated-space-background-hyprland-*.rpm
+          XDG_RUNTIME_DIR=/tmp animated-space-background check
+          # User units are opt-in: installing must not enable them for anyone.
+          if ls /etc/systemd/user/*/animated-space-background* 2>/dev/null; then
+            echo "::error::package enabled an animated-space-background user unit"; exit 1
+          fi
+          test -f /usr/lib/systemd/user/animated-space-background-clouds.timer
+          test -f /usr/lib/systemd/user/animated-space-background-flares.timer
+          dnf -y install --assumeno rpms/noarch/animated-space-background-plasma-*.rpm || true
+          ls rpms/noarch/
+          dnf -y remove animated-space-background
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animated-space-background-rpm-${{ matrix.tag }}
+          path: rpms/
+
+  plasma-shader:
+    name: Plasma shader and hyprlock setup under headless sway
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype-dev fonts-dejavu-core pkgconf sway grim qt6-shader-baker qt6-wayland \
+            qml-qt6 qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtcore \
+            qml6-module-qt-labs-folderlistmodel qml6-module-qtqml-workerscript libegl-mesa0 libgl1-mesa-dri python3-pil
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked
+      - run: make -C integrations/plasma QSB=/usr/lib/qt6/bin/qsb
+      - name: Compare shader output with CPU render under headless sway
+        run: tools/ci-plasma-check.sh
+      - name: hyprlock config, monitors, frames and reload_cmd (`check --hyprlock`)
+        run: tools/ci-hyprlock-check.sh
+

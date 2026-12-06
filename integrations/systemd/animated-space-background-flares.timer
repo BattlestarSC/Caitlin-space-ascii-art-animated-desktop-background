@@ -1,0 +1,14 @@
+# Hourly solar-flare list for the aurorae (see animated-space-background-flares.service).
+#   systemctl --user enable --now animated-space-background-flares.timer
+[Unit]
+Description=Animated Space Background: hourly solar flares
+Documentation=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+
+[Timer]
+OnStartupSec=3min
+OnCalendar=hourly
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

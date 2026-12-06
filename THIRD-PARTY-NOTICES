@@ -1,0 +1,57 @@
+Third-party material in animated-space-background
+=================================================
+
+animated-space-background itself (code, documentation, the original
+quasar-ascii-earth generator and renders, and the data derived by
+tools/derive_data.py) is dedicated to the public domain under CC0 1.0
+Universal: see LICENSE. It was forked from quasar-earth 0.2.7, whose
+copyright holder released it under CC0 for this project.
+
+The material below is not the project's own and keeps its own terms.
+
+Bundled data
+------------
+
+- Natural Earth land and lake polygons, 1:110m
+  (quasar-ascii-earth/data/ne_110m_*.geojson; derived data/land_mask.png):
+  public domain. https://www.naturalearthdata.com/about/terms-of-use/
+
+- NASA Scientific Visualization Studio, CGI Moon Kit, 2019 colour map
+  (quasar-ascii-earth/data/lroc_color_poles_1k.jpg; derived
+  data/moon_albedo.png). Visualization: Ernie Wright; LRO Camera data from
+  Arizona State University; polar fill from LOLA. NASA imagery is generally
+  not subject to copyright in the United States; used under the NASA media
+  usage guidelines, https://www.nasa.gov/nasa-brand-center/images-and-media/
+  Use does not imply endorsement by NASA.
+
+- NASA Black Marble night lights (Suomi NPP VIIRS), retrieved through NASA's
+  Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data
+  and Information System (ESDIS) (derived data/night_lights.png, used by the
+  Earth scene's real mode): NASA data, no restrictions on use. Credit: NASA
+  Earth Observatory / Black Marble.
+
+See quasar-ascii-earth/SOURCES.txt for retrieval details.
+
+Data downloaded at run time (not redistributed)
+-----------------------------------------------
+
+- Solar flares: NASA DONKI, Community Coordinated Modeling Center (CCMC),
+  NASA Goddard Space Flight Center (`fetch-flares`, opt-in).
+- Cloud cover: NOAA/NESDIS Global Mosaic of Geostationary Satellite Imagery,
+  via NOAA nowCOAST (`fetch-clouds`, Earth scene's real mode, opt-in).
+
+Compiled into the binary
+------------------------
+
+The release tarball vendors the Rust crates listed in Cargo.lock; each
+keeps its own licence, recorded in vendor/<crate>/Cargo.toml and its licence
+files. In the shipped binary they are MIT, "MIT OR Apache-2.0" (and
+variants offering Zlib, 0BSD, Unlicense or Apache-2.0 WITH LLVM-exception),
+Zlib (zlib-rs), Unicode-3.0 (unicode-ident) and Apache-2.0 only
+(gethostname, used by x11rb).
+
+On Enterprise Linux 9 the binary also contains FreeType 2.13, built from the
+freetype-sys crate (feature bundled-freetype), used under the FreeType
+License (FTL). Elsewhere the system FreeType library is linked dynamically.
+
+The DejaVu Sans Mono font is not bundled; the system copy is used.

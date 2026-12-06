@@ -1,0 +1,8 @@
+/target/
+/output/
+/vendor/
+*.tmp
+__pycache__/
+*.qsb
+integrations/plasma/*/contents/images/*.png
+/dist/

@@ -1,0 +1,9 @@
+{
+    "uuid": "animated-space-background@battlestarsc.github.io",
+    "name": "Animated Space Background",
+    "description": "Animated ASCII Earth and Moon wallpaper (desktop, overview and lock screen; a still on the login screen when set up with `animated-space-background enable --greeter`). Requires the animated-space-background package.",
+    "shell-version": ["47", "48", "49", "50"],
+    "session-modes": ["user", "unlock-dialog", "gdm"],
+    "url": "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background",
+    "version": 1
+}

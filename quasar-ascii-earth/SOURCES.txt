@@ -1,0 +1,45 @@
+SOURCE DATA AND CREDITS
+Retrieved 2026-11-11; bundled so the generator needs no network access.
+SHA256SUMS records the exact bundled files, independent of future upstream edits.
+
+1. Natural Earth land and major lakes, 1:110m.
+   Made with Natural Earth. Public-domain vector data.
+   https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/
+   https://www.naturalearthdata.com/about/terms-of-use/
+
+   Bundled GeoJSON files:
+   https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson
+   https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_lakes.geojson
+
+2. NASA's Scientific Visualization Studio, CGI Moon Kit, original 2019 map.
+   Visualization: Ernie Wright. Underlying LRO Camera data collected by Arizona
+   State University; polar albedo fill from LRO's LOLA instrument.
+   https://svs.gsfc.nasa.gov/4720/
+
+   Bundled 1024 x 512 JPEG:
+   https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_1k.jpg
+
+   This is the 2019 color map, not the newer 2025 map also offered on that page.
+   NASA describes the map as optimized for visual use rather than scientific
+   analysis. Here it supplies only ASCII glyph density and palette shading.
+   NASA is credited as the data source, without any claim of endorsement.
+   https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+3. Hyprlock options and positioning:
+   https://wiki.hypr.land/hypr-ecosystem/user/hyprlock/
+   Companion option names were also checked against Hyprlock 0.9.5 source.
+   No Hyprlock process or authentication flow was run in this workspace.
+
+4. Rendering:
+   Python standard library and Pillow. DejaVu Sans Mono Bold, installed on the
+   rendering host; no font file is redistributed in this bundle.
+   https://pillow.readthedocs.io/en/stable/
+   https://dejavu-fonts.github.io/
+
+No claim is made that the depicted clouds, illumination or apparent planetary
+separation correspond to the sky at any real date. Coastlines and lunar surface
+markings are grounded in the datasets above; lighting and colors are stylized.
+
+5. AlmaLinux/EPEL runtime dependency:
+   python3-pillow is published for EPEL 10.2.
+   https://packages.fedoraproject.org/pkgs/python-pillow/python3-pillow/index.html

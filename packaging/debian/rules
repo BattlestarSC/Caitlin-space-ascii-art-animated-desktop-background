@@ -1,0 +1,44 @@
+#!/usr/bin/make -f
+# Offline build from the vendored release tarball
+# (packaging/make-release-tarball.sh). Ubuntu 24.04 provides the toolchain as
+# versioned cargo-1.80/rustc-1.80; newer releases use the default cargo.
+
+export DH_VERBOSE = 1
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+export RUSTC := $(or $(wildcard /usr/bin/rustc-1.80),rustc)
+CARGO := $(or $(wildcard /usr/bin/cargo-1.80),cargo)
+QSB := $(firstword $(wildcard /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb) qsb)
+
+%:
+	dh $@
+
+# vendor/ is checksummed by cargo: do not let debhelper delete *.orig files
+# (vendored Cargo.toml.orig) or refresh config.guess/config.sub inside it.
+override_dh_clean:
+	dh_clean -XCargo.toml.orig
+
+# The user units are opt-in (`systemctl --user enable …`): the XDG autostart
+# entry already starts the wallpaper, and the cloud timer uses the network.
+# debhelper would otherwise enable them for every user.
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable
+
+override_dh_update_autotools_config:
+
+override_dh_autoreconf:
+
+override_dh_auto_build:
+	$(MAKE) build CARGO=$(CARGO) CARGO_FLAGS="--frozen --offline"
+	$(MAKE) plasma QSB=$(QSB)
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	$(CARGO) test --release --frozen --offline
+endif
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr QSB=$(QSB)
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo-home
+	$(MAKE) -C integrations/plasma clean

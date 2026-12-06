@@ -1,0 +1,38 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: animated-space-background
+Source: https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+Comment: Vendored Rust crates (vendor/) carry their own licences (MIT,
+ Apache-2.0, Zlib, Unicode-3.0); see each crate's metadata and
+ /usr/share/doc/animated-space-background/THIRD-PARTY-NOTICES.
+
+Files: *
+Copyright: 2026 BattlestarSC
+License: CC0-1.0
+
+Files: quasar-ascii-earth/data/ne_110m_*.geojson data/land_mask.png
+Copyright: Natural Earth (https://www.naturalearthdata.com/)
+License: public-domain
+ Natural Earth data is in the public domain.
+
+Files: data/night_lights.png
+Copyright: NASA Earth Observatory / Black Marble (Suomi NPP VIIRS), via NASA GIBS (ESDIS)
+License: NASA-data
+ NASA Earth science data have no restrictions on use or redistribution;
+ see https://www.earthdata.nasa.gov/engage/open-data-services-software/data-information-policy .
+ Imagery retrieved through NASA's Global Imagery Browse Services (GIBS),
+ part of NASA's Earth Science Data and Information System (ESDIS).
+
+Files: quasar-ascii-earth/data/lroc_color_poles_1k.jpg data/moon_albedo.png
+Copyright: NASA Scientific Visualization Studio (CGI Moon Kit, 2019); LRO/LROC (Arizona State University), LOLA
+License: NASA-media
+ NASA imagery is generally not subject to copyright in the United States;
+ see https://www.nasa.gov/nasa-brand-center/images-and-media/ . Use does
+ not imply NASA endorsement.
+
+License: CC0-1.0
+ To the extent possible under law, the authors have dedicated all copyright
+ and related and neighboring rights to this software to the public domain
+ worldwide. This software is distributed without any warranty.
+ .
+ On Debian systems, the complete text of the CC0 1.0 Universal license can be
+ found in "/usr/share/common-licenses/CC0-1.0".

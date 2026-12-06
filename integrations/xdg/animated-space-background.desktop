@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Animated Space Background wallpaper
+Comment=Animated ASCII Earth and Moon wallpaper
+Exec=animated-space-background run --autostart
+TryExec=animated-space-background
+Icon=preferences-desktop-wallpaper
+NoDisplay=true
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-phase=2

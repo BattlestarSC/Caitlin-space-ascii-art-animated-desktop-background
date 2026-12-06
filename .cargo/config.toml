@@ -1,0 +1,4 @@
+# Resolve dependencies to versions compatible with package.rust-version (1.80)
+# so the distro toolchains (EL rust-toolset, Ubuntu rustc-1.80) can build.
+[resolver]
+incompatible-rust-versions = "fallback"

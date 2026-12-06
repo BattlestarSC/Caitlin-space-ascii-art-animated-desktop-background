@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Animated Space Background contributors"
+            }
+        ],
+        "Description": "Animated ASCII Earth and Moon in the Quasar palette (needs the animated-space-background daemon)",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "com.github.battlestarsc.animatedspacebackground",
+        "License": "MIT",
+        "Name": "Animated Space Background",
+        "Version": "0.1.0",
+        "Website": "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

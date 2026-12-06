@@ -1,0 +1,161 @@
+name: Release
+
+# Attaches the RPMs, debs, source tarball and SHA256SUMS to a GitHub Release.
+#
+# Three ways to start it, all equivalent:
+#   - push a tag:  git tag -a v0.1.0 -m "animated-space-background 0.1.0" && git push origin v0.1.0
+#   - create the release (and its tag) in the GitHub web UI; the tag push
+#     starts this workflow and the files appear on that release ~7 min later
+#   - Actions -> Release -> Run workflow, with "Use workflow from" set to
+#     the tag (Tags -> v0.1.0): (re)builds and (re)attaches the files for an
+#     existing tag. Running it from a branch is refused: the tests must come
+#     from the same commit as the source they test (a branch's newer CI
+#     would test an older tagged tree, and fail on checks it predates).
+#
+# The tag must match `version` in Cargo.toml at the tagged commit. Every
+# package is built and install-tested by the CI workflow first; nothing is
+# uploaded if any job fails. An existing release keeps its title and text;
+# the install table is added below a marker and replaced on re-runs.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # SHA-256 repository: see the note in ci.yml.
+  GIT_DEFAULT_HASH: sha256
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Tag matches Cargo.toml
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          TAG: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ "$REF_TYPE" != tag ]; then
+            echo "::error::run Release from a tag: Run workflow -> Use workflow from -> Tags -> v<version> (got ${REF_TYPE} '${TAG}')"
+            exit 1
+          fi
+          case "$TAG" in
+            v[0-9]*) ;;
+            *) echo "::error::tag '$TAG' is not of the form v<version>"; exit 1 ;;
+          esac
+          want="${TAG#v}"
+          have=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "tag ${TAG}, Cargo.toml ${have}"
+          if [ "$want" != "$have" ]; then
+            echo "::error::tag ${TAG} does not match Cargo.toml version ${have}"
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and test
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: refs/tags/${{ needs.version.outputs.tag }}
+
+  publish:
+    name: Publish release
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # only this job may create or modify the release
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: animated-space-background-*
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp artifacts/animated-space-background-source/*.tar.xz release/
+          # Debug packages are left out of the release: Debian 13 builds a
+          # -dbgsym deb (Ubuntu's buildd tooling does not here), EL builds
+          # -debuginfo / -debugsource RPMs.
+          for d in ubuntu-24.04 ubuntu-26.04 debian-13; do
+            find artifacts/animated-space-background-deb-$d -name '*.deb' ! -name '*-dbgsym_*' -exec cp {} release/ \;
+          done
+          # One build per EL major (AlmaLinux; also fits RHEL, Rocky, Oracle,
+          # CentOS Stream).
+          for d in almalinux-9 almalinux-10; do
+            find artifacts/animated-space-background-rpm-$d -name '*.rpm' \
+              ! -name '*-debuginfo-*' ! -name '*-debugsource-*' -exec cp {} release/ \;
+          done
+          if ls release | grep -E -- '-(dbgsym|debuginfo|debugsource)[_-]'; then
+            echo "::error::debug packages in the release set"; exit 1
+          fi
+          (cd release && sha256sum * > SHA256SUMS)
+          ls -l release
+      - name: Release notes
+        run: |
+          v="${TAG#v}"
+          cat > notes.md <<EOF
+          Animated ASCII Earth and Moon wallpaper in the Quasar palette.
+
+          **Pick the files for your system** (Debian/Ubuntu/Mint: one package; EL: main package plus the integration for your desktop):
+
+          | System | Files |
+          |---|---|
+          | EL 10 (RHEL, Alma, Rocky, Stream) | \`animated-space-background-${v}-1.el10.x86_64.rpm\` + \`-hyprland\` / \`-plasma\` / \`-gnome\` \`.el10.noarch.rpm\` |
+          | EL 9 | \`animated-space-background-${v}-1.el9.x86_64.rpm\` + \`-hyprland\` / \`-plasma\` \`.el9.noarch.rpm\` (GNOME 40: static fallback) |
+          | Ubuntu 26.04, Linux Mint 23 | \`*_ubuntu-26.04_*.deb\` |
+          | Ubuntu 24.04, Linux Mint 22.x | \`*_ubuntu-24.04_*.deb\` (GNOME 46 / Plasma 5: static fallback; Cinnamon and Hyprland animated) |
+          | Debian 13 | \`*_debian-13_*.deb\` |
+          | From source | \`animated-space-background-${v}.tar.xz\` (vendored crates; builds offline) |
+
+          Install with \`sudo dnf install ./animated-space-background-*.rpm\` or \`sudo apt install ./animated-space-background*.deb\`, then run \`animated-space-background enable\` once per user.
+          Setup guides: [docs/setup](https://github.com/${GH_REPO}/tree/${TAG}/docs/setup).
+          Verify downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`.
+
+          Licensed under the MIT License. Bundled geographic data: Natural Earth (public domain), NASA SVS CGI Moon Kit (NASA media guidelines).
+          EOF
+      - name: Create or update release
+        run: |
+          marker='<!-- animated-space-background: generated package notes; everything below is replaced on re-runs -->'
+          title="animated-space-background ${TAG#v}"
+          if gh release view "$TAG" --json id >/dev/null 2>&1; then
+            # Created in the web UI or by an earlier run: attach (replacing
+            # same-named files) and keep the author's title and text.
+            echo "release $TAG exists; uploading files"
+            gh release upload "$TAG" release/* --clobber
+            old_title=$(gh release view "$TAG" --json name --jq .name)
+            gh release view "$TAG" --json body --jq .body | sed "\#^${marker}\$#,\$d" > own.md
+            {
+              if grep -q '[^[:space:]]' own.md; then cat own.md; echo; fi
+              echo "$marker"
+              echo
+              cat notes.md
+            } > body.md
+            if [ -n "$old_title" ]; then
+              gh release edit "$TAG" --notes-file body.md
+            else
+              gh release edit "$TAG" --notes-file body.md --title "$title"
+            fi
+          else
+            { echo "$marker"; echo; cat notes.md; } > body.md
+            gh release create "$TAG" release/* \
+              --title "$title" \
+              --notes-file body.md \
+              --verify-tag
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[].name'
