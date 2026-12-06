@@ -237,7 +237,7 @@ pub fn json(
         json_str(&a.style),
         if a.style.to_lowercase().contains("bold") { 700 } else { 400 },
         json_str(&font_sha),
-        json_str(concat!("quasar-earth ", env!("CARGO_PKG_VERSION"))),
+        json_str(concat!("animated-space-background ", env!("CARGO_PKG_VERSION"))),
         json_str(mode),
     );
     if let Some(t) = t {

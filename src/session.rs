@@ -1,4 +1,4 @@
-//! Desktop detection: decide how `quasar-earth run` presents itself.
+//! Desktop detection: decide how `animated-space-background run` presents itself.
 
 use std::process::Command;
 
@@ -25,7 +25,7 @@ pub enum Plan {
 }
 
 pub const GNOME_MIN_EXTENSION: u32 = 47;
-pub const PLASMA_PLUGIN_ID: &str = "com.github.battlestarsc.quasarearth";
+pub const PLASMA_PLUGIN_ID: &str = "com.github.battlestarsc.animatedspacebackground";
 
 fn desktops() -> Vec<String> {
     std::env::var("XDG_CURRENT_DESKTOP")
@@ -63,7 +63,7 @@ pub fn plasma_version() -> Option<(u32, u32)> {
     parse_major_minor(&String::from_utf8_lossy(&out.stdout))
 }
 
-/// Marker written by `quasar-earth enable`: the user opted in on desktops
+/// Marker written by `animated-space-background enable`: the user opted in on desktops
 /// where starting would otherwise change their wallpaper uninvited.
 pub fn opted_in() -> bool {
     crate::config::config_dir().is_some_and(|d| d.join("enabled").exists())
@@ -76,7 +76,7 @@ pub fn detect_autostart() -> Plan {
         Plan::Export => Plan::Export, // idles until the plugin is selected
         Plan::Exit(m) => Plan::Exit(m),
         _ if opted_in() => detect(),
-        _ => Plan::Exit("not enabled for this user (run `quasar-earth enable`)".into()),
+        _ => Plan::Exit("not enabled for this user (run `animated-space-background enable`)".into()),
     }
 }
 
@@ -97,8 +97,8 @@ pub fn detect() -> Plan {
         }
         return match gnome_shell_major() {
             Some(v) if v >= GNOME_MIN_EXTENSION => Plan::Exit(format!(
-                "GNOME Shell {v}: the quasar-earth GNOME extension runs the wallpaper \
-                 (enable it with `quasar-earth enable`)"
+                "GNOME Shell {v}: the animated-space-background GNOME extension runs the wallpaper \
+                 (enable it with `animated-space-background enable`)"
             )),
             _ => Plan::StaticRefresh(LegacyDesktop::Gnome),
         };

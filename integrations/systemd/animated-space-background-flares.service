@@ -1,0 +1,15 @@
+# Downloads the last week of solar flares from NASA DONKI (a few kB) into
+# ~/.cache/animated-space-background/flares.tsv; the planet scene draws them as aurorae.
+# Started by animated-space-background-flares.timer; enable with:
+#   systemctl --user enable --now animated-space-background-flares.timer
+# The wallpaper itself never uses the network; it only reads that file.
+[Unit]
+Description=Animated Space Background: download recent solar flares (NASA DONKI)
+Documentation=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/animated-space-background fetch-flares
+Nice=10
+NoNewPrivileges=yes

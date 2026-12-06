@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render the Plasma plugin's AsciiView (Qt Quick + the compiled shader) under
-# a headless sway session and compare it with quasar-earth's CPU render of
+# a headless sway session and compare it with animated-space-background's CPU render of
 # the same grid. Then, while the view runs, a new process republishes with
 # another font_scale (a daemon restart plus a config change): the view must
 # pick up the new grid and the rewritten atlas and match the CPU again.
@@ -20,12 +20,12 @@ for _ in $(seq 50); do
 done
 export WAYLAND_DISPLAY
 t=1794356000
-"$root/target/release/quasar-earth" publish --size 1280x720 --time $t >/dev/null
-"$root/target/release/quasar-earth" frame --size 1280x720 --time $t --out "$work/cpu.png" >/dev/null
+"$root/target/release/animated-space-background" publish --size 1280x720 --time $t >/dev/null
+"$root/target/release/animated-space-background" frame --size 1280x720 --time $t --out "$work/cpu.png" >/dev/null
 cat >"$work/harness.qml" <<EOF
 import QtQuick
 import QtQuick.Window
-import "file://$root/integrations/plasma/com.github.battlestarsc.quasarearth/contents/ui"
+import "file://$root/integrations/plasma/com.github.battlestarsc.animatedspacebackground/contents/ui"
 Window {
     width: 1280; height: 720; visible: true
     AsciiView { id: v; width: 1280; height: 720 }
@@ -69,9 +69,9 @@ sleep 0.5
 # grid number continues after the old ones and the atlas is rewritten.
 printf 'font_scale = 2.0\n' >"$work/scaled.toml"
 t2=$((t + 3600))
-"$root/target/release/quasar-earth" publish --config "$work/scaled.toml" --size 1280x720 --time $t2 >/dev/null
-"$root/target/release/quasar-earth" frame --config "$work/scaled.toml" --size 1280x720 --time $t2 --out "$work/cpu2.png" >/dev/null
-ls "$XDG_RUNTIME_DIR/quasar-earth/grid"
+"$root/target/release/animated-space-background" publish --config "$work/scaled.toml" --size 1280x720 --time $t2 >/dev/null
+"$root/target/release/animated-space-background" frame --config "$work/scaled.toml" --size 1280x720 --time $t2 --out "$work/cpu2.png" >/dev/null
+ls "$XDG_RUNTIME_DIR/animated-space-background/grid"
 wait $qml_pid
 python3 - "$work" <<'EOF'
 import sys

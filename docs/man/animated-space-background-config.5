@@ -1,41 +1,41 @@
-.\" Manual page for quasar-earth-config(5).
+.\" Manual page for animated-space-background-config(5).
 .\" Every key in src/config.rs must appear here; `cargo test`
 .\" (src/man_tests.rs) checks it, and that the version in .TH matches
 .\" Cargo.toml.
-.TH QUASAR-EARTH-CONFIG 5 2026-12-06 "quasar-earth 0.1.0" "File Formats"
+.TH ANIMATED-SPACE-BACKGROUND-CONFIG 5 2026-12-06 "animated-space-background 0.1.0" "File Formats"
 .nh
 .SH NAME
-quasar-earth-config \- configuration file for quasar-earth
+animated-space-background-config \- configuration file for animated-space-background
 .SH SYNOPSIS
-.I $XDG_CONFIG_HOME/quasar\-earth/config.toml
+.I $XDG_CONFIG_HOME/animated\-space\-background/config.toml
 .br
 Usually
-.IR ~/.config/quasar\-earth/config.toml .
+.IR ~/.config/animated\-space\-background/config.toml .
 .SH DESCRIPTION
-.BR quasar-earth (1)
+.BR animated-space-background (1)
 reads its settings from this TOML file.
 The file is optional, and so is every key in it: a missing key takes the
 default shown below.
 A commented copy with every default is installed as
-.IR /usr/share/doc/quasar\-earth/config.example.toml .
+.IR /usr/share/doc/animated\-space\-background/config.example.toml .
 .PP
 Unknown keys and out-of-range values are errors that name the key, so a
 typo never silently does nothing.
-.B "quasar\-earth check"
+.B "animated\-space\-background check"
 validates the file.
 A running wallpaper re-reads it on
 .BR SIGHUP :
 .PP
 .in +4n
 .EX
-pkill \-HUP \-x quasar\-earth
+pkill \-HUP \-f \(aq^([^ ]*/)?animated\-space\-background run\(aq
 .EE
 .in
 .PP
 If the new file is invalid, the running wallpaper keeps its previous
 settings and logs why; commands started afterwards refuse to run until it
 is fixed.
-.B "quasar\-earth mode"
+.B "animated\-space\-background mode"
 edits the
 .B mode
 key in place and keeps comments and other keys.
@@ -203,7 +203,7 @@ are used until a fresh one arrives.
 Default 6, range 1\(en72.
 .SH [flares]
 Aurorae on the planet for solar flares, from the file written by
-.BR "quasar\-earth fetch\-flares" .
+.BR "animated\-space\-background fetch\-flares" .
 Without that file, no aurorae are drawn.
 Each flare is drawn from when it becomes known (the later of its peak and
 its DONKI entry) for 3 hours (C class), 8 hours (M class) or 16 hours
@@ -244,7 +244,7 @@ false: always
 .BR slow_interval .
 Default true.
 Changing it needs
-.B "quasar\-earth hyprlock\-config \-\-write"
+.B "animated\-space\-background hyprlock\-config \-\-write"
 (it sets hyprlock's
 .BR reload_time );
 the other keys apply at the next reload.
@@ -283,7 +283,7 @@ Default 400, range 80\(en10000.
 Per-monitor overrides.
 .I NAME
 is the connector name shown by
-.B "quasar\-earth outputs"
+.B "animated\-space\-background outputs"
 (also by
 .B "hyprctl monitors"
 and KScreen), for example
@@ -329,14 +329,14 @@ reserve_controls = false  # no lock\-screen column needed here
 .in
 .SH FILES
 .TP
-.I $XDG_CONFIG_HOME/quasar\-earth/config.toml
+.I $XDG_CONFIG_HOME/animated\-space\-background/config.toml
 This file.
 .B \-\-config
 .I path
 selects another.
 .TP
-.I /usr/share/doc/quasar\-earth/config.example.toml
+.I /usr/share/doc/animated\-space\-background/config.example.toml
 Every key with its default and a comment.
 .SH SEE ALSO
-.BR quasar-earth (1),
-.BR quasar-earth-setup (7)
+.BR animated-space-background (1),
+.BR animated-space-background-setup (7)

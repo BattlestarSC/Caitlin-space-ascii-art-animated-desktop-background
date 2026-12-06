@@ -2,7 +2,7 @@
 //! instead of pixels, publish the tiny character grid plus a glyph atlas and
 //! let the desktop's own GPU scene graph expand it to full resolution.
 //!
-//! Files in `$XDG_RUNTIME_DIR/quasar-earth/grid/` (all opaque RGB PNGs,
+//! Files in `$XDG_RUNTIME_DIR/animated-space-background/grid/` (all opaque RGB PNGs,
 //! because Qt premultiplies alpha):
 //!
 //! - `atlas-WxH.png`: row 0 holds metadata (one 24-bit value per pixel:

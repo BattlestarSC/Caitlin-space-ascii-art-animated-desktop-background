@@ -23,7 +23,7 @@
 - **Things only the owner may decide:**
   - Merging PRs, cutting or deleting releases and tags, cancelling or dispatching workflow runs.
   - Changing the licence, dropping a supported platform, enabling live (non-private) lock-screen mode by default.
-  - In this fork also (AGENTS.md §9): the project name and rename, the Mint version and session strategy (X11 or Wayland), keeping or dropping the inherited GNOME/KDE/Hyprland support, removing Earth-only features, and changes to the approved scene's composition (concept B plus the station).
+  - In this fork also (AGENTS.md §9): the project name (decided: `animated-space-background`), the Mint version and session strategy (X11 or Wayland), keeping or dropping the inherited GNOME/KDE/Hyprland support, removing Earth-only features, and changes to the approved scene's composition (concept B plus the station).
   - Ask first.
 - **Don't open a PR unless asked.** Push to the working branch and offer one.
 - **Local package builds** need containers. In this cloud environment Docker needs `--network host` with the proxy CA. Some distro mirrors may be blocked, so fall back to CI for RPM/deb verification.

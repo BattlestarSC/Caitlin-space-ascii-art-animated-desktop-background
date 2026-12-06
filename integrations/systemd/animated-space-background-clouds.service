@@ -1,0 +1,15 @@
+# Downloads the current real cloud cover for `mode = "real"` (NOAA GMGSI
+# infrared mosaic via nowCOAST, ~0.6 MB) into ~/.cache/animated-space-background/.
+# Started by animated-space-background-clouds.timer; enable with:
+#   systemctl --user enable --now animated-space-background-clouds.timer
+# The wallpaper itself never uses the network; it only reads that file.
+[Unit]
+Description=Animated Space Background: download real cloud cover
+Documentation=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/animated-space-background fetch-clouds
+Nice=10
+NoNewPrivileges=yes

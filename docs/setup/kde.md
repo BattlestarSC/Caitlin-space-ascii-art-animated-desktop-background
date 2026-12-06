@@ -1,11 +1,11 @@
 # KDE Plasma setup
 
-On Plasma 6, Quasar Earth is a **wallpaper plugin**, the same kind of thing as Plasma's own "Image" or "Slideshow" wallpapers. It works on the desktop and on the lock screen. `quasar-earth enable` also sets up the idle chain (lock, screensaver, displays off) and the login screen, with backups that `quasar-earth disable` restores from.
+On Plasma 6, Animated Space Background is a **wallpaper plugin**, the same kind of thing as Plasma's own "Image" or "Slideshow" wallpapers. It works on the desktop and on the lock screen. `animated-space-background enable` also sets up the idle chain (lock, screensaver, displays off) and the login screen, with backups that `animated-space-background disable` restores from.
 
 Two pieces cooperate:
 
-- **`quasar-earth` daemon.** It runs in your session (started automatically) and computes the animation as a tiny character grid, about 50 KB per update. A new file is published only when the picture changes.
-- **Plugin (`quasar-earth-plasma`).** It runs inside Plasma (`plasmashell`, and the lock screen greeter) and expands that grid to full resolution on the GPU with a small shader. Its output is pixel-identical to quasar-earth's own renderer.
+- **`animated-space-background` daemon.** It runs in your session (started automatically) and computes the animation as a tiny character grid, about 50 KB per update. A new file is published only when the picture changes.
+- **Plugin (`animated-space-background-plasma`).** It runs inside Plasma (`plasmashell`, and the lock screen greeter) and expands that grid to full resolution on the GPU with a small shader. Its output is pixel-identical to animated-space-background's own renderer.
 
 Plasma draws the wallpaper itself, so panels, desktop icons, activities and the lock screen all behave exactly as with any other wallpaper.
 
@@ -49,7 +49,7 @@ On a **Plasma X11 session** the plugin loads but the daemon cannot read monitor 
 
 ## 2. Install
 
-Install `quasar-earth` (on EL also `quasar-earth-plasma`) as described in [install.md](install.md):
+Install `animated-space-background` (on EL also `animated-space-background-plasma`) as described in [install.md](install.md):
 
 - **EL:** enable EPEL and CRB first.
 - **Debian/Ubuntu:** the package pulls in the QML modules it needs (`qml6-module-qtquick`, `qml6-module-qtcore`, `qml6-module-qt-labs-folderlistmodel`).
@@ -57,11 +57,11 @@ Install `quasar-earth` (on EL also `quasar-earth-plasma`) as described in [insta
 Then check:
 
 ```bash
-quasar-earth check                     # font found, "run plan for this session: Export"
-ls /usr/share/plasma/wallpapers/com.github.battlestarsc.quasarearth/
+animated-space-background check                     # font found, "run plan for this session: Export"
+ls /usr/share/plasma/wallpapers/com.github.battlestarsc.animatedspacebackground/
 ```
 
-Plasma lists newly installed wallpaper plugins without a restart. If "Quasar Earth" does not appear in the list in the next step, log out and back in once.
+Plasma lists newly installed wallpaper plugins without a restart. If "Animated Space Background" does not appear in the list in the next step, log out and back in once.
 
 ## 3. Turn it on
 
@@ -70,27 +70,27 @@ Plasma lists newly installed wallpaper plugins without a restart. If "Quasar Ear
 In a terminal inside your Plasma session, as yourself (not with `sudo`):
 
 ```bash
-quasar-earth enable
+animated-space-background enable
 ```
 
 It sets up three parts. Pick some with `--desktop`, `--lock-screen`, `--greeter` (they combine); with none, all three:
 
 | Part | What changes |
 |---|---|
-| **Desktop** | Every desktop (all screens, all activities) gets the Quasar Earth wallpaper, through Plasma's scripting interface. |
+| **Desktop** | Every desktop (all screens, all activities) gets the Animated Space Background wallpaper, through Plasma's scripting interface. |
 | **Lock screen** | The lock screen wallpaper, its clock, and the idle chain ([section 4](#4-lock-screen-and-idle-chain)). |
-| **Login screen** | A still of the scene on SDDM or Plasma Login Manager ([section 5](#5-login-screen)). This needs root: `enable` runs `sudo quasar-earth greeter enable`, so it asks for your password. |
+| **Login screen** | A still of the scene on SDDM or Plasma Login Manager ([section 5](#5-login-screen)). This needs root: `enable` runs `sudo animated-space-background greeter enable`, so it asks for your password. |
 
-Then it starts the daemon; from the next login the autostart entry `/etc/xdg/autostart/quasar-earth.desktop` starts it.
+Then it starts the daemon; from the next login the autostart entry `/etc/xdg/autostart/animated-space-background.desktop` starts it.
 
 **Before it changes anything**, it saves a copy of each file and records every key it sets ([section 6](#6-backups-and-restore)). It prints each change as `old -> new`.
 
 Examples:
 
 ```bash
-quasar-earth enable --lock-screen --lock-after 5 --off-after 20   # only the lock screen, shorter chain
-quasar-earth enable --desktop                                      # only the wallpaper
-quasar-earth enable --greeter                                      # only the login screen
+animated-space-background enable --lock-screen --lock-after 5 --off-after 20   # only the lock screen, shorter chain
+animated-space-background enable --desktop                                      # only the wallpaper
+animated-space-background enable --greeter                                      # only the login screen
 ```
 
 Running `enable` again, for example with other timeouts, updates the settings and keeps the original values for `disable`.
@@ -100,18 +100,18 @@ Running `enable` again, for example with other timeouts, updates the settings an
 **Desktop:**
 
 1. Right-click the desktop and choose **Desktop and Wallpaper…**.
-2. **Wallpaper type:** choose **Quasar Earth**.
+2. **Wallpaper type:** choose **Animated Space Background**.
 3. **Apply**. Repeat per screen if you use different wallpapers per screen.
 
-**Lock screen:** System Settings → **Security & Privacy → Screen Locking** → **Appearance: Configure…** → **Wallpaper type: Quasar Earth** → OK → Apply. Menu names may differ slightly between Plasma 6 releases.
+**Lock screen:** System Settings → **Security & Privacy → Screen Locking** → **Appearance: Configure…** → **Wallpaper type: Animated Space Background** → OK → Apply. Menu names may differ slightly between Plasma 6 releases.
 
 **Daemon:** it starts at login on its own (see [section 7](#7-how-it-works)). To start it now without logging out:
 
 ```bash
-quasar-earth run >/dev/null 2>&1 & disown
+animated-space-background run >/dev/null 2>&1 & disown
 ```
 
-Until the daemon has published its first frame (about a second), and whenever it isn't running, the plugin shows the original static Quasar Earth artwork. It never shows a blank screen.
+Until the daemon has published its first frame (about a second), and whenever it isn't running, the plugin shows the original static Animated Space Background artwork. It never shows a blank screen.
 
 ## 4. Lock screen and idle chain
 
@@ -133,7 +133,7 @@ The keys it sets (shown with `-> value` when `enable` runs):
 
 | File | Group | Key | Value |
 |---|---|---|---|
-| `kscreenlockerrc` | `[Greeter]` | `WallpaperPlugin` | `com.github.battlestarsc.quasarearth` |
+| `kscreenlockerrc` | `[Greeter]` | `WallpaperPlugin` | `com.github.battlestarsc.animatedspacebackground` |
 | | `[Greeter][LnF][General]` | `hideClockWhenIdle` (Plasma 6.6+) or `alwaysShowClock` (older) | `true` / `false` |
 | | `[Daemon]` | `Autolock`, `Timeout` | `true`, lock minutes |
 | `powerdevilrc` | `[AC][Display]` | `TurnOffDisplayWhenIdle`, `TurnOffDisplayIdleTimeoutSec` | `true`, (lock + saver + off) × 60 |
@@ -149,7 +149,7 @@ The keys it sets (shown with `-> value` when `enable` runs):
 loginctl lock-session
 ```
 
-The lock screen's clock and password field are drawn by Plasma at their usual positions. quasar-earth keeps the column around 70 % of the screen width free of the Moon, which suits the Breeze lock screen layout.
+The lock screen's clock and password field are drawn by Plasma at their usual positions. animated-space-background keeps the column around 70 % of the screen width free of the Moon, which suits the Breeze lock screen layout.
 
 ## 5. Login screen
 
@@ -158,19 +158,19 @@ The login screen (greeter) runs before anyone logs in, as a system user that can
 `enable` (or `enable --greeter`) runs, through sudo:
 
 ```bash
-sudo quasar-earth greeter enable --size <largest monitor> --mode <your mode>
+sudo animated-space-background greeter enable --size <largest monitor> --mode <your mode>
 ```
 
-It renders the current scene with the built-in settings to `/var/lib/quasar-earth/greeter.png` and reads nothing from your home directory. Then:
+It renders the current scene with the built-in settings to `/var/lib/animated-space-background/greeter.png` and reads nothing from your home directory. Then:
 
-- **Plasma Login Manager** (`plasmalogin`): it writes the drop-in `/etc/plasmalogin.conf.d/90-quasar-earth.conf`, which selects the Image wallpaper with that file. Settings in `/etc/plasmalogin.conf` win over drop-ins. If that file already sets a login screen wallpaper (done through System Settings → Login Screen), `enable` names the lines that override it.
-- **SDDM**: it sets `background` and `type` in the current theme's `theme.conf.user` (`/usr/share/sddm/themes/<theme>/`). This works for Breeze and themes like it. The old file is copied and the keys recorded in `/var/lib/quasar-earth/greeter-backup/`.
+- **Plasma Login Manager** (`plasmalogin`): it writes the drop-in `/etc/plasmalogin.conf.d/90-animated-space-background.conf`, which selects the Image wallpaper with that file. Settings in `/etc/plasmalogin.conf` win over drop-ins. If that file already sets a login screen wallpaper (done through System Settings → Login Screen), `enable` names the lines that override it.
+- **SDDM**: it sets `background` and `type` in the current theme's `theme.conf.user` (`/usr/share/sddm/themes/<theme>/`). This works for Breeze and themes like it. The old file is copied and the keys recorded in `/var/lib/animated-space-background/greeter-backup/`.
 
 The display manager is the one `display-manager.service` points to; LightDM and others are refused with a message (GDM is covered in the [GNOME guide](gnome.md#4-login-screen-gdm-opt-in)). `kde-greeter`, the command's name in 0.2.6, still works. Without a terminal (scripts), `enable` skips this part and prints the command. Run `enable --greeter` again to refresh the still, for example after switching to real mode.
 
 ## 6. Backups and restore
 
-Everything `enable` changes is recorded in `~/.local/share/quasar-earth/kde-backup/` **before** it is changed:
+Everything `enable` changes is recorded in `~/.local/share/animated-space-background/kde-backup/` **before** it is changed:
 
 | File | Content |
 |---|---|
@@ -179,35 +179,35 @@ Everything `enable` changes is recorded in `~/.local/share/quasar-earth/kde-back
 | `plasma-org.kde.plasma.desktop-appletsrc.before-enable` | Copy of the desktop layout, with each desktop's wallpaper settings |
 | `manifest` | Every key with its value before the first `enable` and the value written; each desktop's earlier wallpaper plugin; the login screen's display manager |
 
-The copies are taken once, so they always show the state before quasar-earth first changed anything. A later `enable` adds to the manifest and keeps the original "before" values.
+The copies are taken once, so they always show the state before animated-space-background first changed anything. A later `enable` adds to the manifest and keeps the original "before" values.
 
-`quasar-earth disable` restores from the manifest, not by copying the old files back: copying would undo everything else you changed since. For each key:
+`animated-space-background disable` restores from the manifest, not by copying the old files back: copying would undo everything else you changed since. For each key:
 
 - **Still holds the value `enable` wrote:** it gets its old value back, or is removed if it was not set before.
 - **Changed since** (in System Settings, by hand, by another tool): your value is kept, and `disable` reports it as `kept … (changed since enable)`.
 
-Desktops still showing Quasar Earth get their earlier wallpaper plugin back; Plasma kept that plugin's settings (your image, slideshow folder), so they return as they were. Desktops added after `enable` (a new monitor or activity) get the Image plugin. Other keys in the same files are never touched. A file that `enable` created and that holds nothing else afterwards is deleted.
+Desktops still showing Animated Space Background get their earlier wallpaper plugin back; Plasma kept that plugin's settings (your image, slideshow folder), so they return as they were. Desktops added after `enable` (a new monitor or activity) get the Image plugin. Other keys in the same files are never touched. A file that `enable` created and that holds nothing else afterwards is deleted.
 
 When every part is restored, the directory is renamed to `kde-backup.restored-<time>`, so the next `enable` starts from fresh copies. Restoring only some parts (`disable --lock-screen`) keeps the manifest for the others.
 
-**Without a manifest**, `disable` changes nothing and exits with an error that says why and how to turn each part off by hand. This happens if `enable` was never run by this user, was run by quasar-earth 0.2.5 or older (those versions kept no record), or the directory was deleted.
+**Without a manifest**, `disable` changes nothing and exits with an error that says why and how to turn each part off by hand. This happens if `enable` was never run by this user, or the directory was deleted.
 
 ## 7. How it works
 
 ```
-quasar-earth run  ─(only when the picture changes)─▶  $XDG_RUNTIME_DIR/quasar-earth/grid/
+animated-space-background run  ─(only when the picture changes)─▶  $XDG_RUNTIME_DIR/animated-space-background/grid/
    (CPU, ~2 Hz)                                         atlas-3840x2160.png      glyph shapes + layout
                                                         grid-3840x2160-NNN.png   colours + glyph per cell
                                                                │  inotify (no polling)
                                                                ▼
-                                     plasmashell / kscreenlocker_greet: Quasar Earth plugin
+                                     plasmashell / kscreenlocker_greet: Animated Space Background plugin
                                      (GPU shader expands the grid to native resolution)
 ```
 
-- **Startup.** The XDG autostart entry runs `quasar-earth run --autostart` at login. On Plasma it chooses the **export** role.
-- **Idle until selected.** If no desktop and no lock screen uses the Quasar Earth plugin, the daemon does no work, checking only every 30 s. Merely installing the package therefore changes nothing and costs nothing.
+- **Startup.** The XDG autostart entry runs `animated-space-background run --autostart` at login. On Plasma it chooses the **export** role.
+- **Idle until selected.** If no desktop and no lock screen uses the Animated Space Background plugin, the daemon does no work, checking only every 30 s. Merely installing the package therefore changes nothing and costs nothing.
 - **No polling in Plasma.** The plugin watches the grid directory and reloads only when a new grid appears. Plasma's renderer redraws the wallpaper only then.
-- **Cost.** About 1 % of one core for a 4K screen at 2 Hz on the daemon side, plus Plasma compositing the changed wallpaper twice a second. Measure on your machine with `quasar-earth bench --size 3840x2160`.
+- **Cost.** About 1 % of one core for a 4K screen at 2 Hz on the daemon side, plus Plasma compositing the changed wallpaper twice a second. Measure on your machine with `animated-space-background bench --size 3840x2160`.
 
 ## 8. Multiple monitors, scaling, HDR
 
@@ -229,13 +229,13 @@ quasar-earth run  ─(only when the picture changes)─▶  $XDG_RUNTIME_DIR/qua
 **HDR:**
 
 - **What you will see.** With HDR on in *System Settings → Display & Monitor*, KWin composites the Plasma wallpaper as SDR content. It looks like the SDR version, at the brightness of Plasma's SDR brightness setting, with the palette unchanged. This applies to the desktop, the lock screen and the login screen.
-- **Why there are no highlights.** The extra-bright highlights (star twinkle peaks, ocean glint, the lit atmosphere rim) need quasar-earth's own Wayland surface with `wp_color_management_v1`. That surface is used on Hyprland and other wlroots compositors and on GNOME 48+, not on Plasma.
+- **Why there are no highlights.** The extra-bright highlights (star twinkle peaks, ocean glint, the lit atmosphere rim) need animated-space-background's own Wayland surface with `wp_color_management_v1`. That surface is used on Hyprland and other wlroots compositors and on GNOME 48+, not on Plasma.
   - The daemon does publish a per-cell HDR boost in each grid, but the plugin's shader ignores it, because a wallpaper plugin draws into plasmashell's SDR scene.
 - **Not tested:** whether a newer Qt/Plasma lets wallpaper plugins output HDR.
 
 ## 9. Tuning
 
-Settings live in `~/.config/quasar-earth/config.toml`; see [configuration.md](configuration.md). `quasar-earth mode real|classic` switches the version ([real-mode.md](real-mode.md)); the wallpaper and lock screen follow within a frame. For example:
+Settings live in `~/.config/animated-space-background/config.toml`; see [configuration.md](configuration.md). `animated-space-background mode real|classic` switches the version ([real-mode.md](real-mode.md)); the wallpaper and lock screen follow within a frame. For example:
 
 ```toml
 fps = 2.0
@@ -245,14 +245,14 @@ battery_fps = 1.0
 milky_way = 1.0
 twinkle = 1.0
 
-[outputs."DP-1"]          # names: `quasar-earth outputs` or KScreen's connector names
+[outputs."DP-1"]          # names: `animated-space-background outputs` or KScreen's connector names
 font_scale = 1.25
 ```
 
 Apply with:
 
 ```bash
-pkill -HUP -x quasar-earth
+pkill -HUP -f '^([^ ]*/)?animated-space-background run'
 ```
 
 The plugin itself has no settings page; everything is in the daemon's config.
@@ -262,30 +262,29 @@ The plugin itself has no settings page; everything is in the daemon's config.
 | Symptom | Check / fix |
 |---|---|
 | Static artwork, never animates after an upgrade | Restart the daemon and plasmashell ([upgrading](upgrading.md#after-every-upgrade)). |
-| Static artwork, never animates | Is the daemon running? `pgrep -a quasar-earth`. Are grids published? `ls $XDG_RUNTIME_DIR/quasar-earth/grid/`. Start it by hand to see its log: `quasar-earth run`. A message about the Plasma plugin not being selected means it isn't selected for any desktop or the lock screen yet (re-checked every 30 s). |
-| "Quasar Earth" missing from Wallpaper type | `ls /usr/share/plasma/wallpapers/com.github.battlestarsc.quasarearth`; log out and in. |
+| Static artwork, never animates | Is the daemon running? `pgrep -af animated-space-background`. Are grids published? `ls $XDG_RUNTIME_DIR/animated-space-background/grid/`. Start it by hand to see its log: `animated-space-background run`. A message about the Plasma plugin not being selected means it isn't selected for any desktop or the lock screen yet (re-checked every 30 s). |
+| "Animated Space Background" missing from Wallpaper type | `ls /usr/share/plasma/wallpapers/com.github.battlestarsc.animatedspacebackground`; log out and in. |
 | Plasma errors | `journalctl --user -b -u plasma-plasmashell \| grep -i -A3 quasar`. Restart the shell without logging out: `systemctl --user restart plasma-plasmashell`. |
 | Black wallpaper | Usually a QML/shader error, reported in the journal as above. Missing QML modules on Debian/Ubuntu: `sudo apt install qml6-module-qtcore qml6-module-qt-labs-folderlistmodel`. |
 | Lock screen shows the static artwork | The daemon wasn't running when you locked, or the lock screen uses another plugin; check `kreadconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin`. |
 | X11 session | Only the static artwork is available (section 1). |
-| Picture frozen after restarting the daemon (0.2.5 and older) | Fixed in 0.2.6. With an older version: log out and in, or `rm $XDG_RUNTIME_DIR/quasar-earth/grid/*` and restart the daemon. |
 | One monitor ignores its `[outputs."NAME"]` settings | It has the same size as another monitor, and the first by connector name decides. The daemon log names it. |
 | Screen goes off before it locks | You are on battery (battery profiles are not changed), or the chain was not applied: `kreadconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayIdleTimeoutSec`. |
-| `disable`: "no record of `quasar-earth enable`" | Nothing was changed. Follow the printed steps, or run `enable` (it records the current state) and then `disable`. |
+| `disable`: "no record of `animated-space-background enable`" | Nothing was changed. Follow the printed steps, or run `enable` (it records the current state) and then `disable`. |
 | `disable`: "kept … (changed since enable)" | Intended: that setting was changed after `enable`, so your value stays. Change it in System Settings if you want the old one. |
-| Login screen unchanged | Plasma Login Manager: does `/etc/plasmalogin.conf` set a wallpaper (`enable` warns)? SDDM: is the theme Breeze? `sudo quasar-earth greeter enable` shows the reason. The login screen updates only when it next appears (log out). |
-| CPU use | `quasar-earth bench`; lower `fps` / `battery_fps`. |
+| Login screen unchanged | Plasma Login Manager: does `/etc/plasmalogin.conf` set a wallpaper (`enable` warns)? SDDM: is the theme Breeze? `sudo animated-space-background greeter enable` shows the reason. The login screen updates only when it next appears (log out). |
+| CPU use | `animated-space-background bench`; lower `fps` / `battery_fps`. |
 
-Daemon logs go to stderr. Started by autostart, they reach the journal: `journalctl --user -b | grep quasar-earth`. If that reports "No journal files were found", see [troubleshooting §2](troubleshooting.md#2-where-the-logs-are).
+Daemon logs go to stderr. Started by autostart, they reach the journal: `journalctl --user -b | grep animated-space-background`. If that reports "No journal files were found", see [troubleshooting §2](troubleshooting.md#2-where-the-logs-are).
 
 ## 11. Plasma 5 (Kubuntu 24.04 and older)
 
-The plugin requires Plasma 6, so Plasma 5.27 gets **still images**, re-rendered every `static_refresh` seconds (default 300). `quasar-earth enable` sets up the same three parts, with the same backups and restore ([section 6](#6-backups-and-restore)):
+The plugin requires Plasma 6, so Plasma 5.27 gets **still images**, re-rendered every `static_refresh` seconds (default 300). `animated-space-background enable` sets up the same three parts, with the same backups and restore ([section 6](#6-backups-and-restore)):
 
 | Part | Plasma 5 |
 |---|---|
-| Desktop | Each desktop's wallpaper plugin and image are recorded. The wallpaper then sets the still on every desktop with `plasma-apply-wallpaperimage` (`~/.local/share/quasar-earth/wallpaper-{a,b}.png`). It runs from the autostart entry at each login. |
-| Lock screen | `kscreenlockerrc`: the Image wallpaper with `~/.local/share/quasar-earth/lockscreen.png` (refreshed with the desktop), `alwaysShowClock=false` (the clock fades with the password field), `[Daemon] Autolock` and `Timeout` |
+| Desktop | Each desktop's wallpaper plugin and image are recorded. The wallpaper then sets the still on every desktop with `plasma-apply-wallpaperimage` (`~/.local/share/animated-space-background/wallpaper-{a,b}.png`). It runs from the autostart entry at each login. |
+| Lock screen | `kscreenlockerrc`: the Image wallpaper with `~/.local/share/animated-space-background/lockscreen.png` (refreshed with the desktop), `alwaysShowClock=false` (the clock fades with the password field), `[Daemon] Autolock` and `Timeout` |
 | Idle chain | PowerDevil 5's `powermanagementprofilesrc`, **AC profile only**: `[AC][DPMSControl] idleTime` (seconds) = lock + saver + off; `[AC][DimDisplay] idleTime` (ms) one minute earlier; `[AC][SuspendSession] idleTime` (ms) raised to 30 min after the chain if suspend is on and would come sooner |
 | Login screen | SDDM, as on Plasma 6 ([section 5](#5-login-screen)) |
 
@@ -293,18 +292,18 @@ Differences from Plasma 6:
 
 - PowerDevil 5 has no separate "turn off when locked" time. The displays turn off at the same total idle time (70 min with the defaults), counted from the last input.
 - PowerDevil writes `powermanagementprofilesrc` at your first login. If it is missing, `enable` says so and leaves the idle chain out; log in once more (or open *System Settings → Power Management*) and run `enable --lock-screen` again.
-- `disable` puts back each desktop's earlier image, but only on desktops that still show a quasar-earth still. It stops the wallpaper first, so the refresh cannot put the still back.
+- `disable` puts back each desktop's earlier image, but only on desktops that still show an animated-space-background still. It stops the wallpaper first, so the refresh cannot put the still back.
 - Set up by 0.2.6 or older (no record): `disable` stops the wallpaper as 0.2.6 did. Pick a new wallpaper (right-click the desktop → *Configure Desktop and Wallpaper*).
 
-Upgrading to Plasma 6, for example Kubuntu 26.04, gives you the live plugin. Run `quasar-earth enable` again after the upgrade.
+Upgrading to Plasma 6, for example Kubuntu 26.04, gives you the live plugin. Run `animated-space-background enable` again after the upgrade.
 
 ## 12. Turn it off / uninstall
 
 ```bash
-quasar-earth disable                    # everything enable set up
-quasar-earth disable --lock-screen      # one part: --desktop, --lock-screen, --greeter
+animated-space-background disable                    # everything enable set up
+animated-space-background disable --lock-screen      # one part: --desktop, --lock-screen, --greeter
 ```
 
 This restores the recorded settings as described in [section 6](#6-backups-and-restore), asks for sudo for the login screen, and stops the daemon once neither the desktop nor the lock screen uses it.
 
-Then remove the packages ([install.md](install.md)). `~/.config/quasar-earth/` holds your settings, `~/.local/share/quasar-earth/kde-backup.restored-*` the old copies; `$XDG_RUNTIME_DIR/quasar-earth/` is cleared at logout anyway.
+Then remove the packages ([install.md](install.md)). `~/.config/animated-space-background/` holds your settings, `~/.local/share/animated-space-background/kde-backup.restored-*` the old copies; `$XDG_RUNTIME_DIR/animated-space-background/` is cleared at logout anyway.

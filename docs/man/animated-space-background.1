@@ -1,17 +1,17 @@
-.\" Manual page for quasar-earth(1).
-.\" Every command and option in `quasar-earth --help` must appear here;
+.\" Manual page for animated-space-background(1).
+.\" Every command and option in `animated-space-background --help` must appear here;
 .\" `cargo test` (src/man_tests.rs) checks it, and that the version in .TH
 .\" matches Cargo.toml.
-.TH QUASAR-EARTH 1 2026-12-06 "quasar-earth 0.1.0" "User Commands"
+.TH ANIMATED-SPACE-BACKGROUND 1 2026-12-06 "animated-space-background 0.1.0" "User Commands"
 .nh
 .SH NAME
-quasar-earth \- animated ASCII Earth and Moon wallpaper, lock screen and screensaver for Wayland
+animated-space-background \- animated ASCII Earth and Moon wallpaper, lock screen and screensaver for Wayland
 .SH SYNOPSIS
-.SY quasar-earth
+.SY animated-space-background
 .I command
 .RI [ options ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .B enable
 .RB [ \-\-mode
 .IR classic | real ]
@@ -27,24 +27,24 @@ quasar-earth \- animated ASCII Earth and Moon wallpaper, lock screen and screens
 .RB [ \-\-off\-after
 .IR min ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .B disable
 .RB [ \-\-desktop ]
 .RB [ \-\-lock\-screen ]
 .RB [ \-\-greeter ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .B mode
 .RI [ classic | real | toggle ]
 .RB [ \-\-fetch | \-\-no\-fetch ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .B check
 .RB [ \-\-hyprlock ]
 .RB [ \-\-mode
 .IR classic | real ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .B frame
 .RB [ \-\-size
 .IR W x H | auto ]
@@ -53,7 +53,7 @@ quasar-earth \- animated ASCII Earth and Moon wallpaper, lock screen and screens
 .RB [ \-\-time
 .IR unix ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .B render
 .RB [ \-\-static ]
 .RB [ \-\-width
@@ -64,11 +64,11 @@ quasar-earth \- animated ASCII Earth and Moon wallpaper, lock screen and screens
 .IR dir ]
 .RB [ \-\-force ]
 .YS
-.SY quasar-earth
+.SY animated-space-background
 .BR \-\-help | \-\-version
 .YS
 .SH DESCRIPTION
-.B quasar-earth
+.B animated-space-background
 draws the Quasar ASCII Earth-and-Moon artwork as a slowly moving wallpaper.
 The Earth turns under an ISS-like orbit, the Moon passes in front of and
 behind it, clouds drift, the terminator moves and faint stars twinkle.
@@ -91,9 +91,9 @@ The program runs on Wayland only: Hyprland and other wlroots compositors
 (through a wallpaper plugin), with a periodically re-rendered static
 image on GNOME 46 and older and on Plasma 5.
 Per-desktop setup is described in
-.BR quasar-earth-setup (7);
+.BR animated-space-background-setup (7);
 the configuration file in
-.BR quasar-earth-config (5).
+.BR animated-space-background-config (5).
 .PP
 The wallpaper uses no network and no GPU context. It renders on the CPU
 into shared memory, repaints only cells that changed, and does no work
@@ -116,7 +116,7 @@ or
 .B \-\-lock\-screen
 picks one.
 The desktop: on GNOME 47\(en50 it enables the
-.B quasar-earth@battlestarsc.github.io
+.B animated-space-background@battlestarsc.github.io
 extension (animated desktop, overview and lock screen; GNOME discovers
 newly installed extensions only at login, so log out and back in once after
 installing the package); on GNOME 46 and older it sets the desktop
@@ -164,13 +164,13 @@ seconds, and the idle chain goes into PowerDevil 5's
 The login screen needs root:
 .B enable
 runs
-.B "sudo quasar\-earth greeter enable"
+.B "sudo animated\-space\-background greeter enable"
 for it at a terminal and prints that command otherwise.
 On KDE and GNOME,
 .B enable
 records every setting before changing it: each file it is about to change
 is copied once to
-.I ~/.local/share/quasar\-earth/kde\-backup/<file>.before\-enable
+.I ~/.local/share/animated\-space\-background/kde\-backup/<file>.before\-enable
 (so the copy is always the state before the first
 .BR enable ),
 and every key, with its old and new value, goes into the
@@ -183,16 +183,16 @@ Running
 .B enable
 again, for example with other timeouts, keeps the original values.
 See
-.BR quasar-earth-setup (7)
+.BR animated-space-background-setup (7)
 for the exact settings.
 .RS
 .IP \(bu 2
 Hyprland: writes
-.I ~/.config/hypr/quasar\-earth.lua
+.I ~/.config/hypr/animated\-space\-background.lua
 (or
-.I quasar\-earth.conf
+.I animated\-space\-background.conf
 for Hyprland older than 0.55) and
-.IR ~/.config/hypr/quasar\-earth\-hyprlock.conf ,
+.IR ~/.config/hypr/animated\-space\-background\-hyprlock.conf ,
 renders a first lock-screen frame, starts the daemon, and prints the lines
 to add to
 .I hyprland.lua
@@ -204,7 +204,7 @@ then starts the wallpaper at login) and starts it.
 .RE
 .IP
 Except on KDE and GNOME, where it changes the settings listed in
-.BR quasar-earth-setup (7)
+.BR animated-space-background-setup (7)
 with backups, the user's own configuration files are never edited.
 .TP
 .B disable
@@ -224,7 +224,7 @@ A key goes back to its old value only while it still holds the value
 .B enable
 wrote; a key changed since (in System Settings or by hand) is kept, and
 reported.
-Each desktop that still shows Quasar Earth gets its earlier wallpaper plugin
+Each desktop that still shows Animated Space Background gets its earlier wallpaper plugin
 (Plasma 5: its earlier image) back, with that plugin's own settings; on
 GNOME the extension is disabled unless it was enabled before.
 When everything is restored the backup directory is renamed to
@@ -232,12 +232,9 @@ When everything is restored the backup directory is renamed to
 or
 .IR gnome\-backup.restored\-<time> .
 Without a manifest:
-on GNOME and Plasma 5, where
-.B enable
-of 0.2.6 and older changed no setting, it does what their
-.B disable
-did (disables the extension, stops the wallpaper);
-on Plasma 6 (enable never ran, or ran with 0.2.5 or older) it changes
+on GNOME and Plasma 5 it only disables the extension or stops the
+wallpaper;
+on Plasma 6 it changes
 nothing, exits with status 1 and prints how to turn each part off by hand.
 .TP
 .B session \fR\fIwayland\fR|\fIrestore\fR
@@ -254,9 +251,9 @@ and it takes the user from
 It records the user's remembered session (AccountsService
 .BR XSession )
 in
-.IR /var/lib/quasar\-earth/session\-backup/manifest ,
+.IR /var/lib/animated\-space\-background/session\-backup/manifest ,
 sets it to the Wayland session, and writes the LightDM drop-in
-.I /etc/lightdm/lightdm.conf.d/90\-quasar\-earth.conf
+.I /etc/lightdm/lightdm.conf.d/90\-animated\-space\-background.conf
 for users who never logged in.
 .B restore
 puts the old value back only if the session is still ours.
@@ -275,10 +272,10 @@ run it through
 It renders a still of the current scene with the built-in settings (and
 .BR \-\-mode )
 to
-.IR /var/lib/quasar\-earth/greeter.png ,
+.IR /var/lib/animated\-space\-background/greeter.png ,
 reading nothing from any home directory.
 Plasma Login Manager: writes the drop-in
-.I /etc/plasmalogin.conf.d/90\-quasar\-earth.conf
+.I /etc/plasmalogin.conf.d/90\-animated\-space\-background.conf
 (Image wallpaper with that file) and warns if
 .I /etc/plasmalogin.conf
 overrides it; disable deletes the drop-in.
@@ -289,17 +286,17 @@ and
 in the current theme's
 .I theme.conf.user
 (Breeze and themes like it), with a backup and manifest in
-.IR /var/lib/quasar\-earth/greeter\-backup/ ;
+.IR /var/lib/animated\-space\-background/greeter\-backup/ ;
 disable restores them the same way as the user's files.
 GDM (GNOME 47\(en50): writes the dconf keyfile
-.I /usr/share/gdm/dconf/95\-quasar\-earth
+.I /usr/share/gdm/dconf/95\-animated\-space\-background
 and runs
 .I /usr/share/gdm/generate\-config
 (Debian, Ubuntu), or writes
-.I /etc/dconf/db/gdm.d/95\-quasar\-earth
+.I /etc/dconf/db/gdm.d/95\-animated\-space\-background
 and runs
 .B "dconf update"
-(EL); either enables the quasar-earth extension in GDM's session, which
+(EL); either enables the animated-space-background extension in GDM's session, which
 shows the image behind the login dialog.
 Extensions already enabled for GDM in other files stay enabled.
 GDM reads the change at its next start (a reboot).
@@ -347,7 +344,7 @@ Print the
 block: one block for every monitor, never tied to a display name, whose
 .B reload_cmd
 runs
-.BR "quasar\-earth frame \-\-size auto" .
+.BR "animated\-space\-background frame \-\-size auto" .
 Its
 .B reload_time
 follows
@@ -362,13 +359,13 @@ Without
 and
 .B \-\-time
 it writes alternating files in
-.I $XDG_RUNTIME_DIR/quasar\-earth/
+.I $XDG_RUNTIME_DIR/animated\-space\-background/
 and follows the
 .B [lock]
 refresh policy: while a frame of the requested size is newer than the
 current interval, it prints that frame's path without rendering.
 If rendering fails, it prints the last good frame and appends the error to
-.IR $XDG_RUNTIME_DIR/quasar\-earth/frame.log .
+.IR $XDG_RUNTIME_DIR/animated\-space\-background/frame.log .
 .TP
 .B outputs
 List the connected monitors: connector name, pixel size, scale and
@@ -376,7 +373,7 @@ description.
 .TP
 .B render
 Write
-.IR quasar\-earth\-moon .{ png , txt , ansi , html , json }
+.IR animated\-space\-background\-moon .{ png , txt , ansi , html , json }
 for one frame into
 .I ./output
 (or
@@ -403,27 +400,27 @@ Real mode only: download the current global cloud cover (NOAA GMGSI
 longwave infrared mosaic, via nowCOAST) with
 .BR curl (1),
 convert it to a cloud map and write
-.IR $XDG_CACHE_HOME/quasar\-earth/clouds.png .
+.IR $XDG_CACHE_HOME/animated\-space\-background/clouds.png .
 This is the only command that uses the network; the wallpaper only reads the
 file.
 The packaged
-.B quasar\-earth\-clouds.timer
+.B animated\-space\-background\-clouds.timer
 user unit runs it hourly when turned on with
-.BR "quasar\-earth mode real" .
+.BR "animated\-space\-background mode real" .
 .TP
 .B fetch\-flares
 Download the last seven days of solar flares from NASA's DONKI database
 (Space Weather Database Of Notifications, Knowledge, Information) with
 .BR curl (1)
 and write them to
-.IR $XDG_CACHE_HOME/quasar\-earth/flares.tsv .
+.IR $XDG_CACHE_HOME/animated\-space\-background/flares.tsv .
 The planet scene draws an aurora for each flare that passes
 .B [flares]
 in
-.BR quasar\-earth\-config (5).
+.BR animated\-space\-background\-config (5).
 The wallpaper only reads the file.
 The packaged
-.B quasar\-earth\-flares.timer
+.B animated\-space\-background\-flares.timer
 user unit runs it hourly when turned on.
 .TP
 .B bench
@@ -438,7 +435,7 @@ Print the usage summary, like
 .TP
 .BI \-\-config " path"
 Use this configuration file instead of
-.IR $XDG_CONFIG_HOME/quasar\-earth/config.toml .
+.IR $XDG_CONFIG_HOME/animated\-space\-background/config.toml .
 .TP
 .BR \-\-mode " " \fIclassic\fR | \fIreal\fR
 Override the configured version for this command.
@@ -521,7 +518,7 @@ the extension starts the renderer.
 .TP
 .B \-\-write
 Write the block to
-.I ~/.config/hypr/quasar\-earth\-hyprlock.conf
+.I ~/.config/hypr/animated\-space\-background\-hyprlock.conf
 (and render the first frame) instead of printing it.
 .TP
 .B \-\-live
@@ -534,14 +531,14 @@ Off by default for that reason.
 .TP
 .B \-\-hypr\-lua
 Write
-.I quasar\-earth.lua
+.I animated\-space\-background.lua
 (Hyprland 0.55 and newer; the default if
 .I hyprland.lua
 exists or no Hyprland configuration exists yet).
 .TP
 .B \-\-hypr\-conf
 Write
-.I quasar\-earth.conf
+.I animated\-space\-background.conf
 (hyprlang, Hyprland older than 0.55).
 .SS enable options (Cinnamon)
 At a terminal,
@@ -555,7 +552,7 @@ Show the 1952 ring station and its ferry, or not
 .TP
 .BR \-\-flares ", " \-\-no\-flares
 Turn the hourly solar-flare download
-.RB ( quasar\-earth\-flares.timer )
+.RB ( animated\-space\-background\-flares.timer )
 on or off.
 .TP
 .BR \-\-wayland ", " \-\-x11
@@ -598,7 +595,7 @@ on GNOME,
 .BI \-\-saver\-after " min"
 Minutes of screensaver after the lock (default 10).
 On the lock screen, Plasma hides the password field 10 seconds after the
-last input (fixed by Plasma); quasar-earth hides the clock with it, so only
+last input (fixed by Plasma); animated-space-background hides the clock with it, so only
 the Earth remains.
 This value therefore only moves the time the displays turn off.
 GNOME has no screensaver stage (it fades to black when it locks); there this
@@ -629,7 +626,7 @@ Size of the login screen image; enable passes the largest connected monitor.
 .BR \-\-fetch ", " \-\-no\-fetch
 Real mode: turn the hourly cloud download on or off without asking.
 On systemd this enables or disables
-.BR quasar\-earth\-clouds.timer ;
+.BR animated\-space\-background\-clouds.timer ;
 otherwise a
 .BR crontab (5)
 line is printed.
@@ -670,7 +667,7 @@ Success.
 .TP
 .B 1
 The command failed; the reason is printed on standard error, prefixed
-.BR quasar\-earth: .
+.BR animated\-space\-background: .
 For
 .BR check ,
 also when a hyprlock check failed.
@@ -704,21 +701,21 @@ and
 Used to detect the desktop and choose the role.
 .SH FILES
 .TP
-.I ~/.config/quasar\-earth/config.toml
+.I ~/.config/animated\-space\-background/config.toml
 Settings; see
-.BR quasar-earth-config (5).
+.BR animated-space-background-config (5).
 .TP
-.I ~/.config/quasar\-earth/enabled
+.I ~/.config/animated\-space\-background/enabled
 Opt-in marker written by
 .BR enable .
 .TP
-.I ~/.config/hypr/quasar\-earth.lua\fR, \fP~/.config/hypr/quasar\-earth\-hyprlock.conf
+.I ~/.config/hypr/animated\-space\-background.lua\fR, \fP~/.config/hypr/animated\-space\-background\-hyprlock.conf
 Hyprland snippets written by
 .B enable
 and
 .BR hyprlock\-config .
 .TP
-.I ~/.local/share/quasar\-earth/kde\-backup/
+.I ~/.local/share/animated\-space\-background/kde\-backup/
 KDE: the copies of
 .IR kscreenlockerrc ,
 .I powerdevilrc
@@ -735,67 +732,67 @@ that
 .B disable
 restores from.
 .TP
-.I ~/.local/share/quasar\-earth/gnome\-backup/
+.I ~/.local/share/animated\-space\-background/gnome\-backup/
 GNOME: the
 .I manifest
 of the dconf keys
 .B enable
 changed, with their earlier values.
 .TP
-.I ~/.local/share/quasar\-earth/lockscreen.png
+.I ~/.local/share/animated\-space\-background/lockscreen.png
 Plasma 5: the lock-screen still, refreshed with the desktop.
 .TP
-.I /var/lib/quasar\-earth/
+.I /var/lib/animated\-space\-background/
 Login screen: the image and, for SDDM, the backup and manifest
 (written by
 .BR greeter ).
 .TP
-.I /etc/plasmalogin.conf.d/90\-quasar\-earth.conf
+.I /etc/plasmalogin.conf.d/90\-animated\-space\-background.conf
 Plasma Login Manager drop-in written by
 .BR "greeter enable" .
 .TP
-.IR /usr/share/gdm/dconf/95\-quasar\-earth ", " /etc/dconf/db/gdm.d/95\-quasar\-earth
+.IR /usr/share/gdm/dconf/95\-animated\-space\-background ", " /etc/dconf/db/gdm.d/95\-animated\-space\-background
 GDM keyfile written by
 .B "greeter enable"
 (Debian and Ubuntu; EL).
 .TP
-.I ~/.local/share/quasar\-earth/
+.I ~/.local/share/animated\-space\-background/
 First lock-screen frame
 .RI ( lock.png )
 and static fallback wallpapers.
 .TP
-.I ~/.cache/quasar\-earth/clouds.png
+.I ~/.cache/animated\-space\-background/clouds.png
 Real mode: the latest cloud map from
 .BR fetch\-clouds .
 .TP
-.I $XDG_RUNTIME_DIR/quasar\-earth/
+.I $XDG_RUNTIME_DIR/animated\-space\-background/
 Pid files, lock-screen frames,
 .IR frame.log ,
 Plasma grids. Mode 0700, in memory, cleared at logout.
 .TP
-.I /etc/xdg/autostart/quasar\-earth.desktop
+.I /etc/xdg/autostart/animated\-space\-background.desktop
 Starts
 .B "run \-\-autostart"
 at login.
 .TP
-.I /usr/lib/systemd/user/quasar\-earth.service
+.I /usr/lib/systemd/user/animated\-space\-background.service
 Optional user unit for the wallpaper (not enabled by default).
 .TP
-.I /usr/lib/systemd/user/quasar\-earth\-clouds.timer
+.I /usr/lib/systemd/user/animated\-space\-background\-clouds.timer
 Optional hourly cloud download for real mode (not enabled by default).
 .TP
-.I /usr/share/quasar\-earth/hyprland/
+.I /usr/share/animated\-space\-background/hyprland/
 Hyprland, hyprlock and hypridle examples.
 .TP
-.I /usr/share/doc/quasar\-earth/
+.I /usr/share/doc/animated\-space\-background/
 README, setup guides, an example configuration and testing notes.
 .SH EXAMPLES
 Turn it on, then check the setup:
 .PP
 .in +4n
 .EX
-quasar\-earth enable
-quasar\-earth check
+animated\-space\-background enable
+animated\-space\-background check
 .EE
 .in
 .PP
@@ -803,8 +800,8 @@ Switch to real mode with the hourly cloud download, and back:
 .PP
 .in +4n
 .EX
-quasar\-earth mode real \-\-fetch
-quasar\-earth mode classic
+animated\-space\-background mode real \-\-fetch
+animated\-space\-background mode classic
 .EE
 .in
 .PP
@@ -812,7 +809,7 @@ Apply a changed configuration to running wallpapers:
 .PP
 .in +4n
 .EX
-pkill \-HUP \-x quasar\-earth
+pkill \-HUP \-f \(aq^([^ ]*/)?animated\-space\-background run\(aq
 .EE
 .in
 .PP
@@ -820,7 +817,7 @@ Render an 8K still of a given moment:
 .PP
 .in +4n
 .EX
-quasar\-earth render \-\-time 1798761600 \-\-width 7680 \-\-height 4320 \-\-output\-dir ~/Pictures/earth
+animated\-space\-background render \-\-time 1798761600 \-\-width 7680 \-\-height 4320 \-\-output\-dir ~/Pictures/earth
 .EE
 .in
 .PP
@@ -831,8 +828,8 @@ The screensaver after 5 minutes with
 .EX
 listener {
     timeout = 300
-    on\-timeout = quasar\-earth screensaver
-    on\-resume = pkill \-TERM \-f \(aqquasar\-earth screensaver\(aq
+    on\-timeout = animated\-space\-background screensaver
+    on\-resume = pkill \-TERM \-f \(aq^([^ ]*/)?animated\-space\-background screensaver\(aq
 }
 .EE
 .in
@@ -853,28 +850,28 @@ and the Cinnamon session helper
 both started through
 .BR sudo .
 The greeter helper renders from built-in data and writes only
-.IR /var/lib/quasar\-earth ,
+.IR /var/lib/animated\-space\-background ,
 its own drop-in or keyfile (Plasma Login Manager, GDM), or the SDDM theme's
 .IR theme.conf.user .
 The session helper writes only
-.I /var/lib/quasar\-earth/session\-backup
+.I /var/lib/animated\-space\-background/session\-backup
 and its own LightDM drop-in, and calls AccountsService for the invoking
 user.
 Signals are sent from pid files only after checking that
 .I /proc/<pid>/exe
-is the quasar-earth binary.
+is the animated-space-background binary.
 .SH BUGS
 Report problems on the
 .UR https://github.com/BattlestarSC/animated\-ascii\-earth\-background/issues
 issue tracker
 .UE ,
 with the output of
-.B "quasar\-earth \-\-version"
+.B "animated\-space\-background \-\-version"
 and
-.BR "quasar\-earth check" .
+.BR "animated\-space\-background check" .
 .SH SEE ALSO
-.BR quasar-earth-config (5),
-.BR quasar-earth-setup (7),
+.BR animated-space-background-config (5),
+.BR animated-space-background-setup (7),
 .BR hyprlock (1),
 .BR hypridle (1),
 .BR gnome-extensions (1),
@@ -882,4 +879,4 @@ and
 .BR curl (1)
 .PP
 The full guides are installed in
-.IR /usr/share/doc/quasar\-earth/setup/ .
+.IR /usr/share/doc/animated\-space\-background/setup/ .

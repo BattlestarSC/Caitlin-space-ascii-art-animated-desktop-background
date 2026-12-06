@@ -1,4 +1,4 @@
-// Character grid -> pixels, mirroring quasar-earth's CPU rasterizer:
+// Character grid -> pixels, mirroring animated-space-background's CPU rasterizer:
 // background, then every glyph that can touch this pixel (3x3 neighbouring
 // cells, row-major order) blended by its coverage. Compile with
 //   qsb --glsl "300es,150,330" --hlsl 50 --msl 12 -o ascii.frag.qsb ascii.frag

@@ -1,9 +1,9 @@
 //! Real cloud cover for `mode = "real"`.
 //!
-//! `quasar-earth fetch-clouds` (run by a systemd user timer or cron) asks
+//! `animated-space-background fetch-clouds` (run by a systemd user timer or cron) asks
 //! `curl` for NOAA's hourly Global Mosaic of Geostationary Satellite Imagery
 //! (GMGSI, longwave infrared) through the nowCOAST WMS, converts it to a
-//! cloud-fraction map and stores it in `$XDG_CACHE_HOME/quasar-earth/`.
+//! cloud-fraction map and stores it in `$XDG_CACHE_HOME/animated-space-background/`.
 //! The wallpaper processes only read that file, so they never touch the
 //! network. Without a fresh file, real mode falls back to synthetic clouds.
 //!
@@ -183,13 +183,13 @@ pub fn from_infrared(png_bytes: &[u8], out_w: usize) -> Result<CloudMap, String>
     Ok(map)
 }
 
-/// `$XDG_CACHE_HOME/quasar-earth` (or `~/.cache/quasar-earth`); not created.
+/// `$XDG_CACHE_HOME/animated-space-background` (or `~/.cache/animated-space-background`); not created.
 pub fn cache_dir() -> Option<PathBuf> {
     std::env::var_os("XDG_CACHE_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
-        .map(|d| d.join("quasar-earth"))
+        .map(|d| d.join("animated-space-background"))
 }
 
 pub fn cache_path() -> Option<PathBuf> {
@@ -208,7 +208,7 @@ pub fn load_cached(path: &Path, max_age_h: f64) -> Result<(CloudMap, f64), Strin
     Ok((CloudMap::decode_png(&bytes)?, age))
 }
 
-/// `quasar-earth fetch-clouds`: download (via curl), convert, store.
+/// `animated-space-background fetch-clouds`: download (via curl), convert, store.
 /// `url` may be `file://…` (tests, offline mirrors). Prints one summary line.
 pub fn fetch(url: &str) -> Result<String, String> {
     let dir = cache_dir().ok_or("neither XDG_CACHE_HOME nor HOME is set")?;

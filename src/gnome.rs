@@ -3,9 +3,9 @@
 //! request only, the GDM login screen.
 //!
 //! Settings live in dconf. Every key is recorded in a manifest before it is
-//! written (`~/.local/share/quasar-earth/gnome-backup/manifest`, the same
+//! written (`~/.local/share/animated-space-background/gnome-backup/manifest`, the same
 //! format and 3-way restore as on KDE, see `kde.rs`); `disable` puts a key
-//! back only while it still holds quasar-earth's value.
+//! back only while it still holds animated-space-background's value.
 //!
 //! GNOME's lock model (gnome-shell `screenShield.js`): when the session goes
 //! idle (`idle-delay`) the shield fades to black and locks; a lock always
@@ -140,8 +140,8 @@ fn manifest_file_ok(f: &str) -> bool {
 }
 
 /// Record, then write, dconf settings. A value already pointing at a
-/// quasar-earth wallpaper (set up by 0.2.6 or older, which kept no record)
-/// is recorded as unset, so `disable` returns to GNOME's default.
+/// animated-space-background wallpaper with no record of its own (a lost or deleted
+/// manifest) is recorded as unset, so `disable` returns to GNOME's default.
 fn apply(part: Part, settings: &[(&str, &str, String)], m: &mut Manifest, mpath: &Path) -> Result<Vec<Change>, String> {
     let mut changes = Vec::new();
     for (schema, key, value) in settings {
@@ -249,9 +249,11 @@ pub fn static_desktop_managed() -> bool {
 /// screen; it is never part of the default.
 pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactive: bool) -> Result<Outcome, String> {
     if rustix::process::geteuid().is_root() {
-        return Err("run `quasar-earth enable` as your own user, not as root: it changes your GNOME settings and \
+        return Err(
+            "run `animated-space-background enable` as your own user, not as root: it changes your GNOME settings and \
                     asks for sudo itself, only for the login screen"
-            .into());
+                .into(),
+        );
     }
     let parts = if explicit.any() { explicit } else { Parts { desktop: true, lock: true, greeter: false } };
     need_dconf()?;
@@ -268,7 +270,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
         let r = (|| -> Result<(), String> {
             if !extension_installed() {
                 return Err(format!(
-                    "the {UUID} extension is not installed; install the quasar-earth package, log out and \
+                    "the {UUID} extension is not installed; install the animated-space-background package, log out and \
                      back in once, then run this again"
                 ));
             }
@@ -279,7 +281,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
             run(&["gnome-extensions", "enable", UUID]).map_err(|e| {
                 format!(
                     "{e}\nIf GNOME reports the extension as unknown, log out and back in once after installing \
-                     quasar-earth (GNOME discovers new extensions at login)."
+                     animated-space-background (GNOME discovers new extensions at login)."
                 )
             })
         })();
@@ -348,7 +350,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
         }
     } else if !explicit.any() {
         println!(
-            "login screen: GDM is left unchanged by default; `quasar-earth enable --greeter` shows the Earth there"
+            "login screen: GDM is left unchanged by default; `animated-space-background enable --greeter` shows the Earth there"
         );
     }
 
@@ -358,7 +360,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
 /// `disable` on GNOME. Returns whether the wallpaper daemon can stop.
 pub fn disable(explicit: Parts, interactive: bool) -> Result<bool, String> {
     if rustix::process::geteuid().is_root() {
-        return Err("run `quasar-earth disable` as your own user, not as root".into());
+        return Err("run `animated-space-background disable` as your own user, not as root".into());
     }
     let parts = explicit.or_all();
     let paths = Paths::from_env()?;
@@ -455,7 +457,7 @@ fn disable_unrecorded(explicit: Parts, mpath: &Path) -> Result<bool, String> {
         return Err(manual_disable_help(mpath));
     }
     println!(
-        "GNOME: no record of `enable` in {} (it ran with quasar-earth 0.2.6 or older, which kept none).",
+        "GNOME: no record of `enable` in {} (never run for this account, or the record was deleted).",
         mpath.display()
     );
     let live = crate::session::gnome_shell_major().is_some_and(|v| v >= crate::session::GNOME_MIN_EXTENSION);
@@ -469,24 +471,24 @@ fn disable_unrecorded(explicit: Parts, mpath: &Path) -> Result<bool, String> {
         println!("  desktop: the wallpaper stops; the background stays on the last still until you pick another");
         println!("    in Settings > Appearance");
     }
-    println!("  lock screen and power settings: older versions did not change them; left as they are");
+    println!("  lock screen and power settings: no record of changes; left as they are");
     Ok(true)
 }
 
 pub fn manual_disable_help(manifest: &Path) -> String {
     format!(
-        "no record of `quasar-earth enable` for this GNOME account: {} does not exist.\n\
+        "no record of `animated-space-background enable` for this GNOME account: {} does not exist.\n\
          \n\
-         This happens when enable was never run by this user, was run by quasar-earth 0.2.6 or older\n\
-         (which kept no record on GNOME), or the record was deleted. Nothing was changed.\n\
+         This happens when enable was never run by this user, or the record was deleted.\n\
+         Nothing was changed.\n\
          \n\
-         To turn quasar-earth off by hand:\n\
+         To turn animated-space-background off by hand:\n\
          \x20 1. GNOME 47 and newer: gnome-extensions disable {UUID}\n\
-         \x20 2. GNOME 46 and older: pkill -x quasar-earth, then pick a background in Settings > Appearance.\n\
+         \x20 2. GNOME 46 and older: pkill -f '^([^ ]*/)?animated-space-background run', then pick a background in Settings > Appearance.\n\
          \x20 3. Lock and blank times: Settings > Privacy & Security > Screen Lock, and Settings > Power.\n\
          \x20    Or reset them: gsettings reset org.gnome.desktop.session idle-delay\n\
-         \x20 4. Login screen (if set up): sudo quasar-earth greeter disable\n\
-         \x20 5. Stop the autostart: rm -f ~/.config/quasar-earth/enabled",
+         \x20 4. Login screen (if set up): sudo animated-space-background greeter disable\n\
+         \x20 5. Stop the autostart: rm -f ~/.config/animated-space-background/enabled",
         manifest.display()
     )
 }
@@ -527,8 +529,8 @@ mod tests {
 
     #[test]
     fn static_desktop_keys() {
-        let s = desktop_settings(Path::new("/h/.local/share/quasar-earth"), false);
-        assert_eq!(find(&s, "picture-uri"), Some("'file:///h/.local/share/quasar-earth/wallpaper-a.png'"));
+        let s = desktop_settings(Path::new("/h/.local/share/animated-space-background"), false);
+        assert_eq!(find(&s, "picture-uri"), Some("'file:///h/.local/share/animated-space-background/wallpaper-a.png'"));
         assert_eq!(find(&s, "picture-uri-dark"), None, "GNOME 40/41 have no dark key");
         assert_eq!(desktop_settings(Path::new("/x"), true).len(), 3);
         assert_eq!(gv_str("it's a\\b"), "'it\\'s a\\\\b'");
@@ -551,9 +553,9 @@ mod tests {
             group: vec!["org.gnome.desktop.background".into()],
             key: "picture-uri".into(),
             old: Some("'file:///usr/share/backgrounds/x.png'".into()),
-            new: Some("'file:///h/.local/share/quasar-earth/wallpaper-a.png'".into()),
+            new: Some("'file:///h/.local/share/animated-space-background/wallpaper-a.png'".into()),
         };
-        assert!(c.is_ours(&Some("'file:///h/.local/share/quasar-earth/wallpaper-b.png'".into())));
+        assert!(c.is_ours(&Some("'file:///h/.local/share/animated-space-background/wallpaper-b.png'".into())));
         assert!(!c.is_ours(&Some("'file:///srv/pics/mine.png'".into())));
         assert!(!c.is_ours(&None));
     }

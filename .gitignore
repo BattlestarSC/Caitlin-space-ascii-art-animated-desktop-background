@@ -5,3 +5,4 @@
 __pycache__/
 *.qsb
 integrations/plasma/*/contents/images/*.png
+/dist/

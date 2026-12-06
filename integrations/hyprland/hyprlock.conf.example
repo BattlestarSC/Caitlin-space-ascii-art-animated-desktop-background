@@ -1,13 +1,13 @@
-# ~/.config/hypr/hyprlock.conf with the animated Quasar Earth background.
+# ~/.config/hypr/hyprlock.conf with the animated Animated Space Background background.
 # hyprlock keeps its own hyprlang config (it did not move to Lua).
 #
 # 1. Generate the background block (one block for every monitor; no need to
 #    re-run after docking or plugging in a display):
-#        quasar-earth hyprlock-config --write
-#    (`quasar-earth enable` already does this.)
-#    Check the whole setup with `quasar-earth check --hyprlock`.
+#        animated-space-background hyprlock-config --write
+#    (`animated-space-background enable` already does this.)
+#    Check the whole setup with `animated-space-background check --hyprlock`.
 # 2. Source them here and keep no other `background` block:
-source = ~/.config/hypr/quasar-earth-hyprlock.conf
+source = ~/.config/hypr/animated-space-background-hyprlock.conf
 #
 # The artwork keeps the column around 70% of the screen width clear for the
 # controls below (positions are relative to the centre: 20% => 70%).

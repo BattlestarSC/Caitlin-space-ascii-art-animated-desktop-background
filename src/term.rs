@@ -1,4 +1,4 @@
-//! `quasar-earth term`: the animation in a 24-bit colour terminal, using the
+//! `animated-space-background term`: the animation in a 24-bit colour terminal, using the
 //! terminal's own character cells as the grid. Only changed cells are
 //! rewritten each tick. Works on a Linux VT with truecolor-capable consoles
 //! too, which makes it usable as a TTY screensaver.

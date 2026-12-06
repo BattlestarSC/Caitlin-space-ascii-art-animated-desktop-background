@@ -1,4 +1,4 @@
-# ~/.config/hypr/hypridle.conf — idle chain with the quasar-earth screensaver.
+# ~/.config/hypr/hypridle.conf — idle chain with the animated-space-background screensaver.
 # hypridle keeps its own hyprlang config (it did not move to Lua); the
 # `hyprctl dispatch` arguments below are Lua because Hyprland >= 0.55 expects
 # hl.dsp.* expressions there (older Hyprland: `hyprctl dispatch dpms off|on`).
@@ -14,8 +14,8 @@ general {
 #    dismisses it; on-resume also stops it if hypridle sees activity first.
 listener {
     timeout = 300
-    on-timeout = quasar-earth screensaver
-    on-resume = pkill -TERM -f 'quasar-earth screensaver'
+    on-timeout = animated-space-background screensaver
+    on-resume = pkill -TERM -f '^([^ ]*/)?animated-space-background screensaver'
 }
 
 # 2. Lock after 10 minutes. hyprlock covers the screensaver; unlocking shows
@@ -25,7 +25,7 @@ listener {
     on-timeout = loginctl lock-session
 }
 
-# 3. Displays off after 15 minutes. quasar-earth idles automatically while
+# 3. Displays off after 15 minutes. animated-space-background idles automatically while
 #    outputs are off (no frame callbacks).
 listener {
     timeout = 900

@@ -5,13 +5,13 @@
 //! Every change is recorded before it is made. A full copy of each file is
 //! taken the first time (`kde-backup/<file>.before-enable`), plus a
 //! manifest of key / value before / value written. `disable` restores a key
-//! only while it still holds the value quasar-earth wrote, so changes the
+//! only while it still holds the value animated-space-background wrote, so changes the
 //! user made afterwards (in System Settings or by hand) are kept.
 //!
 //! Desktop and lock screen are per-user files under `$XDG_CONFIG_HOME`. The
 //! greeter is system-wide: `greeter` runs as root through sudo and
 //! writes only a drop-in file (Plasma Login Manager) or the theme's
-//! `theme.conf.user` (SDDM), with its own manifest in `/var/lib/quasar-earth`.
+//! `theme.conf.user` (SDDM), with its own manifest in `/var/lib/animated-space-background`.
 
 use std::path::{Path, PathBuf};
 
@@ -118,7 +118,7 @@ impl Timeouts {
     }
 }
 
-/// One key quasar-earth set: its value before the first `enable` (None:
+/// One key animated-space-background set: its value before the first `enable` (None:
 /// absent) and the value written (None: deleted).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
@@ -144,9 +144,9 @@ impl Change {
         format!("{} {} {}", self.file, kconfig::header(&self.group_refs()), self.key)
     }
 
-    /// The current value still counts as quasar-earth's: equal to what was
+    /// The current value still counts as animated-space-background's: equal to what was
     /// written, or (static wallpapers, which alternate between two files)
-    /// another of quasar-earth's wallpaper files.
+    /// another of animated-space-background's wallpaper files.
     pub fn is_ours(&self, now: &Option<String>) -> bool {
         if *now == self.new {
             return true;
@@ -160,8 +160,8 @@ impl Change {
 /// GSettings schema, values are GVariant text as `dconf read` prints it.
 pub const DCONF: &str = "dconf";
 
-/// Part of every static wallpaper path (`~/.local/share/quasar-earth/wallpaper-{a,b}.png`).
-pub const WALLPAPER_MARK: &str = "/quasar-earth/wallpaper-";
+/// Part of every static wallpaper path (`~/.local/share/animated-space-background/wallpaper-{a,b}.png`).
+pub const WALLPAPER_MARK: &str = "/animated-space-background/wallpaper-";
 
 /// A desktop (one per screen and activity) and its wallpaper plugin before
 /// `enable`.
@@ -184,8 +184,8 @@ pub struct Manifest {
 }
 
 const MANIFEST_HEAD: &str = "\
-# quasar-earth KDE manifest, format 1. Written by `quasar-earth enable`;
-# `quasar-earth disable` restores from it. Do not edit.
+# animated-space-background KDE manifest, format 1. Written by `animated-space-background enable`;
+# `animated-space-background disable` restores from it. Do not edit.
 # key  <part> <file> <group> <key> <value before enable> <value written>
 #      values: `-` = absent / deleted, `=text` = that text (KConfig escapes)
 # desktop  <desktop id> <wallpaper plugin before enable>
@@ -208,7 +208,7 @@ fn dec(v: &str) -> Result<Option<String>, String> {
     }
 }
 
-/// GSettings schema ids quasar-earth may change (and nothing else, so a
+/// GSettings schema ids animated-space-background may change (and nothing else, so a
 /// tampered manifest cannot reach other settings).
 pub const SCHEMAS: [&str; 5] = [
     "org.gnome.desktop.session",
@@ -476,7 +476,7 @@ pub fn lock_settings_plasma5(
     v
 }
 
-/// The user files quasar-earth may change.
+/// The user files animated-space-background may change.
 pub const USER_FILES: [&str; 3] = ["kscreenlockerrc", "powerdevilrc", PM5];
 
 /// Plasma 5's PowerDevil profiles.
@@ -546,7 +546,7 @@ pub fn ensure_private_dir(d: &Path) -> Result<(), String> {
 }
 
 /// Copy `src` to `<backup>/<name>.before-enable` unless that copy exists:
-/// the first copy is the state before quasar-earth ever changed anything.
+/// the first copy is the state before animated-space-background ever changed anything.
 pub fn backup_once(backup: &Path, name: &str, src: &Path) -> Result<Option<PathBuf>, String> {
     let dst = backup.join(format!("{name}.before-enable"));
     if dst.exists() {
@@ -616,7 +616,7 @@ pub fn apply_settings(
 /// Outcome of restoring one key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Restored {
-    /// Still held quasar-earth's value: put back what was there before.
+    /// Still held animated-space-background's value: put back what was there before.
     Reverted,
     /// Changed since enable: the user's value is kept.
     Kept(Option<String>),
@@ -687,7 +687,7 @@ pub fn report_restore(rs: &[(Change, Restored)]) {
         match r {
             Restored::Reverted => println!("  {:<12} {}: restored {}", c.part.label(), c.describe(), show(&c.old)),
             Restored::Kept(now) => println!(
-                "  {:<12} {}: kept {} (changed since enable; quasar-earth had set {})",
+                "  {:<12} {}: kept {} (changed since enable; animated-space-background had set {})",
                 c.part.label(),
                 c.describe(),
                 show(now),
@@ -761,7 +761,7 @@ pub fn set_all_desktops(plugin: &str) -> Result<(), String> {
     plasma_script(&format!("desktops().forEach(function (d) {{ d.wallpaperPlugin = \"{plugin}\"; }});")).map(|_| ())
 }
 
-/// The script that puts each desktop still showing quasar-earth back to its
+/// The script that puts each desktop still showing animated-space-background back to its
 /// recorded plugin (desktops added since enable get the Image plugin).
 pub fn restore_script(desktops: &[DesktopChange]) -> String {
     let map: Vec<String> =
@@ -833,7 +833,7 @@ pub fn list_desktops5() -> Result<Vec<(u32, String, String)>, String> {
     Ok(parse_desktops5(&out))
 }
 
-/// Plasma 5: put back each desktop that still shows a quasar-earth static
+/// Plasma 5: put back each desktop that still shows an animated-space-background static
 /// wallpaper: its plugin, and its own image file for the Image plugin.
 pub fn restore_script5(desktops: &[DesktopChange], images: &[(u32, String)]) -> String {
     let entries: Vec<String> = desktops
@@ -880,10 +880,10 @@ pub fn reload_lock_services() {
 // ----------------------------------------------------------------------------
 // Greeter (root).
 
-pub const GREETER_DIR: &str = "/var/lib/quasar-earth";
-pub const PLM_DROPIN: &str = "/etc/plasmalogin.conf.d/90-quasar-earth.conf";
+pub const GREETER_DIR: &str = "/var/lib/animated-space-background";
+pub const PLM_DROPIN: &str = "/etc/plasmalogin.conf.d/90-animated-space-background.conf";
 const PLM_MAIN: &str = "/etc/plasmalogin.conf";
-const DROPIN_MARK: &str = "# Written by `quasar-earth enable`";
+const DROPIN_MARK: &str = "# Written by `animated-space-background enable`";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Dm {
@@ -913,7 +913,7 @@ pub fn detect_dm(root: &Path) -> Result<Dm, String> {
         "plasmalogin.service" => Ok(Dm::PlasmaLogin),
         "gdm.service" | "gdm3.service" => Ok(Dm::Gdm),
         other => Err(format!(
-            "the display manager is {other}; quasar-earth sets up the login screen only for SDDM, Plasma Login \
+            "the display manager is {other}; animated-space-background sets up the login screen only for SDDM, Plasma Login \
              Manager and GDM"
         )),
     }
@@ -938,7 +938,7 @@ pub fn gdm_target(root: &Path) -> Result<(PathBuf, Vec<String>), String> {
         .into())
 }
 
-pub const GDM_DROPIN: &str = "95-quasar-earth";
+pub const GDM_DROPIN: &str = "95-animated-space-background";
 
 /// Extensions other drop-ins already enable on the login screen.
 fn gdm_other_extensions(dir: &Path) -> Vec<String> {
@@ -967,7 +967,7 @@ pub enum GdmStyle {
     /// Ubuntu's gnome-shell patch reads `com.ubuntu.login-screen
     /// background-picture-uri` (Ubuntu 20.04 onwards; GNOME 46 and 50 checked).
     Ubuntu,
-    /// Elsewhere: the Quasar Earth extension in GDM's "gdm" session mode
+    /// Elsewhere: the Animated Space Background extension in GDM's "gdm" session mode
     /// (GNOME 47 or newer).
     Extension,
 }
@@ -991,7 +991,7 @@ pub fn gdm_dropin_text(style: &GdmStyle, others: &[String]) -> String {
     let image = greeter_image();
     match style {
         GdmStyle::Ubuntu => format!(
-            "{DROPIN_MARK} for the login screen;\n# removed by `quasar-earth disable`. Ubuntu's login-screen background.\n\
+            "{DROPIN_MARK} for the login screen;\n# removed by `animated-space-background disable`. Ubuntu's login-screen background.\n\
              [com/ubuntu/login-screen]\nbackground-picture-uri='file://{}'\nbackground-size='cover'\n",
             image.display()
         ),
@@ -1000,7 +1000,7 @@ pub fn gdm_dropin_text(style: &GdmStyle, others: &[String]) -> String {
             list.extend(others.iter().filter(|e| *e != crate::setup::GNOME_UUID && !e.contains('\'')).cloned());
             let items: Vec<String> = list.iter().map(|e| format!("'{e}'")).collect();
             format!(
-                "{DROPIN_MARK} for the login screen;\n# removed by `quasar-earth disable`. Runs the Quasar Earth \
+                "{DROPIN_MARK} for the login screen;\n# removed by `animated-space-background disable`. Runs the Animated Space Background \
                  extension on the GDM\n# login screen, which shows {} behind the login dialog.\n\
                  [org/gnome/shell]\nenabled-extensions=[{}]\n",
                 image.display(),
@@ -1015,11 +1015,14 @@ fn gdm_enable(root: &Path) -> Result<(), String> {
     if style == GdmStyle::Extension {
         let meta = root.join("usr/share/gnome-shell/extensions").join(crate::setup::GNOME_UUID).join("metadata.json");
         let text = std::fs::read_to_string(&meta).map_err(|e| {
-            format!("{}: {e} (install the quasar-earth package; on EL, quasar-earth-gnome)", meta.display())
+            format!(
+                "{}: {e} (install the animated-space-background package; on EL, animated-space-background-gnome)",
+                meta.display()
+            )
         })?;
         if !text.contains("\"gdm\"") {
             return Err(format!(
-                "{} does not allow the login screen (\"gdm\" session mode); update the quasar-earth package (EL: quasar-earth-gnome) to this version",
+                "{} does not allow the login screen (\"gdm\" session mode); update the animated-space-background package (EL: animated-space-background-gnome) to this version",
                 meta.display()
             ));
         }
@@ -1027,7 +1030,10 @@ fn gdm_enable(root: &Path) -> Result<(), String> {
     let (dropin, compile) = gdm_target(root)?;
     if let Some(existing) = read_opt(&dropin)? {
         if !existing.starts_with(DROPIN_MARK) {
-            return Err(format!("{} exists and was not written by quasar-earth; not touching it", dropin.display()));
+            return Err(format!(
+                "{} exists and was not written by animated-space-background; not touching it",
+                dropin.display()
+            ));
         }
     }
     let others = match style {
@@ -1040,7 +1046,7 @@ fn gdm_enable(root: &Path) -> Result<(), String> {
         dropin.display(),
         match style {
             GdmStyle::Ubuntu => "Ubuntu's login-screen background",
-            GdmStyle::Extension => "the Quasar Earth extension",
+            GdmStyle::Extension => "the Animated Space Background extension",
         }
     );
     if !others.is_empty() {
@@ -1069,7 +1075,7 @@ fn gdm_disable(root: &Path) -> Result<bool, String> {
             Ok(true)
         }
         Some(_) => {
-            println!("login screen: {} was not written by quasar-earth; left alone", dropin.display());
+            println!("login screen: {} was not written by animated-space-background; left alone", dropin.display());
             Ok(false)
         }
         None => Ok(false),
@@ -1098,7 +1104,7 @@ pub fn greeter_image() -> PathBuf {
 
 pub fn plm_dropin_text(image: &Path) -> String {
     format!(
-        "{DROPIN_MARK} for the login screen;\n# removed by `quasar-earth disable`. A still of the animation.\n\
+        "{DROPIN_MARK} for the login screen;\n# removed by `animated-space-background disable`. A still of the animation.\n\
          [Greeter]\nWallpaperPluginId={IMAGE_PLUGIN}\n\n\
          [Greeter][Wallpaper][{IMAGE_PLUGIN}][General]\nImage=file://{}\n",
         image.display()
@@ -1158,7 +1164,7 @@ pub fn sddm_theme_dir(root: &Path) -> Result<PathBuf, String> {
     let conf = read_opt(&dir.join("theme.conf"))?.unwrap_or_default();
     if Doc::parse(&conf).get(&["General"], "background").is_none() {
         return Err(format!(
-            "the SDDM theme {current:?} ({}) has no `background` setting; quasar-earth supports Breeze and themes \
+            "the SDDM theme {current:?} ({}) has no `background` setting; animated-space-background supports Breeze and themes \
              like it",
             dir.display()
         ));
@@ -1174,19 +1180,19 @@ fn is_root() -> bool {
     rustix::process::geteuid().is_root()
 }
 
-/// `quasar-earth greeter enable|disable` (run as root by `enable` and
+/// `animated-space-background greeter enable|disable` (run as root by `enable` and
 /// `disable` through sudo).
 pub fn greeter_cmd(action: Option<&str>, size: (u32, u32), mode: crate::scene::Mode) -> Result<(), String> {
     if !is_root() {
         return Err("greeter changes the system login screen and must run as root \
-                    (`quasar-earth enable` runs it through sudo)"
+                    (`animated-space-background enable` runs it through sudo)"
             .into());
     }
     let dm = detect_dm(Path::new("/"))?;
     match action {
         Some("enable") => greeter_enable(dm, size, mode),
         Some("disable") => greeter_disable(dm),
-        _ => Err("usage: quasar-earth greeter enable|disable [--size WxH] [--mode MODE]".into()),
+        _ => Err("usage: animated-space-background greeter enable|disable [--size WxH] [--mode MODE]".into()),
     }
 }
 
@@ -1236,7 +1242,10 @@ fn greeter_enable(dm: Dm, size: (u32, u32), mode: crate::scene::Mode) -> Result<
             let p = Path::new(PLM_DROPIN);
             if let Some(existing) = read_opt(p)? {
                 if !existing.starts_with(DROPIN_MARK) {
-                    return Err(format!("{} exists and was not written by quasar-earth; not touching it", p.display()));
+                    return Err(format!(
+                        "{} exists and was not written by animated-space-background; not touching it",
+                        p.display()
+                    ));
                 }
             }
             std::fs::create_dir_all(p.parent().unwrap()).map_err(|e| format!("{}: {e}", p.display()))?;
@@ -1297,7 +1306,7 @@ fn greeter_disable(dm: Dm) -> Result<(), String> {
         Dm::Gdm => {
             if !gdm_disable(Path::new("/"))? && m.is_none() {
                 return Err(format!(
-                    "login screen: no record of `quasar-earth enable` ({} and the GDM drop-in are missing); \
+                    "login screen: no record of `animated-space-background enable` ({} and the GDM drop-in are missing); \
                      nothing to undo",
                     mpath.display()
                 ));
@@ -1310,13 +1319,15 @@ fn greeter_disable(dm: Dm) -> Result<(), String> {
                     std::fs::remove_file(p).map_err(|e| format!("{}: {e}", p.display()))?;
                     println!("login screen: removed {}", p.display());
                 }
-                Some(_) => println!("login screen: {} was not written by quasar-earth; left alone", p.display()),
+                Some(_) => {
+                    println!("login screen: {} was not written by animated-space-background; left alone", p.display())
+                }
                 None if m.is_none() => {
                     return Err(format!(
-                        "login screen: no record of `quasar-earth enable` ({} and {PLM_DROPIN} are missing); \
+                    "login screen: no record of `animated-space-background enable` ({} and {PLM_DROPIN} are missing); \
                          nothing to undo. Choose the login screen wallpaper in System Settings > Login Screen.",
-                        mpath.display()
-                    ))
+                    mpath.display()
+                ))
                 }
                 None => println!("login screen: {PLM_DROPIN} already gone"),
             }
@@ -1324,7 +1335,7 @@ fn greeter_disable(dm: Dm) -> Result<(), String> {
         Dm::Sddm => {
             let Some(m) = m.filter(|m| !m.changes.is_empty()) else {
                 return Err(format!(
-                    "login screen: no record of `quasar-earth enable` ({} is missing), so nothing is changed. \
+                    "login screen: no record of `animated-space-background enable` ({} is missing), so nothing is changed. \
                      To reset the SDDM background by hand: System Settings > Login Screen (SDDM) > Breeze > \
                      Background, or remove the `background=` and `type=` lines from \
                      /usr/share/sddm/themes/<theme>/theme.conf.user.",
@@ -1378,7 +1389,7 @@ fn owned_settings(
 fn refuse_root(cmd: &str) -> Result<(), String> {
     if is_root() {
         return Err(format!(
-            "run `quasar-earth {cmd}` as your own user, not as root: it changes your Plasma settings and asks \
+            "run `animated-space-background {cmd}` as your own user, not as root: it changes your Plasma settings and asks \
              for sudo itself, only for the login screen"
         ));
     }
@@ -1386,7 +1397,7 @@ fn refuse_root(cmd: &str) -> Result<(), String> {
 }
 
 pub fn self_exe() -> String {
-    std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "quasar-earth".into())
+    std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "animated-space-background".into())
 }
 
 /// Run the greeter helper through sudo; false when it did not succeed.
@@ -1458,7 +1469,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
                 for d in &m.desktops {
                     let img = m.desktop_images.iter().find(|(i, _)| *i == d.id).map(|(_, v)| v.as_str());
                     println!(
-                        "  desktop      desktop {}: {}{} -> a Quasar Earth image, re-rendered every static_refresh seconds",
+                        "  desktop      desktop {}: {}{} -> an Animated Space Background image, re-rendered every static_refresh seconds",
                         d.id,
                         d.old,
                         img.map(|v| format!(" ({})", if v.is_empty() { "default picture" } else { v })).unwrap_or_default()
@@ -1481,7 +1492,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
             }
             for (id, plugin) in &ds {
                 if !m.desktops.iter().any(|d| d.id == *id) {
-                    // A desktop already showing quasar-earth (set up by hand or
+                    // A desktop already showing animated-space-background (set up by hand or
                     // by 0.2.5) has no known "before": the Image plugin.
                     let old = if plugin == PLASMA_PLUGIN_ID { IMAGE_PLUGIN.to_string() } else { plugin.clone() };
                     m.desktops.push(DesktopChange { id: *id, old });
@@ -1496,7 +1507,7 @@ pub fn enable(explicit: Parts, t: Timeouts, mode: crate::scene::Mode, interactiv
                 for d in &m.desktops {
                     println!("  desktop      desktop {}: {} -> {PLASMA_PLUGIN_ID}", d.id, d.old);
                 }
-                println!("  desktop: Quasar Earth on all {n} desktops (every screen and activity)");
+                println!("  desktop: Animated Space Background on all {n} desktops (every screen and activity)");
             }
             Err(e) => failed.push(format!("desktop: {e}")),
         }
@@ -1623,11 +1634,11 @@ pub fn disable(explicit: Parts, interactive: bool) -> Result<bool, String> {
     let mpath = paths.manifest();
     let Some(mut m) = load_manifest(&mpath, &user_file_ok)? else {
         if is_plasma5() && (!explicit.any() || explicit.desktop) {
-            // 0.2.6 and older only opted in to the refreshed still on Plasma 5
-            // and changed no setting; stop it as their `disable` did.
+            // Without a record no setting is known to have changed; just stop
+            // the refreshed still.
             println!(
-                "KDE Plasma 5: no record of `enable` in {} (it ran with quasar-earth 0.2.6 or older, which kept \
-                 none).\n  desktop: the wallpaper stops; the desktop keeps the last still until you pick another \
+                "KDE Plasma 5: no record of `enable` in {} (never run for this account, or the record \
+                 was deleted).\n  desktop: the wallpaper stops; the desktop keeps the last still until you pick another \
                  (right-click the desktop > Configure Desktop and Wallpaper)",
                 mpath.display()
             );
@@ -1653,7 +1664,7 @@ pub fn disable(explicit: Parts, interactive: bool) -> Result<bool, String> {
                 did = true;
                 if m.has_part(Part::Lock) {
                     println!(
-                        "  note: the lock screen keeps the last still of the Earth until `quasar-earth disable \
+                        "  note: the lock screen keeps the last still of the Earth until `animated-space-background disable \
                          --lock-screen` (Plasma 5 refreshes it together with the desktop)"
                     );
                 }
@@ -1720,12 +1731,12 @@ pub fn disable(explicit: Parts, interactive: bool) -> Result<bool, String> {
 
 pub fn manual_disable_help(manifest: &Path) -> String {
     format!(
-        "no record of `quasar-earth enable` for this KDE account: {} does not exist.\n\
+        "no record of `animated-space-background enable` for this KDE account: {} does not exist.\n\
          \n\
-         This happens when enable was never run by this user, was run by quasar-earth 0.2.5 or older\n\
-         (which kept no backups), or the backup directory was deleted. Nothing was changed.\n\
+         This happens when enable was never run by this user, or the backup directory was deleted.\n\
+         Nothing was changed.\n\
          \n\
-         To turn quasar-earth off by hand:\n\
+         To turn animated-space-background off by hand:\n\
          \x20 1. Desktop: right-click the desktop > Desktop and Wallpaper > Wallpaper type: Image\n\
          \x20    (once per screen).\n\
          \x20 2. Lock screen: System Settings > Screen Locking > Appearance: Configure... >\n\
@@ -1733,9 +1744,9 @@ pub fn manual_disable_help(manifest: &Path) -> String {
          \x20    Or: kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin --delete\n\
          \x20 3. Lock screen clock: same page, Configure... > Clock: Always.\n\
          \x20 4. Dimming, display off and suspend: System Settings > Power Management > On AC Power.\n\
-         \x20 5. Login screen: System Settings > Login Screen. A drop-in written by quasar-earth:\n\
+         \x20 5. Login screen: System Settings > Login Screen. A drop-in written by animated-space-background:\n\
          \x20    sudo rm -f {PLM_DROPIN}\n\
-         \x20 6. Stop the animation: rm -f ~/.config/quasar-earth/enabled; pkill -x quasar-earth\n\
+         \x20 6. Stop the animation: rm -f ~/.config/animated-space-background/enabled; pkill -f '^([^ ]*/)?animated-space-background run'\n\
          \n\
          Copies of files taken by a later enable are in {} (*.before-enable).",
         manifest.display(),
@@ -1863,7 +1874,7 @@ mod tests {
 
     #[test]
     fn manifest_from_0_2_6_still_parses() {
-        let old = "# quasar-earth KDE manifest, format 1.\n\
+        let old = "# animated-space-background KDE manifest, format 1.\n\
                    key\tlock\tkscreenlockerrc\t[Daemon]\tTimeout\t=5\t=15\n\
                    desktop\t1\torg.kde.image\ngreeter\tsddm\n";
         let m = Manifest::parse(old, &user_file_ok).unwrap();
@@ -1873,11 +1884,11 @@ mod tests {
 
     #[test]
     fn plasma5_chain() {
-        let img = Path::new("/h/.local/share/quasar-earth/lockscreen.png");
+        let img = Path::new("/h/.local/share/animated-space-background/lockscreen.png");
         let pm = Doc::parse("[AC][SuspendSession]\nidleTime=900000\nsuspendType=1\n");
         let s = lock_settings_plasma5(Timeouts::default(), Some(&pm), img);
         assert_eq!(find(&s, "WallpaperPlugin"), Some(IMAGE_PLUGIN));
-        assert_eq!(find(&s, "Image"), Some("file:///h/.local/share/quasar-earth/lockscreen.png"));
+        assert_eq!(find(&s, "Image"), Some("file:///h/.local/share/animated-space-background/lockscreen.png"));
         assert_eq!(find(&s, "alwaysShowClock"), Some("false"));
         assert_eq!(find(&s, "Timeout"), Some("15"));
         let dpms = s.iter().find(|x| x.1 == ["AC", "DPMSControl"]).unwrap();
@@ -1927,13 +1938,13 @@ mod tests {
         // EL: system-db gdm.d + dconf update.
         std::fs::create_dir_all(r.join("etc/dconf/db/gdm.d")).unwrap();
         let (p, cmd) = gdm_target(&r).unwrap();
-        assert_eq!(p, r.join("etc/dconf/db/gdm.d/95-quasar-earth"));
+        assert_eq!(p, r.join("etc/dconf/db/gdm.d/95-animated-space-background"));
         assert_eq!(cmd, ["dconf", "update"]);
         // Debian/Ubuntu: generate-config wins.
         std::fs::create_dir_all(r.join("usr/share/gdm/dconf")).unwrap();
         std::fs::write(r.join("usr/share/gdm/generate-config"), "#!/bin/sh\n").unwrap();
         let (p, cmd) = gdm_target(&r).unwrap();
-        assert_eq!(p, r.join("usr/share/gdm/dconf/95-quasar-earth"));
+        assert_eq!(p, r.join("usr/share/gdm/dconf/95-animated-space-background"));
         assert!(cmd[0].ends_with("usr/share/gdm/generate-config"));
         // Other greeter extensions are kept.
         std::fs::write(r.join("usr/share/gdm/dconf/50-site"), "[org/gnome/shell]\nenabled-extensions=['a@x', 'b@y']\n")
@@ -1942,7 +1953,10 @@ mod tests {
         assert_eq!(others, ["a@x", "b@y"]);
         let t = gdm_dropin_text(&GdmStyle::Extension, &others);
         assert!(t.starts_with(DROPIN_MARK));
-        assert!(t.contains("enabled-extensions=['quasar-earth@battlestarsc.github.io', 'a@x', 'b@y']"), "{t}");
+        assert!(
+            t.contains("enabled-extensions=['animated-space-background@battlestarsc.github.io', 'a@x', 'b@y']"),
+            "{t}"
+        );
         // Which way: GNOME 47+ takes the extension, Ubuntu its own setting
         // (also on GNOME 46), EL9's GNOME 40 neither.
         assert_eq!(gdm_style(&r, Some(48)), Ok(GdmStyle::Extension));
@@ -1956,7 +1970,7 @@ mod tests {
         let d = Doc::parse(&t);
         assert_eq!(
             d.get(&["com/ubuntu/login-screen"], "background-picture-uri").as_deref(),
-            Some("'file:///var/lib/quasar-earth/greeter.png'")
+            Some("'file:///var/lib/animated-space-background/greeter.png'")
         );
         assert!(!t.contains("enabled-extensions"));
         assert_eq!(gv_strings("@as []"), Vec::<String>::new());
@@ -2062,7 +2076,7 @@ mod tests {
 
     #[test]
     fn desktops_parse_and_restore_script_is_safe() {
-        let reply = "method return time=1 sender=:1.5 -> destination=:1.9 serial=7 reply_serial=2\n   string \"1,org.kde.image;2,com.github.battlestarsc.quasarearth;x,bad;3,evil\\\"\n\"\n";
+        let reply = "method return time=1 sender=:1.5 -> destination=:1.9 serial=7 reply_serial=2\n   string \"1,org.kde.image;2,com.github.battlestarsc.animatedspacebackground;x,bad;3,evil\\\"\n\"\n";
         let s = reply_string(reply);
         assert_eq!(parse_desktops(&s), vec![(1, "org.kde.image".into()), (2, PLASMA_PLUGIN_ID.into())]);
         let js = restore_script(&[DesktopChange { id: 1, old: "org.kde.potd".into() }]);
@@ -2105,13 +2119,13 @@ mod tests {
 
     #[test]
     fn plm_dropin_and_overrides() {
-        let t = plm_dropin_text(Path::new("/var/lib/quasar-earth/greeter.png"));
+        let t = plm_dropin_text(Path::new("/var/lib/animated-space-background/greeter.png"));
         let d = Doc::parse(&t);
         assert!(t.starts_with(DROPIN_MARK));
         assert_eq!(d.get(&["Greeter"], "WallpaperPluginId").as_deref(), Some(IMAGE_PLUGIN));
         assert_eq!(
             d.get(&["Greeter", "Wallpaper", IMAGE_PLUGIN, "General"], "Image").as_deref(),
-            Some("file:///var/lib/quasar-earth/greeter.png")
+            Some("file:///var/lib/animated-space-background/greeter.png")
         );
         assert!(plm_overrides(&Doc::parse("[Greeter]\nShowClock=true\n")).is_empty());
         assert_eq!(plm_overrides(&Doc::parse("[Greeter]\nWallpaperPluginId=org.kde.potd\n")).len(), 1);
@@ -2119,10 +2133,25 @@ mod tests {
 
     #[test]
     fn sudo_args() {
-        let v = greeter_sudo_args("/usr/bin/quasar-earth", "enable", (3840, 2160), crate::scene::Mode::Classic);
+        let v = greeter_sudo_args(
+            "/usr/bin/animated-space-background",
+            "enable",
+            (3840, 2160),
+            crate::scene::Mode::Classic,
+        );
         assert_eq!(
             v,
-            ["sudo", "--", "/usr/bin/quasar-earth", "greeter", "enable", "--size", "3840x2160", "--mode", "classic"]
+            [
+                "sudo",
+                "--",
+                "/usr/bin/animated-space-background",
+                "greeter",
+                "enable",
+                "--size",
+                "3840x2160",
+                "--mode",
+                "classic"
+            ]
         );
         assert_eq!(greeter_sudo_args("q", "disable", (1, 1), crate::scene::Mode::Real).len(), 5);
     }

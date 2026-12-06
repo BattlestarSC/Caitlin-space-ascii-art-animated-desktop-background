@@ -2,9 +2,9 @@
 //! and option in `--help`, and every config.toml key, must be documented,
 //! and each page's `.TH` line must carry the crate version.
 
-const MAN1: &str = include_str!("../docs/man/quasar-earth.1");
-const MAN5: &str = include_str!("../docs/man/quasar-earth-config.5");
-const MAN7: &str = include_str!("../docs/man/quasar-earth-setup.7");
+const MAN1: &str = include_str!("../docs/man/animated-space-background.1");
+const MAN5: &str = include_str!("../docs/man/animated-space-background-config.5");
+const MAN7: &str = include_str!("../docs/man/animated-space-background-setup.7");
 const MAIN_RS: &str = include_str!("main.rs");
 const CONFIG_RS: &str = include_str!("config.rs");
 
@@ -62,7 +62,10 @@ fn every_command_is_documented() {
     assert!(cmds.len() >= 13, "parsed commands: {cmds:?}");
     let doc = plain(section(MAN1, "COMMANDS"));
     for c in cmds {
-        assert!(doc.contains(&format!(".TP\n.B {c}")), "quasar-earth.1 COMMANDS lacks a `.TP` entry for `{c}`");
+        assert!(
+            doc.contains(&format!(".TP\n.B {c}")),
+            "animated-space-background.1 COMMANDS lacks a `.TP` entry for `{c}`"
+        );
     }
 }
 
@@ -72,7 +75,7 @@ fn every_option_is_documented() {
     assert!(opts.len() >= 20, "parsed options: {opts:?}");
     let doc = plain(section(MAN1, "OPTIONS"));
     for o in opts {
-        assert!(doc.contains(&o), "quasar-earth.1 OPTIONS lacks `{o}`");
+        assert!(doc.contains(&o), "animated-space-background.1 OPTIONS lacks `{o}`");
     }
 }
 
@@ -94,20 +97,24 @@ fn every_config_key_is_documented() {
         for k in keys {
             // Tables are documented in their own sections.
             if strukt == "Config" && matches!(k.as_str(), "scene" | "real" | "flares" | "lock" | "hdr" | "outputs") {
-                assert!(man.contains(&format!(".SH [{k}")), "quasar-earth-config.5 lacks section [{k}]");
+                assert!(man.contains(&format!(".SH [{k}")), "animated-space-background-config.5 lacks section [{k}]");
                 continue;
             }
             let documented =
                 doc.lines().filter(|l| l.starts_with(".BR ")).any(|l| l.split([' ', '"', ',']).any(|t| t == k));
-            assert!(documented, "quasar-earth-config.5 {heading} lacks a `.BR` entry for key `{k}`");
+            assert!(documented, "animated-space-background-config.5 {heading} lacks a `.BR` entry for key `{k}`");
         }
     }
 }
 
 #[test]
 fn pages_carry_the_crate_version() {
-    let want = format!("\"quasar-earth {}\"", env!("CARGO_PKG_VERSION"));
-    for (name, page) in [("quasar-earth.1", MAN1), ("quasar-earth-config.5", MAN5), ("quasar-earth-setup.7", MAN7)] {
+    let want = format!("\"animated-space-background {}\"", env!("CARGO_PKG_VERSION"));
+    for (name, page) in [
+        ("animated-space-background.1", MAN1),
+        ("animated-space-background-config.5", MAN5),
+        ("animated-space-background-setup.7", MAN7),
+    ] {
         let th = page.lines().find(|l| l.starts_with(".TH ")).unwrap_or_else(|| panic!("{name}: no .TH"));
         assert!(th.contains(&want), "{name}: .TH must name {want}: {th}");
     }

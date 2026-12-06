@@ -3,14 +3,14 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Quasar Earth contributors"
+                "Name": "Animated Space Background contributors"
             }
         ],
-        "Description": "Animated ASCII Earth and Moon in the Quasar palette (needs the quasar-earth daemon)",
+        "Description": "Animated ASCII Earth and Moon in the Quasar palette (needs the animated-space-background daemon)",
         "Icon": "preferences-desktop-wallpaper",
-        "Id": "com.github.battlestarsc.quasarearth",
+        "Id": "com.github.battlestarsc.animatedspacebackground",
         "License": "MIT",
-        "Name": "Quasar Earth",
+        "Name": "Animated Space Background",
         "Version": "0.1.0",
         "Website": "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background"
     },

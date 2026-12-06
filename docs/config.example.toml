@@ -1,16 +1,16 @@
-# quasar-earth configuration
+# animated-space-background configuration
 #
-# Location: $XDG_CONFIG_HOME/quasar-earth/config.toml
-#           (usually ~/.config/quasar-earth/config.toml)
+# Location: $XDG_CONFIG_HOME/animated-space-background/config.toml
+#           (usually ~/.config/animated-space-background/config.toml)
 # Every key is optional; the values below are the defaults.
 # A running daemon reloads this file on SIGHUP:
-#   pkill -HUP -x quasar-earth
+#   pkill -HUP -f '^([^ ]*/)?animated-space-background run'
 
 # "classic": the original stylised scene (default).
 # "real": real sun position and day/night, real Moon phase, city lights on the
-#         night side, and real cloud cover once `quasar-earth fetch-clouds`
+#         night side, and real cloud cover once `animated-space-background fetch-clouds`
 #         has run (see docs/setup/real-mode.md). `--mode` overrides this per
-#         command; `quasar-earth mode real|classic` switches it here.
+#         command; `animated-space-background mode real|classic` switches it here.
 mode = "classic"
 
 # Animation ticks per second. The scene moves slowly, so 1-2 Hz looks smooth
@@ -74,7 +74,7 @@ earth_step = 2.0
 # scene only). false: never.
 visitors = true
 # Which world is drawn: "planet" (the blue ringed planet, default) or
-# "earth" (the inherited quasar-earth scene).
+# "earth" (the Earth scene inherited from quasar-earth).
 kind = "planet"
 # Planet scene: the 1952 von Braun ring station, and a ferry that docks
 # with it one to three times per UTC day.
@@ -86,8 +86,8 @@ spin_minutes = 80.0
 
 [flares]
 # Aurorae on the planet for solar flares from NASA DONKI. They need the
-# file written by `quasar-earth fetch-flares` (hourly with
-#   systemctl --user enable --now quasar-earth-flares.timer).
+# file written by `animated-space-background fetch-flares` (hourly with
+#   systemctl --user enable --now animated-space-background-flares.timer).
 enabled = true
 # Weakest flare drawn ("C1.0", "M1.0", "X1", ...). C1.0 shows an aurora on
 # roughly one day in six at late-2026 activity; "M1.0" on about one in fifty.
@@ -109,7 +109,7 @@ cloud_max_age = 6.0
 # with the 1-minute load below load_factor x CPU cores: fps frames per second
 # (hyprlock reloads at most once per second, so 1 is the maximum). Otherwise:
 # one frame every slow_interval seconds. adaptive = false: always slow.
-# After changing `adaptive`, run `quasar-earth hyprlock-config --write`.
+# After changing `adaptive`, run `animated-space-background hyprlock-config --write`.
 adaptive = true
 fps = 1.0
 load_factor = 0.25
@@ -125,7 +125,7 @@ mode = "auto"
 # atmosphere rim; capped at the display's maximum.
 highlight_nits = 400.0
 
-# Per-output overrides, keyed by connector name (see `quasar-earth outputs`).
+# Per-output overrides, keyed by connector name (see `animated-space-background outputs`).
 # [outputs."DP-1"]
 # enabled = true
 # font_scale = 1.0

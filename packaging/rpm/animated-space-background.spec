@@ -1,8 +1,8 @@
-# quasar-earth RPM for Enterprise Linux 9/10 (RHEL, AlmaLinux, Rocky, CentOS
+# animated-space-background RPM for Enterprise Linux 9/10 (RHEL, AlmaLinux, Rocky, CentOS
 # Stream, Oracle Linux) and Fedora. Source0 is produced by
 # packaging/make-release-tarball.sh (includes vendored crates; builds offline).
 #
-# Build:  rpmbuild -ba --define "_sourcedir $PWD/dist" packaging/rpm/quasar-earth.spec
+# Build:  rpmbuild -ba --define "_sourcedir $PWD/dist" packaging/rpm/animated-space-background.spec
 # Plasma subpackage needs Plasma 6 (EPEL on EL) and Qt Shader Tools (qsb);
 # the GNOME subpackage needs GNOME Shell >= 47 (EL10, Fedora 41+).
 
@@ -24,18 +24,19 @@
 # Qt Shader Tools compiler (qt6-qtshadertools-devel); override with --define.
 %{!?qsb: %global qsb %{_libdir}/qt6/bin/qsb}
 
-Name:           quasar-earth
+Name:           animated-space-background
 Version:        0.1.0
 Release:        1%{?dist}
-Summary:        Animated ASCII Earth and Moon wallpaper in the Quasar palette
-# Program: MIT. Bundled data: Natural Earth (public domain), NASA SVS CGI Moon
-# Kit imagery (NASA media guidelines). Vendored crates: MIT/Apache-2.0/Zlib/
-# Unicode-3.0, and gethostname (via x11rb) Apache-2.0 only; EL9's bundled
-# FreeType: FTL.
+Summary:        Animated ASCII space wallpaper: a blue ringed planet in the Quasar palette
+# Program, docs and derived data: CC0-1.0. Bundled data: Natural Earth (public
+# domain), NASA imagery (NASA media guidelines; not copyrighted in the US).
+# Vendored crates compiled in: MIT, MIT OR Apache-2.0, Zlib, Unicode-3.0, and
+# gethostname (via x11rb) Apache-2.0 only; EL9's bundled FreeType: FTL.
+# See THIRD-PARTY-NOTICES.
 %if 0%{?rhel} && 0%{?rhel} < 10
-License:        MIT AND (MIT OR Apache-2.0) AND Apache-2.0 AND Unicode-3.0 AND Zlib AND FTL
+License:        CC0-1.0 AND MIT AND (MIT OR Apache-2.0) AND Apache-2.0 AND Unicode-3.0 AND Zlib AND FTL
 %else
-License:        MIT AND (MIT OR Apache-2.0) AND Apache-2.0 AND Unicode-3.0 AND Zlib
+License:        CC0-1.0 AND MIT AND (MIT OR Apache-2.0) AND Apache-2.0 AND Unicode-3.0 AND Zlib
 %endif
 URL:            https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
 Source0:        %{name}-%{version}.tar.xz
@@ -66,49 +67,49 @@ Recommends:     glib2
 Recommends:     dbus-tools
 
 %description
-quasar-earth renders the Quasar ASCII Earth-and-Moon artwork as a slowly
-moving wallpaper: an ISS-like orbit turns the Earth and sweeps the
-terminator, the Moon passes in front of and behind the Earth, faint stars
-twinkle and the Milky Way drifts past. It is CPU-rendered with per-cell
-damage tracking and idles when not visible. Hyprland and other wlroots
-compositors are supported directly (wlr-layer-shell), including hyprlock
-backgrounds and an hypridle screensaver; GNOME and KDE Plasma use the
--gnome and -plasma subpackages. HDR outputs get optional highlights via
-wp_color_management_v1. Run `quasar-earth enable` once per user.
+animated-space-background draws a slowly turning blue ringed planet in
+printable ASCII, in the Quasar palette: drifting gas bands and storms,
+rings, moons, occasional comets, an optional 1952 ring station with a
+docking ferry, and aurorae after real solar flares. It is CPU-rendered with
+per-cell damage tracking and idles when not visible. Linux Mint Cinnamon
+(X11 or Wayland), Hyprland and other wlroots compositors are supported
+directly, including hyprlock backgrounds and an hypridle screensaver; GNOME
+and KDE Plasma use the -gnome and -plasma subpackages. HDR outputs get
+optional highlights via wp_color_management_v1. Run `animated-space-background enable` once per user.
 
 %if %{with gnome}
 %package gnome
-Summary:        GNOME Shell extension for the quasar-earth wallpaper
+Summary:        GNOME Shell extension for the animated-space-background wallpaper
 BuildArch:      noarch
 Requires:       %{name} = %{version}-%{release}
 Requires:       gnome-shell >= 47
 
 %description gnome
-GNOME Shell 47-50 extension showing the quasar-earth animation on the
+GNOME Shell 47-50 extension showing the animated-space-background animation on the
 desktop, in the overview and on the lock screen.
 %endif
 
 %if %{with plasma}
 %package plasma
-Summary:        KDE Plasma 6 wallpaper plugin for quasar-earth
+Summary:        KDE Plasma 6 wallpaper plugin for animated-space-background
 BuildArch:      noarch
 Requires:       %{name} = %{version}-%{release}
 Requires:       plasma-workspace >= 6
 
 %description plasma
 Plasma 6 wallpaper plugin (desktop and lock screen) that draws the
-quasar-earth animation on the GPU from the daemon's character grid.
+animated-space-background animation on the GPU from the daemon's character grid.
 %endif
 
 %package hyprland
-Summary:        Hyprland, hyprlock and hypridle examples for quasar-earth
+Summary:        Hyprland, hyprlock and hypridle examples for animated-space-background
 BuildArch:      noarch
 Requires:       %{name} = %{version}-%{release}
 Suggests:       hyprlock
 Suggests:       hypridle
 
 %description hyprland
-Example configuration snippets for running quasar-earth under Hyprland,
+Example configuration snippets for running animated-space-background under Hyprland,
 as the hyprlock background and as an hypridle screensaver.
 
 %prep
@@ -139,13 +140,13 @@ export CARGO_HOME=%{_builddir}/cargo-home
 export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only
 export CARGO_PROFILE_RELEASE_STRIP=none
 cargo test --release --frozen --offline %{cargo_features}
-%{buildroot}%{_bindir}/quasar-earth --version
+%{buildroot}%{_bindir}/animated-space-background --version
 
 %post
-%systemd_user_post quasar-earth.service quasar-earth-clouds.timer quasar-earth-flares.timer
+%systemd_user_post animated-space-background.service animated-space-background-clouds.timer animated-space-background-flares.timer
 
 %preun
-%systemd_user_preun quasar-earth.service quasar-earth-clouds.timer quasar-earth-flares.timer
+%systemd_user_preun animated-space-background.service animated-space-background-clouds.timer animated-space-background-flares.timer
 
 %files
 %license LICENSE
@@ -153,34 +154,35 @@ cargo test --release --frozen --offline %{cargo_features}
 %doc %{_docdir}/%{name}/config.example.toml
 %doc %{_docdir}/%{name}/TESTING.md
 %doc %{_docdir}/%{name}/SOURCES.txt
+%doc %{_docdir}/%{name}/THIRD-PARTY-NOTICES
 %doc %{_docdir}/%{name}/setup/
-%{_mandir}/man1/quasar-earth.1*
-%{_mandir}/man5/quasar-earth-config.5*
-%{_mandir}/man7/quasar-earth-setup.7*
-%{_bindir}/quasar-earth
-%config(noreplace) %{_sysconfdir}/xdg/autostart/quasar-earth.desktop
-%{_userunitdir}/quasar-earth.service
-%{_userunitdir}/quasar-earth-clouds.service
-%{_userunitdir}/quasar-earth-clouds.timer
-%{_userunitdir}/quasar-earth-flares.service
-%{_userunitdir}/quasar-earth-flares.timer
+%{_mandir}/man1/animated-space-background.1*
+%{_mandir}/man5/animated-space-background-config.5*
+%{_mandir}/man7/animated-space-background-setup.7*
+%{_bindir}/animated-space-background
+%config(noreplace) %{_sysconfdir}/xdg/autostart/animated-space-background.desktop
+%{_userunitdir}/animated-space-background.service
+%{_userunitdir}/animated-space-background-clouds.service
+%{_userunitdir}/animated-space-background-clouds.timer
+%{_userunitdir}/animated-space-background-flares.service
+%{_userunitdir}/animated-space-background-flares.timer
 
 %if %{with gnome}
 %files gnome
-%{_datadir}/gnome-shell/extensions/quasar-earth@battlestarsc.github.io/
+%{_datadir}/gnome-shell/extensions/animated-space-background@battlestarsc.github.io/
 %endif
 
 %if %{with plasma}
 %files plasma
-%{_datadir}/plasma/wallpapers/com.github.battlestarsc.quasarearth/
+%{_datadir}/plasma/wallpapers/com.github.battlestarsc.animatedspacebackground/
 %endif
 
 %files hyprland
-%{_datadir}/quasar-earth/hyprland/
+%{_datadir}/animated-space-background/hyprland/
 
 %changelog
-* Sun Dec 06 2026 Quasar Earth packagers - 0.1.0-1
-- First release of the Caitlin space fork of quasar-earth 0.2.7: a blue
+* Sun Dec 06 2026 Animated Space Background packagers - 0.1.0-1
+- First release, forked from quasar-earth 0.2.7 and released under CC0-1.0: a blue
   ringed planet with moons, comets, an optional von Braun station with a
   docking ferry, and aurorae from NASA DONKI solar-flare data.
 - Linux Mint Cinnamon: X11 presenter, layer-shell on Wayland, interactive

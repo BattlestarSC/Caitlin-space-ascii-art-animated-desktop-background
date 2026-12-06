@@ -1,30 +1,30 @@
-.\" Manual page for quasar-earth-setup(7): desktop integration overview.
+.\" Manual page for animated-space-background-setup(7): desktop integration overview.
 .\" The long-form guides are docs/setup/*.md (installed in
-.\" /usr/share/doc/quasar-earth/setup/); keep this page consistent with them.
-.TH QUASAR-EARTH-SETUP 7 2026-12-06 "quasar-earth 0.1.0" "Miscellaneous"
+.\" /usr/share/doc/animated-space-background/setup/); keep this page consistent with them.
+.TH ANIMATED-SPACE-BACKGROUND-SETUP 7 2026-12-06 "animated-space-background 0.1.0" "Miscellaneous"
 .nh
 .SH NAME
-quasar-earth-setup \- setting up quasar-earth on GNOME, KDE Plasma, Hyprland and other Wayland compositors
+animated-space-background-setup \- setting up animated-space-background on GNOME, KDE Plasma, Hyprland and other Wayland compositors
 .SH DESCRIPTION
 This page summarises how
-.BR quasar-earth (1)
+.BR animated-space-background (1)
 fits into each desktop, what
-.B "quasar\-earth enable"
+.B "animated\-space\-background enable"
 changes, and how the lock screen, screensaver and real mode are wired up.
 The full guides, with every step explained, are in
-.IR /usr/share/doc/quasar\-earth/setup/ .
+.IR /usr/share/doc/animated\-space\-background/setup/ .
 .PP
 Packages:
-.B quasar\-earth
+.B animated\-space\-background
 (always),
-.B quasar\-earth\-gnome
+.B animated\-space\-background\-gnome
 (GNOME 47\(en50),
-.B quasar\-earth\-plasma
+.B animated\-space\-background\-plasma
 (Plasma 6),
-.B quasar\-earth\-hyprland
+.B animated\-space\-background\-hyprland
 (examples for Hyprland and other wlroots compositors).
 Installing them changes nothing until a user runs
-.B "quasar\-earth enable"
+.B "animated\-space\-background enable"
 or selects the Plasma wallpaper; no user unit is enabled and nothing uses
 the network.
 .SH GETTING STARTED
@@ -32,8 +32,8 @@ In a terminal inside the desktop session:
 .PP
 .in +4n
 .EX
-quasar\-earth check     # font, session, what would run, self\-test
-quasar\-earth enable    # asks: classic or real
+animated\-space\-background check     # font, session, what would run, self\-test
+animated\-space\-background enable    # asks: classic or real
 .EE
 .in
 .PP
@@ -42,7 +42,7 @@ running
 .BR enable .
 .SH GNOME
 GNOME 47\(en50 use the
-.B quasar\-earth@battlestarsc.github.io
+.B animated\-space\-background@battlestarsc.github.io
 Shell extension.
 It starts the renderer as a private client of GNOME Shell
 .RB ( "run \-\-role window" ),
@@ -54,7 +54,7 @@ The XDG autostart entry does nothing on these versions.
 GNOME 46 and older get a still instead: the current frame is rendered every
 .B static_refresh
 seconds to
-.I ~/.local/share/quasar\-earth/wallpaper\-{a,b}.png
+.I ~/.local/share/animated\-space\-background/wallpaper\-{a,b}.png
 and set as the desktop background; GNOME shows it, blurred, on the lock
 screen.
 .PP
@@ -99,20 +99,20 @@ Only with
 .BR \-\-greeter :
 .B enable
 runs
-.B "sudo quasar\-earth greeter enable"
+.B "sudo animated\-space\-background greeter enable"
 at a terminal, which renders
-.IR /var/lib/quasar\-earth/greeter.png .
+.IR /var/lib/animated\-space\-background/greeter.png .
 Ubuntu (24.04, 26.04): Ubuntu's
 .B com.ubuntu.login\-screen background\-picture\-uri
 in the keyfile
-.IR /usr/share/gdm/dconf/95\-quasar\-earth ,
+.IR /usr/share/gdm/dconf/95\-animated\-space\-background ,
 compiled by
 .IR /usr/share/gdm/generate\-config .
 Debian 13 and EL 10 (GNOME 47 and newer): the extension, enabled for GDM's
 session in
-.I /usr/share/gdm/dconf/95\-quasar\-earth
+.I /usr/share/gdm/dconf/95\-animated\-space\-background
 (Debian) or
-.I /etc/dconf/db/gdm.d/95\-quasar\-earth
+.I /etc/dconf/db/gdm.d/95\-animated\-space\-background
 with
 .B "dconf update"
 (EL).
@@ -120,23 +120,23 @@ EL 9 (GNOME 40) is refused.
 GDM shows it from its next start.
 .PP
 Every key is recorded with its old and new value in
-.I ~/.local/share/quasar\-earth/gnome\-backup/manifest
+.I ~/.local/share/animated\-space\-background/gnome\-backup/manifest
 before it is written, together with whether the extension was enabled
 before.
 .B disable
 restores them like on KDE (below); the extension is disabled unless it was
 enabled before.
-Without a record (set up by 0.2.6 or older, which changed no setting),
+Without a record (enable never ran, or the record was deleted),
 .B disable
-disables the extension or stops the still, as 0.2.6 did.
+only disables the extension or stops the still.
 .SH KDE PLASMA
 Plasma 6 uses the
-.B com.github.battlestarsc.quasarearth
+.B com.github.battlestarsc.animatedspacebackground
 wallpaper plugin, on the desktop and on the lock screen.
 The daemon
 .RB ( "run \-\-role export" ,
 started by the XDG autostart entry) writes a small character grid to
-.I $XDG_RUNTIME_DIR/quasar\-earth/grid/
+.I $XDG_RUNTIME_DIR/animated\-space\-background/grid/
 whenever the picture changes; the plugin expands it on the GPU with a shader
 whose output is pixel-identical to the CPU renderer.
 Until the first grid arrives, or if the daemon stops, the plugin shows the
@@ -199,14 +199,14 @@ only moves the time the displays turn off.
 Needs root:
 .B enable
 runs
-.B "sudo quasar\-earth greeter enable"
+.B "sudo animated\-space\-background greeter enable"
 at a terminal
 .RB ( kde\-greeter ,
 the 0.2.6 name, still works).
 A still of the scene,
-.IR /var/lib/quasar\-earth/greeter.png .
+.IR /var/lib/animated\-space\-background/greeter.png .
 Plasma Login Manager: the drop-in
-.IR /etc/plasmalogin.conf.d/\:90\-quasar\-earth.conf ;
+.IR /etc/plasmalogin.conf.d/\:90\-animated\-space\-background.conf ;
 .I /etc/plasmalogin.conf
 overrides drop-ins, and
 .B enable
@@ -220,7 +220,7 @@ for Breeze and themes like it.
 Before changing a file,
 .B enable
 copies it to
-.I ~/.local/share/quasar\-earth/kde\-backup/<file>.before\-enable
+.I ~/.local/share/animated\-space\-background/kde\-backup/<file>.before\-enable
 (only the first time) and records each key's old and new value in
 .I manifest
 there.
@@ -242,7 +242,7 @@ the desktop still is applied with
 (each desktop's earlier plugin and image are recorded and put back by
 .BR disable );
 the lock screen shows
-.I ~/.local/share/quasar\-earth/lockscreen.png
+.I ~/.local/share/animated\-space\-background/lockscreen.png
 through the Image wallpaper in
 .IR kscreenlockerrc ,
 with
@@ -259,7 +259,7 @@ AC profile only:
 PowerDevil 5 has no separate time while locked.
 SDDM is handled as on Plasma 6.
 .SH HYPRLAND
-quasar-earth draws the wallpaper itself as a layer-shell background surface on
+animated-space-background draws the wallpaper itself as a layer-shell background surface on
 every monitor.
 Stop any other wallpaper program first (hyprpaper, swww, swaybg, mpvpaper):
 they draw on the same layer.
@@ -268,7 +268,7 @@ Hyprland 0.55 and newer use
 .IR hyprland.lua .
 .B enable
 writes
-.I ~/.config/hypr/quasar\-earth.lua
+.I ~/.config/hypr/animated\-space\-background.lua
 (autostart through
 .BR hl.on("hyprland.start") ,
 layer rules, background colour); load it with one line in
@@ -276,7 +276,7 @@ layer rules, background colour); load it with one line in
 .PP
 .in +4n
 .EX
-pcall(require, "quasar\-earth")
+pcall(require, "animated\-space\-background")
 .EE
 .in
 .PP
@@ -284,7 +284,7 @@ Older Hyprland uses
 .IR hyprland.conf :
 .B "enable \-\-hypr\-conf"
 writes
-.I ~/.config/hypr/quasar\-earth.conf
+.I ~/.config/hypr/animated\-space\-background.conf
 for a
 .B source =
 line.
@@ -294,7 +294,7 @@ configuration.
 Per-monitor overrides go in
 .B [outputs."NAME"]
 in
-.BR quasar-earth-config (5).
+.BR animated-space-background-config (5).
 On outputs Hyprland runs in HDR mode, star twinkles, the sun glint and the
 atmosphere rim exceed SDR white; the palette is unchanged.
 .SH LOCK SCREEN (HYPRLOCK)
@@ -304,7 +304,7 @@ still uses a hyprlang configuration, also on Hyprland 0.55 and newer.
 (or
 .BR "hyprlock\-config \-\-write" )
 writes
-.IR ~/.config/hypr/quasar\-earth\-hyprlock.conf .
+.IR ~/.config/hypr/animated\-space\-background\-hyprlock.conf .
 Add one line to
 .I ~/.config/hypr/hyprlock.conf
 and delete its other
@@ -313,7 +313,7 @@ blocks:
 .PP
 .in +4n
 .EX
-source = ~/.config/hypr/quasar\-earth\-hyprlock.conf
+source = ~/.config/hypr/animated\-space\-background\-hyprlock.conf
 .EE
 .in
 .PP
@@ -322,7 +322,7 @@ The generated block names no monitor
 so it covers the laptop panel, any dock and monitors plugged in while
 locked.
 hyprlock runs
-.B "quasar\-earth frame \-\-size auto"
+.B "animated\-space\-background frame \-\-size auto"
 every second; it renders at the largest connected monitor and the other
 monitors show the same frame scaled to cover them.
 Whether there is a new frame follows
@@ -330,7 +330,7 @@ Whether there is a new frame follows
 every second on mains power at low load, every 10 seconds otherwise.
 hyprlock 0.7 or newer is required.
 .PP
-.B "quasar\-earth check \-\-hyprlock"
+.B "animated\-space\-background check \-\-hyprlock"
 walks the same steps hyprlock does and names the fix for each failure: a
 missing
 .B source
@@ -361,8 +361,8 @@ general {
 }
 listener {
     timeout = 300
-    on\-timeout = quasar\-earth screensaver
-    on\-resume = pkill \-TERM \-f \(aqquasar\-earth screensaver\(aq
+    on\-timeout = animated\-space\-background screensaver
+    on\-resume = pkill \-TERM \-f \(aq^([^ ]*/)?animated\-space\-background screensaver\(aq
 }
 listener {
     timeout = 600
@@ -385,36 +385,36 @@ Any compositor with
 .B wlr\-layer\-shell
 (sway, river, niri, labwc, Wayfire) runs the wallpaper like Hyprland.
 Start
-.B "quasar\-earth run"
+.B "animated\-space\-background run"
 from the compositor's autostart, for example
-.B "exec quasar\-earth run"
+.B "exec animated\-space\-background run"
 in sway's configuration, and remove other wallpaper programs.
 .BR swaylock (1)
 cannot animate; lock with a still of the current frame:
 .PP
 .in +4n
 .EX
-swaylock \-i "$(quasar\-earth frame \-\-size auto)"
+swaylock \-i "$(animated\-space\-background frame \-\-size auto)"
 .EE
 .in
 .PP
 Sessions that activate
 .B graphical\-session.target
 (for example under uwsm) can use the user unit instead:
-.BR "systemctl \-\-user enable \-\-now quasar\-earth.service" .
+.BR "systemctl \-\-user enable \-\-now animated\-space\-background.service" .
 .SH REAL MODE
-.B "quasar\-earth mode real"
+.B "animated\-space\-background mode real"
 switches every desktop to real mode at once: the real subsolar point, the
 real Moon phase, city lights and moonlight on the night side.
 Real clouds need the cloud map, which only the separate
 .B fetch\-clouds
 command downloads.
 Switching asks whether to turn on the hourly download: the
-.B quasar\-earth\-clouds.timer
+.B animated\-space\-background\-clouds.timer
 user unit with systemd, or a printed
 .BR crontab (5)
 line otherwise.
-.B "quasar\-earth mode classic"
+.B "animated\-space\-background mode classic"
 switches back and turns the download off.
 .PP
 The download is one global image from NOAA (nowCOAST GMGSI infrared
@@ -422,14 +422,14 @@ mosaic); it sends no location or identifier.
 The wallpaper processes never use the network.
 .SH UPGRADING
 A running wallpaper keeps the old binary until it is restarted:
-.B "pkill \-x quasar\-earth"
+.B "pkill \-f \(aq^([^ ]*/)?animated\-space\-background (run|screensaver)\(aq"
 (GNOME's extension then starts the new one), or log out and back in.
 Then run
-.BR "quasar\-earth check" ;
+.BR "animated\-space\-background check" ;
 on Hyprland it says when the generated hyprlock file must be regenerated with
-.BR "quasar\-earth hyprlock\-config \-\-write" .
+.BR "animated\-space\-background hyprlock\-config \-\-write" .
 .SH TURNING IT OFF
-.B "quasar\-earth disable"
+.B "animated\-space\-background disable"
 reverts what
 .B enable
 did and stops the wallpaper.
@@ -449,12 +449,12 @@ and
 lines cannot break Hyprland or hyprlock; remove those lines, then the
 packages.
 .SH LOGS
-quasar-earth writes to standard error.
+animated-space-background writes to standard error.
 Started by GNOME or by XDG autostart, its messages are in the journal:
 .PP
 .in +4n
 .EX
-journalctl \-b \-\-user | grep quasar\-earth
+journalctl \-b \-\-user | grep animated\-space\-background
 .EE
 .in
 .PP
@@ -462,10 +462,10 @@ If that finds no journal files (volatile journal storage), use
 .BR "journalctl \-b _UID=$(id \-u)" .
 Started by Hyprland, output usually goes nowhere; restart it in a terminal
 with
-.B "pkill \-x quasar\-earth; quasar\-earth run"
+.B "pkill \-f \(aq^([^ ]*/)?animated\-space\-background (run|screensaver)\(aq; animated\-space\-background run"
 to see it.
 hyprlock frame errors are in
-.IR $XDG_RUNTIME_DIR/quasar\-earth/frame.log .
+.IR $XDG_RUNTIME_DIR/animated\-space\-background/frame.log .
 .SH SELINUX
 No policy module is needed, in enforcing mode with the targeted or MLS
 policy.
@@ -480,13 +480,13 @@ The login-screen helper
 runs as root through
 .BR sudo (8)
 and writes
-.I /var/lib/quasar\-earth
+.I /var/lib/animated\-space\-background
 and one drop-in or keyfile (Plasma Login Manager, SDDM theme, GDM);
 whether a confined display manager may read that image under SELinux has
 not been tested.
 .SH SEE ALSO
-.BR quasar-earth (1),
-.BR quasar-earth-config (5),
+.BR animated-space-background (1),
+.BR animated-space-background-config (5),
 .BR hyprlock (1),
 .BR hypridle (1),
 .BR gnome-extensions (1),

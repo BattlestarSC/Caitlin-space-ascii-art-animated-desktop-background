@@ -1,14 +1,14 @@
-# quasar-earth for Hyprland < 0.55 (hyprlang, ~/.config/hypr/hyprland.conf).
+# animated-space-background for Hyprland < 0.55 (hyprlang, ~/.config/hypr/hyprland.conf).
 # Hyprland 0.55 and later read hyprland.lua instead: see hyprland.lua.example.
 #
-# `quasar-earth enable --hypr-conf` writes this as ~/.config/hypr/quasar-earth.conf;
+# `animated-space-background enable --hypr-conf` writes this as ~/.config/hypr/animated-space-background.conf;
 # load it from hyprland.conf with:
-#     source = ~/.config/hypr/quasar-earth.conf
+#     source = ~/.config/hypr/animated-space-background.conf
 # and remove `exec-once = hyprpaper` (or swww-daemon / swaybg).
 
-exec-once = quasar-earth run
-layerrule = noanim, ^quasar-earth$
-layerrule = noanim, ^quasar-earth-screensaver$
+exec-once = animated-space-background run
+layerrule = noanim, ^animated-space-background$
+layerrule = noanim, ^animated-space-background-screensaver$
 
 misc {
     disable_hyprland_logo = true

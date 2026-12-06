@@ -109,7 +109,9 @@ pub fn pick_size(sizes: &[(u32, u32)]) -> Option<(u32, u32)> {
 }
 
 fn runtime_frames_dir() -> Option<PathBuf> {
-    std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()).map(|rt| PathBuf::from(rt).join("quasar-earth"))
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|v| !v.is_empty())
+        .map(|rt| PathBuf::from(rt).join("animated-space-background"))
 }
 
 fn data_frames_dir() -> Option<PathBuf> {
@@ -117,7 +119,7 @@ fn data_frames_dir() -> Option<PathBuf> {
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share")))
-        .map(|d| d.join("quasar-earth"))
+        .map(|d| d.join("animated-space-background"))
 }
 
 /// `frame --size auto`: the largest connected output (hyprlock runs
@@ -230,14 +232,14 @@ pub fn last_good_frame(w: u32, h: u32) -> Option<PathBuf> {
     [data.join("lock.png"), data.join(format!("lock-{w}x{h}.png"))].into_iter().find(|p| p.is_file())
 }
 
-/// Append one line to `$XDG_RUNTIME_DIR/quasar-earth/frame.log` (0600, no
+/// Append one line to `$XDG_RUNTIME_DIR/animated-space-background/frame.log` (0600, no
 /// symlink following, reset once it passes 64 KiB). hyprlock only keeps a
 /// `reload_cmd`'s stderr in its own log, which users rarely see.
 pub fn log_failure(msg: &str) {
     use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let Some(rt) = std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()) else { return };
-    let dir = PathBuf::from(rt).join("quasar-earth");
+    let dir = PathBuf::from(rt).join("animated-space-background");
     if !dir.is_dir() {
         return;
     }

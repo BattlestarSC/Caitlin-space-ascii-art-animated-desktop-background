@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Quasar Earth wallpaper
+Name=Animated Space Background wallpaper
 Comment=Animated ASCII Earth and Moon wallpaper
-Exec=quasar-earth run --autostart
-TryExec=quasar-earth
+Exec=animated-space-background run --autostart
+TryExec=animated-space-background
 Icon=preferences-desktop-wallpaper
 NoDisplay=true
 Terminal=false

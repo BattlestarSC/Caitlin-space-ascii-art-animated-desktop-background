@@ -1,6 +1,6 @@
-// Expands the quasar-earth daemon's character grid to full resolution on the
-// GPU. The daemon (`quasar-earth run --role export`, started automatically
-// on KDE) publishes into $XDG_RUNTIME_DIR/quasar-earth/grid/:
+// Expands the animated-space-background daemon's character grid to full resolution on the
+// GPU. The daemon (`animated-space-background run --role export`, started automatically
+// on KDE) publishes into $XDG_RUNTIME_DIR/animated-space-background/grid/:
 //   atlas-WxH.png        glyph coverage tiles + layout metadata (row 0)
 //   grid-WxH-SEQ.png     2 pixels per cell: colour, (glyph*16, boost, 0)
 // A new grid file appears only when the picture changes; the directory is
@@ -15,8 +15,8 @@ Item {
     property real pixelRatio: 1.0
     readonly property int pixelWidth: Math.round(width * pixelRatio)
     readonly property int pixelHeight: Math.round(height * pixelRatio)
-    property url gridDir: StandardPaths.writableLocation(StandardPaths.RuntimeLocation) + "/quasar-earth/grid"
-    property url fallbackSource: Qt.resolvedUrl("../images/quasar-earth-moon.png")
+    property url gridDir: StandardPaths.writableLocation(StandardPaths.RuntimeLocation) + "/animated-space-background/grid"
+    property url fallbackSource: Qt.resolvedUrl("../images/fallback.png")
     property string sizeTag: ""
     // The atlas's modification time: it is rewritten in place when the font
     // or font_scale changes, and the changed URL makes Image reload it.

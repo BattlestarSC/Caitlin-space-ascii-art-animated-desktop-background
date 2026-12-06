@@ -65,14 +65,14 @@ jobs:
           done
       - name: Static render reproduces the original artwork
         run: |
-          ./target/release/quasar-earth render --static --output-dir /tmp/r
-          cmp /tmp/r/quasar-earth-moon.txt quasar-ascii-earth/rendered/quasar-earth-moon.txt
+          ./target/release/animated-space-background render --static --output-dir /tmp/r
+          cmp /tmp/r/animated-space-background.txt quasar-ascii-earth/rendered/quasar-earth-moon.txt
           (cd quasar-ascii-earth && /tmp/venv/bin/python generate.py --output-dir /tmp/py)
-          cmp /tmp/r/quasar-earth-moon.ansi /tmp/py/quasar-earth-moon.ansi
+          cmp /tmp/r/animated-space-background.ansi /tmp/py/quasar-earth-moon.ansi
           /tmp/venv/bin/python - <<'EOF'
           import sys
           from PIL import Image, ImageChops
-          a = Image.open('/tmp/r/quasar-earth-moon.png').convert('RGB')
+          a = Image.open('/tmp/r/animated-space-background.png').convert('RGB')
           b = Image.open('/tmp/py/quasar-earth-moon.png').convert('RGB')
           worst = max(e[1] for e in ImageChops.difference(a, b).getextrema())
           print('max channel difference vs generate.py:', worst)
@@ -89,24 +89,24 @@ jobs:
                   im.putpixel((x, y), (200, 255))
           im.save("/tmp/ir.png")
           EOF
-          ./target/release/quasar-earth fetch-clouds --url file:///tmp/ir.png
-          ./target/release/quasar-earth check --mode real | tee /tmp/check.txt
+          ./target/release/animated-space-background fetch-clouds --url file:///tmp/ir.png
+          ./target/release/animated-space-background check --mode real | tee /tmp/check.txt
           grep -q "real clouds from" /tmp/check.txt
-          ./target/release/quasar-earth render --mode real --output-dir /tmp/real --width 1280 --height 720
-          test -s /tmp/real/quasar-earth-moon.png
-          ./target/release/quasar-earth check > /tmp/check-default.txt
+          ./target/release/animated-space-background render --mode real --output-dir /tmp/real --width 1280 --height 720
+          test -s /tmp/real/animated-space-background.png
+          ./target/release/animated-space-background check > /tmp/check-default.txt
           grep -qx "mode: classic" /tmp/check-default.txt
       - name: KDE enable/disable end to end (stubbed session; login screen helper as root)
-        run: tools/ci-kde-check.sh target/release/quasar-earth --system
+        run: tools/ci-kde-check.sh target/release/animated-space-background --system
       - name: GNOME enable/disable end to end (real dconf and schemas; GDM helper as root)
         run: |
           sudo apt-get install -y --no-install-recommends dbus-daemon dconf-cli dconf-service \
             dconf-gsettings-backend libglib2.0-bin gsettings-desktop-schemas gnome-settings-daemon-common \
             gnome-shell-common
-          tools/ci-gnome-check.sh target/release/quasar-earth --system
+          tools/ci-gnome-check.sh target/release/animated-space-background --system
       - name: Live cloud source still answers (informational, does not gate)
         continue-on-error: true
-        run: XDG_CACHE_HOME=/tmp/live ./target/release/quasar-earth fetch-clouds
+        run: XDG_CACHE_HOME=/tmp/live ./target/release/animated-space-background fetch-clouds
 
   msrv:
     name: MSRV 1.80
@@ -132,7 +132,7 @@ jobs:
       - run: packaging/make-release-tarball.sh dist
       - uses: actions/upload-artifact@v4
         with:
-          name: quasar-earth-source
+          name: animated-space-background-source
           path: dist/*.tar.xz
 
   deb:
@@ -153,7 +153,7 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: actions/download-artifact@v4
         with:
-          name: quasar-earth-source
+          name: animated-space-background-source
           path: dist
       - name: Build dependencies
         env:
@@ -166,41 +166,41 @@ jobs:
         run: |
           mkdir -p /build && cd /build
           v=$(sed -n 's/^version = "\(.*\)"/\1/p' "$GITHUB_WORKSPACE"/Cargo.toml | head -1)
-          cp "$GITHUB_WORKSPACE"/dist/quasar-earth-$v.tar.xz quasar-earth_$v.orig.tar.xz
-          tar -xJf quasar-earth_$v.orig.tar.xz
-          cp -r "$GITHUB_WORKSPACE"/packaging/debian quasar-earth-$v/debian
-          cd quasar-earth-$v && dpkg-buildpackage -us -uc -b
+          cp "$GITHUB_WORKSPACE"/dist/animated-space-background-$v.tar.xz animated-space-background_$v.orig.tar.xz
+          tar -xJf animated-space-background_$v.orig.tar.xz
+          cp -r "$GITHUB_WORKSPACE"/packaging/debian animated-space-background-$v/debian
+          cd animated-space-background-$v && dpkg-buildpackage -us -uc -b
       - name: Install and smoke test
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           # Man pages are packaged (the container's dpkg excludes
           # /usr/share/man on install, so check the package contents).
-          for page in man1/quasar-earth.1 man5/quasar-earth-config.5 man7/quasar-earth-setup.7; do
-            dpkg -c /build/quasar-earth_*_amd64.deb | grep -q "usr/share/man/$page.gz" || { echo "::error::$page missing from the deb"; exit 1; }
+          for page in man1/animated-space-background.1 man5/animated-space-background-config.5 man7/animated-space-background-setup.7; do
+            dpkg -c /build/animated-space-background_*_amd64.deb | grep -q "usr/share/man/$page.gz" || { echo "::error::$page missing from the deb"; exit 1; }
           done
           # One package for every desktop: the GNOME extension, the Plasma
           # plugin and the Hyprland examples are in it.
-          for f in usr/share/gnome-shell/extensions/quasar-earth@battlestarsc.github.io/metadata.json \
-                   usr/share/plasma/wallpapers/com.github.battlestarsc.quasarearth/metadata.json \
-                   usr/share/quasar-earth/hyprland; do
-            dpkg -c /build/quasar-earth_*_amd64.deb | grep -q "\./$f" || { echo "::error::$f missing from the deb"; exit 1; }
+          for f in usr/share/gnome-shell/extensions/animated-space-background@battlestarsc.github.io/metadata.json \
+                   usr/share/plasma/wallpapers/com.github.battlestarsc.animatedspacebackground/metadata.json \
+                   usr/share/animated-space-background/hyprland; do
+            dpkg -c /build/animated-space-background_*_amd64.deb | grep -q "\./$f" || { echo "::error::$f missing from the deb"; exit 1; }
           done
-          if ls /build/*.deb | grep -v -e '/quasar-earth_' -e '-dbgsym_'; then
-            echo "::error::expected a single quasar-earth deb"; exit 1
+          if ls /build/*.deb | grep -v -e '/animated-space-background_' -e '-dbgsym_'; then
+            echo "::error::expected a single animated-space-background deb"; exit 1
           fi
-          apt-get install -y /build/quasar-earth_*_amd64.deb
-          XDG_RUNTIME_DIR=/tmp quasar-earth check
+          apt-get install -y /build/animated-space-background_*_amd64.deb
+          XDG_RUNTIME_DIR=/tmp animated-space-background check
           # User units are opt-in: installing must not enable them for anyone.
-          if ls /etc/systemd/user/*/quasar-earth* 2>/dev/null; then
-            echo "::error::package enabled a quasar-earth user unit"; exit 1
+          if ls /etc/systemd/user/*/animated-space-background* 2>/dev/null; then
+            echo "::error::package enabled an animated-space-background user unit"; exit 1
           fi
-          test -f /usr/lib/systemd/user/quasar-earth-clouds.timer
-          test -f /usr/lib/systemd/user/quasar-earth-flares.timer
-          apt-get remove -y quasar-earth
+          test -f /usr/lib/systemd/user/animated-space-background-clouds.timer
+          test -f /usr/lib/systemd/user/animated-space-background-flares.timer
+          apt-get remove -y animated-space-background
       - name: Name packages by distribution
         run: |
-          # Every distro builds e.g. quasar-earth_<ver>-1_amd64.deb; add the
+          # Every distro builds e.g. animated-space-background_<ver>-1_amd64.deb; add the
           # distro so downloads from several builds don't collide.
           mkdir -p /out
           for f in /build/*.deb; do
@@ -210,7 +210,7 @@ jobs:
           ls -1 /out
       - uses: actions/upload-artifact@v4
         with:
-          name: quasar-earth-deb-${{ matrix.tag }}
+          name: animated-space-background-deb-${{ matrix.tag }}
           path: /out/*.deb
 
   rpm:
@@ -232,7 +232,7 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: actions/download-artifact@v4
         with:
-          name: quasar-earth-source
+          name: animated-space-background-source
           path: dist
       - name: Build dependencies
         run: |
@@ -241,28 +241,28 @@ jobs:
           dnf -y install rpm-build cargo rust gcc make pkgconf-pkg-config freetype-devel \
             systemd-rpm-macros dejavu-sans-mono-fonts qt6-qtshadertools-devel
       - name: Build
-        run: rpmbuild -bb --define "_sourcedir $GITHUB_WORKSPACE/dist" --define "_rpmdir $GITHUB_WORKSPACE/rpms" packaging/rpm/quasar-earth.spec
+        run: rpmbuild -bb --define "_sourcedir $GITHUB_WORKSPACE/dist" --define "_rpmdir $GITHUB_WORKSPACE/rpms" packaging/rpm/animated-space-background.spec
       - name: Install and smoke test
         run: |
           # Man pages are packaged (images with tsflags=nodocs skip them on
           # install, so check the package contents).
-          for page in man1/quasar-earth.1 man5/quasar-earth-config.5 man7/quasar-earth-setup.7; do
-            rpm -qlp rpms/x86_64/quasar-earth-0*.rpm | grep -q "/usr/share/man/$page" || { echo "::error::$page missing from the rpm"; exit 1; }
+          for page in man1/animated-space-background.1 man5/animated-space-background-config.5 man7/animated-space-background-setup.7; do
+            rpm -qlp rpms/x86_64/animated-space-background-0*.rpm | grep -q "/usr/share/man/$page" || { echo "::error::$page missing from the rpm"; exit 1; }
           done
-          dnf -y install rpms/x86_64/quasar-earth-0*.rpm rpms/noarch/quasar-earth-hyprland-*.rpm
-          XDG_RUNTIME_DIR=/tmp quasar-earth check
+          dnf -y install rpms/x86_64/animated-space-background-0*.rpm rpms/noarch/animated-space-background-hyprland-*.rpm
+          XDG_RUNTIME_DIR=/tmp animated-space-background check
           # User units are opt-in: installing must not enable them for anyone.
-          if ls /etc/systemd/user/*/quasar-earth* 2>/dev/null; then
-            echo "::error::package enabled a quasar-earth user unit"; exit 1
+          if ls /etc/systemd/user/*/animated-space-background* 2>/dev/null; then
+            echo "::error::package enabled an animated-space-background user unit"; exit 1
           fi
-          test -f /usr/lib/systemd/user/quasar-earth-clouds.timer
-          test -f /usr/lib/systemd/user/quasar-earth-flares.timer
-          dnf -y install --assumeno rpms/noarch/quasar-earth-plasma-*.rpm || true
+          test -f /usr/lib/systemd/user/animated-space-background-clouds.timer
+          test -f /usr/lib/systemd/user/animated-space-background-flares.timer
+          dnf -y install --assumeno rpms/noarch/animated-space-background-plasma-*.rpm || true
           ls rpms/noarch/
-          dnf -y remove quasar-earth
+          dnf -y remove animated-space-background
       - uses: actions/upload-artifact@v4
         with:
-          name: quasar-earth-rpm-${{ matrix.tag }}
+          name: animated-space-background-rpm-${{ matrix.tag }}
           path: rpms/
 
   plasma-shader:

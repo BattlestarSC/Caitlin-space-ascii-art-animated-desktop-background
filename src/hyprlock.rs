@@ -1,4 +1,4 @@
-//! `quasar-earth check --hyprlock`: walks the chain hyprlock follows to show
+//! `animated-space-background check --hyprlock`: walks the chain hyprlock follows to show
 //! our background and names the first broken link.
 //!
 //! hyprlock behaviour this mirrors (hyprlock 0.7 – 0.9, `main` as of
@@ -16,8 +16,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-/// First line of the stub `quasar-earth disable` leaves behind.
-pub const STUB_MARKER: &str = "quasar-earth disabled";
+/// First line of the stub `animated-space-background disable` leaves behind.
+pub const STUB_MARKER: &str = "animated-space-background disabled";
 /// Marker in the live-mode file.
 pub const LIVE_MARKER: &str = "LIVE mode";
 /// hyprlock gained `reload_cmd` and `crossfade_time` in 0.7.0.
@@ -150,7 +150,7 @@ fn fail(text: impl Into<String>, fix: impl Into<String>) -> Finding {
     Finding { level: Level::Fail, text: text.into(), fix: Some(fix.into()) }
 }
 
-const REGEN: &str = "run `quasar-earth hyprlock-config --write`";
+const REGEN: &str = "run `animated-space-background hyprlock-config --write`";
 
 /// A background block from our generated file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -203,7 +203,10 @@ pub fn check_main(main_name: &str, text: &str, home: &Path, base: &Path, ours: &
     }
     for b in backgrounds(&items) {
         f.push(fail(
-            format!("{main_name}:{} has its own `background` block; it competes with quasar-earth's", b.line),
+            format!(
+                "{main_name}:{} has its own `background` block; it competes with animated-space-background's",
+                b.line
+            ),
             format!("delete that block from {main_name}"),
         ));
     }
@@ -229,8 +232,8 @@ pub fn check_generated(name: &str, text: &str, outputs: Option<&[(String, String
     let mut f = Vec::new();
     if text.contains(STUB_MARKER) {
         f.push(fail(
-            format!("{name} is the stub left by `quasar-earth disable` (plain crust colour, no image)"),
-            "run `quasar-earth enable` (or `quasar-earth hyprlock-config --write`)",
+            format!("{name} is the stub left by `animated-space-background disable` (plain crust colour, no image)"),
+            "run `animated-space-background enable` (or `animated-space-background hyprlock-config --write`)",
         ));
         return (f, Vec::new());
     }
@@ -260,7 +263,7 @@ pub fn check_generated(name: &str, text: &str, outputs: Option<&[(String, String
     let Some(outs) = outputs else {
         f.push(warn(
             "monitor names not checked: no Wayland session",
-            "run `quasar-earth check --hyprlock` inside Hyprland",
+            "run `animated-space-background check --hyprlock` inside Hyprland",
         ));
         return (f, bgs);
     };
@@ -447,7 +450,7 @@ fn check_xray() -> Finding {
 
 fn frame_log_tail() -> Option<Finding> {
     let dir = std::env::var_os("XDG_RUNTIME_DIR")?;
-    let p = PathBuf::from(dir).join("quasar-earth").join("frame.log");
+    let p = PathBuf::from(dir).join("animated-space-background").join("frame.log");
     let text = std::fs::read_to_string(&p).ok()?;
     let tail: Vec<&str> = text.lines().rev().take(3).collect();
     if tail.is_empty() {
@@ -463,7 +466,7 @@ fn selinux_note() -> Option<String> {
     let e = std::fs::read_to_string("/sys/fs/selinux/enforce").ok()?;
     (e.trim() == "1").then(|| {
         "SELinux is enforcing; if a check above fails with a permission error, look for denials with\n    \
-         sudo ausearch -m AVC,USER_AVC -ts boot | grep -Ei 'quasar|hyprlock'"
+         sudo ausearch -m AVC,USER_AVC -ts boot | grep -Ei 'animated-space|hyprlock'"
             .to_string()
     })
 }
@@ -472,14 +475,14 @@ fn selinux_note() -> Option<String> {
 pub fn run_and_print(config_dir: &Path) -> bool {
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"));
     let main = config_dir.join("hyprlock.conf");
-    let ours = config_dir.join("quasar-earth-hyprlock.conf");
+    let ours = config_dir.join("animated-space-background-hyprlock.conf");
     let mut all: Vec<Finding> = vec![check_hyprlock_binary()];
 
     match std::fs::read_to_string(&main) {
         Err(e) => all.push(fail(
             format!("{}: {e}", main.display()),
             format!(
-                "create it with `source = {}` (example: /usr/share/quasar-earth/hyprland/hyprlock.conf.example)",
+                "create it with `source = {}` (example: /usr/share/animated-space-background/hyprland/hyprlock.conf.example)",
                 tilde(&ours, &home)
             ),
         )),
@@ -504,7 +507,7 @@ pub fn run_and_print(config_dir: &Path) -> bool {
             }
             let pairs: Option<Vec<(String, String)>> =
                 outs.map(|o| o.into_iter().map(|o| (o.name, o.description)).collect());
-            let (f, bgs) = check_generated("quasar-earth-hyprlock.conf", &text, pairs.as_deref());
+            let (f, bgs) = check_generated("animated-space-background-hyprlock.conf", &text, pairs.as_deref());
             all.extend(f);
             if text.contains(LIVE_MARKER) {
                 all.push(check_xray());
@@ -543,7 +546,7 @@ mod tests {
 
     const MAIN: &str = "\
 # my lock
-source = ~/.config/hypr/quasar-earth-hyprlock.conf   # earth
+source = ~/.config/hypr/animated-space-background-hyprlock.conf   # earth
 general {
     hide_cursor = true
 }
@@ -556,7 +559,10 @@ label {
     #[test]
     fn parses_sources_blocks_and_comments() {
         let items = parse(MAIN);
-        assert_eq!(items[0], Item::Source { line: 2, path: "~/.config/hypr/quasar-earth-hyprlock.conf".into() });
+        assert_eq!(
+            items[0],
+            Item::Source { line: 2, path: "~/.config/hypr/animated-space-background-hyprlock.conf".into() }
+        );
         match &items[2] {
             Item::Block { name, keys, line } => {
                 assert_eq!((name.as_str(), *line), ("label", 6));
@@ -604,14 +610,18 @@ label {
     fn main_conf_checks() {
         let home = Path::new("/hm/u");
         let dir = Path::new("/hm/u/.config/hypr");
-        let ours = dir.join("quasar-earth-hyprlock.conf");
+        let ours = dir.join("animated-space-background-hyprlock.conf");
         let (f, s) = check_main("hyprlock.conf", MAIN, home, dir, &ours);
         assert!(f.iter().all(|f| f.level == Level::Ok), "{f:?}");
         assert_eq!(s, vec![ours.clone()]);
 
         let (f, _) = check_main("hyprlock.conf", "general {\n}\n", home, dir, &ours);
         assert_eq!(f[0].level, Level::Fail);
-        assert!(f[0].fix.as_deref().unwrap().contains("source = ~/.config/hypr/quasar-earth-hyprlock.conf"));
+        assert!(f[0]
+            .fix
+            .as_deref()
+            .unwrap()
+            .contains("source = ~/.config/hypr/animated-space-background-hyprlock.conf"));
 
         let extra = format!("{MAIN}background {{\n    monitor =\n    path = /x.png\n}}\n");
         let (f, _) = check_main("hyprlock.conf", &extra, home, dir, &ours);
@@ -648,7 +658,8 @@ label {
         assert!(f.iter().any(|f| f.level == Level::Warn));
 
         // the disable stub
-        let stub = "# quasar-earth disabled: plain Quasar crust lock background.\nbackground {\n    path =\n}\n";
+        let stub =
+            "# animated-space-background disabled: plain Quasar crust lock background.\nbackground {\n    path =\n}\n";
         let (f, _) = check_generated("g", stub, Some(&laptop));
         assert_eq!(f[0].level, Level::Fail);
         assert!(f[0].text.contains("stub"));

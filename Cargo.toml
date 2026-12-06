@@ -1,17 +1,17 @@
 [package]
-name = "quasar-earth"
+name = "animated-space-background"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
-description = "Animated ASCII Earth and Moon wallpaper and lock-screen backdrop in the Quasar palette"
+description = "Animated ASCII space wallpaper and lock-screen backdrop: a blue ringed planet in the Quasar palette"
 repository = "https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background"
 readme = "README.md"
 publish = false
-license = "MIT"
-include = ["src/**", "data/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE"]
+license = "CC0-1.0"
+include = ["src/**", "data/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "THIRD-PARTY-NOTICES"]
 
 [[bin]]
-name = "quasar-earth"
+name = "animated-space-background"
 path = "src/main.rs"
 
 [features]

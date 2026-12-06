@@ -75,7 +75,7 @@ pub enum RoleKind {
 const MAX_SIDE: u32 = 16384;
 
 /// Window-title prefix the GNOME extension uses to find renderer windows.
-pub const WINDOW_TITLE_PREFIX: &str = "@io.github.battlestarsc.QuasarEarth!";
+pub const WINDOW_TITLE_PREFIX: &str = "@io.github.battlestarsc.AnimatedSpaceBackground!";
 
 enum Role {
     Layer(LayerSurface),
@@ -245,9 +245,9 @@ impl App {
             RoleKind::Layer | RoleKind::Overlay => {
                 let ls = self.layer_shell.as_ref().expect("layer shell checked at startup");
                 let (layer, ns) = if self.role == RoleKind::Overlay {
-                    (Layer::Overlay, "quasar-earth-screensaver")
+                    (Layer::Overlay, "animated-space-background-screensaver")
                 } else {
-                    (Layer::Background, "quasar-earth")
+                    (Layer::Background, "animated-space-background")
                 };
                 let l = ls.create_layer_surface(qh, surface.clone(), layer, Some(ns), Some(&output));
                 l.set_anchor(Anchor::TOP | Anchor::BOTTOM | Anchor::LEFT | Anchor::RIGHT);
@@ -266,7 +266,7 @@ impl App {
                 let w = xdg.create_window(surface.clone(), WindowDecorations::None, qh);
                 // The GNOME extension matches windows by this title.
                 w.set_title(format!("{WINDOW_TITLE_PREFIX}{name}"));
-                w.set_app_id("io.github.battlestarsc.QuasarEarth.Desktop");
+                w.set_app_id("io.github.battlestarsc.AnimatedSpaceBackground.Desktop");
                 if let Some((lw, lh)) = info.as_ref().and_then(|i| i.logical_size) {
                     w.set_min_size(Some((lw as u32, lh as u32)));
                 }
@@ -707,7 +707,7 @@ impl App {
 }
 
 pub fn log(msg: &str) {
-    eprintln!("quasar-earth: {msg}");
+    eprintln!("animated-space-background: {msg}");
 }
 
 /// Screensaver input: any key, button or scroll, or pointer travel beyond a
@@ -1117,8 +1117,8 @@ pub fn run(cfg: Config, opts: RunOptions) -> Result<(), String> {
     match opts.role {
         RoleKind::Layer | RoleKind::Overlay if layer_shell.is_none() => {
             return Err("this compositor does not support wlr-layer-shell. On GNOME the \
-                        quasar-earth GNOME extension starts the wallpaper; on KDE Plasma select the \
-                        \"Quasar Earth\" wallpaper plugin. See `quasar-earth enable`."
+                        animated-space-background GNOME extension starts the wallpaper; on KDE Plasma select the \
+                        \"Animated Space Background\" wallpaper plugin. See `animated-space-background enable`."
                 .into())
         }
         RoleKind::Window if xdg_shell.is_none() => return Err("compositor lacks xdg_wm_base".into()),

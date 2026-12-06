@@ -11,7 +11,7 @@ Mint is Ubuntu-based, so the Ubuntu package fits: the 24.04 build for Mint 22.x,
 In a terminal inside your Cinnamon session (not as root):
 
 ```bash
-quasar-earth enable
+animated-space-background enable
 ```
 
 It asks:
@@ -21,7 +21,7 @@ It asks:
 3. **Solar flares**: download NASA's flare list every hour (a few kB) so the planet shows aurorae after Earth-facing flares.
 4. **On an X11 session only: the default session.** Keep X11, or make **Wayland Cinnamon** your default from the next login.
 
-To answer without questions: `quasar-earth enable --mode classic --station --flares --x11`. The options are `--station`/`--no-station`, `--flares`/`--no-flares` and `--wayland`/`--x11`.
+To answer without questions: `animated-space-background enable --mode classic --station --flares --x11`. The options are `--station`/`--no-station`, `--flares`/`--no-flares` and `--wayland`/`--x11`.
 
 The wallpaper then starts at every login (XDG autostart) and right away.
 
@@ -32,24 +32,24 @@ The wallpaper then starts at every login (XDG autostart) and right away.
 | X11 (Mint's default up to 22.x) | The X11 version: a desktop window behind your icons on each monitor | Clicks pass through to the desktop. Keeps drawing behind full-screen windows (cheap), stops while the screens are off. |
 | Wayland (Cinnamon 6.8, Mint 23) | The layer-shell daemon, as on Hyprland | Cinnamon 6.6 (Mint 22.x) marks Wayland as experimental, and its compositor may lack the layer-shell protocol. |
 
-**Switching the default session** (question 4, or `sudo quasar-earth session wayland`) changes only which session the login screen starts:
+**Switching the default session** (question 4, or `sudo animated-space-background session wayland`) changes only which session the login screen starts:
 
 - your remembered session (AccountsService), and
-- LightDM's default for users who never logged in (`/etc/lightdm/lightdm.conf.d/90-quasar-earth.conf`).
+- LightDM's default for users who never logged in (`/etc/lightdm/lightdm.conf.d/90-animated-space-background.conf`).
 
-It does **not** change your desktop settings: Cinnamon's X11 and Wayland sessions share them (panels, applets, themes, keyboard shortcuts). The login screen's session menu still offers X11. Both values are recorded first, in `/var/lib/quasar-earth/session-backup/manifest`.
+It does **not** change your desktop settings: Cinnamon's X11 and Wayland sessions share them (panels, applets, themes, keyboard shortcuts). The login screen's session menu still offers X11. Both values are recorded first, in `/var/lib/animated-space-background/session-backup/manifest`.
 
 ## 4. Turn it off
 
 ```bash
-quasar-earth disable
+animated-space-background disable
 ```
 
-It stops the wallpaper, turns the flare download off and, if you switched the default session, puts the previous one back (`sudo quasar-earth session restore`). If you have chosen another session yourself since then, yours is kept.
+It stops the wallpaper, turns the flare download off and, if you switched the default session, puts the previous one back (`sudo animated-space-background session restore`). If you have chosen another session yourself since then, yours is kept.
 
 ## 5. Not done yet
 
 - **Lock screen**: cinnamon-screensaver shows your normal desktop background, not the animation.
 - **Not verified on real hardware**: stacking under Muffin together with nemo-desktop's icons, multi-monitor layouts, and the session switch with Mint's real LightDM and AccountsService.
 
-If the desktop stays plain, run `quasar-earth check`; "run plan for this session" should say `X11` (X11) or `Layer` (Wayland). See [troubleshooting.md](troubleshooting.md).
+If the desktop stays plain, run `animated-space-background check`; "run plan for this session" should say `X11` (X11) or `Layer` (Wayland). See [troubleshooting.md](troubleshooting.md).

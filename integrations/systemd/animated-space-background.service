@@ -1,10 +1,10 @@
 # Optional user unit (e.g. for uwsm-managed Hyprland sessions). Not enabled
 # by default; the XDG autostart entry covers GNOME and KDE. Enable with:
-#   systemctl --user enable --now quasar-earth.service
+#   systemctl --user enable --now animated-space-background.service
 # No namespace-based sandboxing: confined SELinux users may be denied
 # user_namespace creation, which would break the unit.
 [Unit]
-Description=Quasar Earth animated ASCII wallpaper
+Description=Animated Space Background animated ASCII wallpaper
 Documentation=https://github.com/BattlestarSC/Caitlin-space-ascii-art-animated-desktop-background
 PartOf=graphical-session.target
 After=graphical-session.target
@@ -12,7 +12,7 @@ Requisite=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/quasar-earth run
+ExecStart=/usr/bin/animated-space-background run
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=5

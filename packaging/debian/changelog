@@ -1,14 +1,14 @@
-quasar-earth (0.1.0-1) unstable; urgency=medium
+animated-space-background (0.1.0-1) unstable; urgency=medium
 
-  * First release of the Caitlin space fork of quasar-earth 0.2.7: a blue
-    ringed planet with drifting gas bands and storms, moons, comets, an
-    optional 1952 von Braun station with a docking ferry, and aurorae from
-    NASA DONKI solar-flare data (fetch-flares, opt-in timer).
+  * First release, forked from quasar-earth 0.2.7 and released under
+    CC0-1.0: a blue ringed planet with drifting gas bands and storms, moons,
+    comets, an optional 1952 von Braun station with a docking ferry, and
+    aurorae from NASA DONKI solar-flare data (fetch-flares, opt-in timer).
   * Linux Mint Cinnamon: X11 presenter, layer-shell daemon on Wayland
     (XWayland fallback), interactive `enable` that can make Wayland Cinnamon
     the default session without touching desktop settings.
   * One package for every desktop: the GNOME extension, the Plasma plugin
-    and the Hyprland examples are in quasar-earth (replaces the split debs).
+    and the Hyprland examples are all in this package.
   * Gentoo packaging dropped.
 
  -- BattlestarSC <BattlestarSC@users.noreply.github.com>  Sun, 06 Dec 2026 00:25:01 +0000

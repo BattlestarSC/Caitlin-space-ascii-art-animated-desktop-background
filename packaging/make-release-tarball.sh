@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build quasar-earth-VERSION.tar.xz: the git tree plus vendored crates
+# Build animated-space-background-VERSION.tar.xz: the git tree plus vendored crates
 # (cargo vendor), configured so `cargo build --frozen --offline` works in
 # network-less builders (mock, sbuild).
 #
@@ -10,7 +10,7 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 outdir=$(realpath -m "${1:-dist}")
-name="quasar-earth-$version"
+name="animated-space-background-$version"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

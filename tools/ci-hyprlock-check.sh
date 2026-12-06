@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # End-to-end test of the hyprlock integration under a headless sway session:
-# generate the blocks, then `quasar-earth check --hyprlock` must pass on a
+# generate the blocks, then `animated-space-background check --hyprlock` must pass on a
 # correct setup and must name each known way to end up with a black lock.
 # hyprlock itself is not needed (it cannot render without a GPU here); if it
 # is installed, its version is checked too. Needs sway; used by CI.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-bin=${QUASAR_EARTH:-$root/target/release/quasar-earth}
+bin=${ANIMATED_SPACE_BACKGROUND:-$root/target/release/animated-space-background}
 work=$(mktemp -d)
 export HOME="$work/home" XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_RUNTIME_DIR="$work/xdg"
 mkdir -p "$HOME/.config/hypr"
@@ -21,7 +21,7 @@ for _ in $(seq 50); do
 done
 export WAYLAND_DISPLAY SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.* 2>/dev/null | head -1)
 hypr="$HOME/.config/hypr"
-gen="$hypr/quasar-earth-hyprlock.conf"
+gen="$hypr/animated-space-background-hyprlock.conf"
 fails=0
 
 expect() { # expect pass|fail <grep pattern> <description>
@@ -37,7 +37,7 @@ expect() { # expect pass|fail <grep pattern> <description>
 }
 
 "$bin" hyprlock-config --write >/dev/null
-printf 'source = ~/.config/hypr/quasar-earth-hyprlock.conf\nlabel {\n    monitor =\n    text = $TIME\n}\n' >"$hypr/hyprlock.conf"
+printf 'source = ~/.config/hypr/animated-space-background-hyprlock.conf\nlabel {\n    monitor =\n    text = $TIME\n}\n' >"$hypr/hyprlock.conf"
 good=$(cat "$gen")
 
 n_blocks=$(grep -c '^background {' "$gen"); n_named=$(grep -cE '^\s*monitor = .+' "$gen" || true)
@@ -52,14 +52,14 @@ expect pass 'reload_cmd output \([0-9]+ ms\)' "reload_cmd prints a loadable fram
 
 printf 'label {\n    text = x\n}\n' >"$hypr/hyprlock.conf"
 expect fail 'no top-level `source =`' "missing source line"
-printf 'source = ~/.config/hypr/quasar-earth-hyprlock.conf\nbackground {\n    monitor =\n    path = /nonexistent.png\n}\n' >"$hypr/hyprlock.conf"
+printf 'source = ~/.config/hypr/animated-space-background-hyprlock.conf\nbackground {\n    monitor =\n    path = /nonexistent.png\n}\n' >"$hypr/hyprlock.conf"
 expect fail 'own `background` block' "competing background block"
-printf 'source = ~/.config/hypr/quasar-earth-hyprlock.conf\n' >"$hypr/hyprlock.conf"
+printf 'source = ~/.config/hypr/animated-space-background-hyprlock.conf\n' >"$hypr/hyprlock.conf"
 
 # The reported case: an old per-monitor file generated while docked
 # (DVI-I-1), now on another display -> black; check must say so.
 printf 'background {\n    monitor = DVI-I-1\n    path = %s\n    reload_cmd = %s frame --size 3840x2160\n}\n' \
-    "$HOME/.local/share/quasar-earth/lock.png" "$bin" >"$gen"
+    "$HOME/.local/share/animated-space-background/lock.png" "$bin" >"$gen"
 expect fail 'HEADLESS-1: no `background` block matches' "old file tied to an absent monitor"
 printf '%s\n' "$good" >"$gen"
 
@@ -91,24 +91,24 @@ expect pass 'background on every monitor' "monitor unplugged, same file"
 sed 's|lock\.png|missing.png|' <<<"$good" >"$gen"
 expect fail 'cannot be loaded' "missing first frame"
 
-printf '# quasar-earth disabled: plain Quasar crust lock background.\nbackground {\n    monitor =\n    path =\n    color = rgb(0F0E14)\n}\n' >"$gen"
-expect fail 'stub left by `quasar-earth disable`' "disable stub"
+printf '# animated-space-background disabled: plain Quasar crust lock background.\nbackground {\n    monitor =\n    path =\n    color = rgb(0F0E14)\n}\n' >"$gen"
+expect fail 'stub left by `animated-space-background disable`' "disable stub"
 
 # frame: a failing render inside reload_cmd keeps the last good frame.
 printf '%s\n' "$good" >"$gen"
 "$bin" frame --size 1280x720 >/dev/null
-mkdir -p "$HOME/.config/quasar-earth"
+mkdir -p "$HOME/.config/animated-space-background"
 # A short [lock] interval, then wait past it, so the reload gate renders.
-printf 'font = "/nonexistent.ttf"\n[lock]\nadaptive = false\nslow_interval = 1\n' >"$HOME/.config/quasar-earth/config.toml"
+printf 'font = "/nonexistent.ttf"\n[lock]\nadaptive = false\nslow_interval = 1\n' >"$HOME/.config/animated-space-background/config.toml"
 sleep 1.2
 out=$("$bin" frame --size 1280x720 2>/dev/null) || true
-if [ -f "$out" ] && grep -q 'nonexistent' "$XDG_RUNTIME_DIR/quasar-earth/frame.log"; then
+if [ -f "$out" ] && grep -q 'nonexistent' "$XDG_RUNTIME_DIR/animated-space-background/frame.log"; then
     echo "ok: failing frame prints the last good frame and logs the error"
 else
     echo "FAILED: frame fallback (stdout '$out')"; fails=$((fails + 1))
 fi
 expect pass 'frame.log has errors' "check reports frame.log"
-rm "$HOME/.config/quasar-earth/config.toml"
+rm "$HOME/.config/animated-space-background/config.toml"
 
 # [lock] policy: hyprlock asks every second (reload_time = 1); `frame`
 # renders only when the interval is due. load_factor 8 = always "idle" here
@@ -117,21 +117,21 @@ rm "$HOME/.config/quasar-earth/config.toml"
 "$bin" hyprlock-config --write >/dev/null
 if grep -q 'reload_time = 1$' "$gen"; then echo "ok: adaptive lock asks hyprlock for a reload every second"; else
     echo "FAILED: reload_time is not 1"; grep reload_time "$gen"; fails=$((fails + 1)); fi
-printf '[lock]\nload_factor = 8.0\n' >"$HOME/.config/quasar-earth/config.toml"
+printf '[lock]\nload_factor = 8.0\n' >"$HOME/.config/animated-space-background/config.toml"
 a=$("$bin" frame --size auto); sleep 1.2; b=$("$bin" frame --size auto)
 if [ "$a" != "$b" ]; then echo "ok: idle on mains: a new frame each second"; else
     echo "FAILED: fast lock refresh did not render ($a)"; fails=$((fails + 1)); fi
-printf '[lock]\nload_factor = 0.01\n' >"$HOME/.config/quasar-earth/config.toml"
+printf '[lock]\nload_factor = 0.01\n' >"$HOME/.config/animated-space-background/config.toml"
 "$bin" frame --size auto >/dev/null; sleep 1.5
 a=$("$bin" frame --size auto); sleep 1.2; b=$("$bin" frame --size auto)
 if [ "$a" = "$b" ]; then echo "ok: busy: keeps the frame until the slow interval"; else
     echo "FAILED: busy lock still rendered every second ($a vs $b)"; fails=$((fails + 1)); fi
 expect pass 'lock refresh now: a new frame every 10 s \(load' "check reports the lock refresh decision"
-printf '[lock]\nadaptive = false\n' >"$HOME/.config/quasar-earth/config.toml"
+printf '[lock]\nadaptive = false\n' >"$HOME/.config/animated-space-background/config.toml"
 expect pass 'reload_time = 1 but the \[lock\] settings need 10' "check flags a stale reload_time"
 "$bin" hyprlock-config --write >/dev/null
 grep -q 'reload_time = 10$' "$gen" && echo "ok: adaptive off: reload_time = slow_interval" || { echo "FAILED: adaptive off"; fails=$((fails + 1)); }
-rm "$HOME/.config/quasar-earth/config.toml"
+rm "$HOME/.config/animated-space-background/config.toml"
 
 if command -v hyprlock >/dev/null; then
     expect pass "OK   hyprlock [0-9]" "hyprlock version accepted"

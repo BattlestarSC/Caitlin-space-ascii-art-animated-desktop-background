@@ -151,7 +151,7 @@ impl Mode {
 }
 
 /// Which world is drawn. `planet` (the default) is this project's blue
-/// ringed planet; `earth` is the inherited quasar-earth scene, kept as the
+/// ringed planet; `earth` is the Earth scene inherited from quasar-earth, kept as the
 /// parity reference and until the owner decides on the Earth-only features.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -496,7 +496,7 @@ impl Scene {
                         Err(format!("{} is {age_h:.1} h old (limit {max_age} h)", p.display()))
                     }
                     (Some(p), false) => {
-                        Err(format!("no cloud map at {} (run `quasar-earth fetch-clouds`)", p.display()))
+                        Err(format!("no cloud map at {} (run `animated-space-background fetch-clouds`)", p.display()))
                     }
                     (None, _) => Err("neither XDG_CACHE_HOME nor HOME is set".into()),
                 };

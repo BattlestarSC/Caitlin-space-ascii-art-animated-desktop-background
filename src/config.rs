@@ -1,5 +1,5 @@
-//! User configuration: `$XDG_CONFIG_HOME/quasar-earth/config.toml`
-//! (falls back to `~/.config/quasar-earth/config.toml`). Every key is
+//! User configuration: `$XDG_CONFIG_HOME/animated-space-background/config.toml`
+//! (falls back to `~/.config/animated-space-background/config.toml`). Every key is
 //! optional; see `docs/config.example.toml`.
 
 use std::collections::BTreeMap;
@@ -180,16 +180,16 @@ impl Default for Config {
 
 pub fn config_dir() -> Option<PathBuf> {
     if let Some(x) = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
-        return Some(PathBuf::from(x).join("quasar-earth"));
+        return Some(PathBuf::from(x).join("animated-space-background"));
     }
-    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("quasar-earth"))
+    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config").join("animated-space-background"))
 }
 
 pub fn default_path() -> Option<PathBuf> {
     config_dir().map(|d| d.join("config.toml"))
 }
 
-/// `$XDG_DATA_HOME/quasar-earth` (persistent files such as the static
+/// `$XDG_DATA_HOME/animated-space-background` (persistent files such as the static
 /// fallback wallpaper), created if missing.
 pub fn data_dir() -> Result<PathBuf, String> {
     let base = std::env::var_os("XDG_DATA_HOME")
@@ -197,18 +197,18 @@ pub fn data_dir() -> Result<PathBuf, String> {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share")))
         .ok_or("neither XDG_DATA_HOME nor HOME is set")?;
-    let dir = base.join("quasar-earth");
+    let dir = base.join("animated-space-background");
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     Ok(dir)
 }
 
-/// `$XDG_RUNTIME_DIR/quasar-earth`, created 0700 if missing.
+/// `$XDG_RUNTIME_DIR/animated-space-background`, created 0700 if missing.
 pub fn runtime_dir() -> Result<PathBuf, String> {
     let base = std::env::var_os("XDG_RUNTIME_DIR")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .ok_or("XDG_RUNTIME_DIR is not set")?;
-    let dir = base.join("quasar-earth");
+    let dir = base.join("animated-space-background");
     if !dir.is_dir() {
         use std::os::unix::fs::DirBuilderExt;
         std::fs::DirBuilder::new()

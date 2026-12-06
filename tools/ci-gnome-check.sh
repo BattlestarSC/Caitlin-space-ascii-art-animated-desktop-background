@@ -3,7 +3,7 @@
 # session with the real dconf service and GNOME's real schemas holds the
 # settings; stubs answer only `gnome-shell --version` and `gnome-extensions`.
 #
-#   tools/ci-gnome-check.sh [path/to/quasar-earth] [--system]
+#   tools/ci-gnome-check.sh [path/to/animated-space-background] [--system]
 #
 # Needs dbus-run-session, dconf (dconf-cli, dconf-service) and the schemas
 # from gsettings-desktop-schemas, gnome-settings-daemon-common and
@@ -18,7 +18,7 @@
 # container, as CI does.
 set -euo pipefail
 
-uuid=quasar-earth@battlestarsc.github.io
+uuid=animated-space-background@battlestarsc.github.io
 fail() { echo "::error::$*"; exit 1; }
 pass() { echo "ok: $*"; }
 get() { dconf read "/$1"; }
@@ -26,9 +26,9 @@ get() { dconf read "/$1"; }
 # ---------------------------------------------------------------------------
 # User side: runs inside dbus-run-session as the unprivileged user.
 user_checks() {
-    local qe=("$WORK/quasar-earth")
+    local qe=("$WORK/animated-space-background")
     local ext=$HOME/.local/share/gnome-shell/extensions/$uuid
-    local backup=$HOME/.local/share/quasar-earth/gnome-backup
+    local backup=$HOME/.local/share/animated-space-background/gnome-backup
     local s=org/gnome/desktop/session sv=org/gnome/desktop/screensaver
     local pw=org/gnome/settings-daemon/plugins/power bg=org/gnome/desktop/background
 
@@ -83,7 +83,7 @@ user_checks() {
     grep -q "lock-delay: kept uint32 30" "$WORK/out" || fail "kept value not reported"
     [[ $(get $pw/sleep-inactive-ac-timeout) == 1200 ]] || fail "suspend timeout not restored"
     [[ $(get org/gnome/shell/enabled-extensions) != *"'$uuid'"* ]] || fail "extension still enabled"
-    ls -d "$HOME/.local/share/quasar-earth/gnome-backup.restored-"* >/dev/null || fail "record not moved aside"
+    ls -d "$HOME/.local/share/animated-space-background/gnome-backup.restored-"* >/dev/null || fail "record not moved aside"
     pass "disable restores, keeps the user's change, disables the extension"
 
     # 6. An extension enabled before `enable` stays enabled after `disable`.
@@ -110,7 +110,7 @@ user_checks() {
     # The lock part alone needs no wallpaper process: no opt-in, no daemon,
     # so nothing ever sets an unrecorded background.
     "${qe[@]}" enable --lock-screen >"$WORK/out" 2>&1 || { cat "$WORK/out"; fail "enable --lock-screen failed"; }
-    [[ -e $HOME/.config/quasar-earth/enabled ]] && fail "--lock-screen alone opted in to the still refresh"
+    [[ -e $HOME/.config/animated-space-background/enabled ]] && fail "--lock-screen alone opted in to the still refresh"
     grep -q "daemon:" "$WORK/out" && fail "--lock-screen alone started the wallpaper"
     [[ -z $(get $bg/picture-uri) ]] || fail "--lock-screen alone changed the background"
     "${qe[@]}" disable >/dev/null 2>&1 || fail "disable after --lock-screen failed"
@@ -119,31 +119,31 @@ user_checks() {
     dconf write /$bg/picture-uri "$mine"
     "${qe[@]}" enable --mode classic >"$WORK/out" 2>&1 || { cat "$WORK/out"; fail "enable (GNOME 46) failed"; }
     cat "$WORK/out"
-    local still="'file://$HOME/.local/share/quasar-earth/wallpaper-a.png'"
+    local still="'file://$HOME/.local/share/animated-space-background/wallpaper-a.png'"
     [[ $(get $bg/picture-uri) == "$still" ]] || fail "picture-uri not the still: $(get $bg/picture-uri)"
     [[ $(get $bg/picture-uri-dark) == "$still" ]] || fail "picture-uri-dark not the still"
     [[ $(get $bg/picture-options) == "'zoom'" ]] || fail "picture-options not zoom"
-    [[ -f $HOME/.config/quasar-earth/enabled ]] || fail "opt-in marker missing"
+    [[ -f $HOME/.config/animated-space-background/enabled ]] || fail "opt-in marker missing"
     grep -q "daemon:" "$WORK/out" || fail "wallpaper not started"
-    pkill -f "$WORK/quasar-earth run" 2>/dev/null || true
+    pkill -f "$WORK/animated-space-background run" 2>/dev/null || true
     # The refresh alternates between two files; the other one is still ours.
-    dconf write /$bg/picture-uri "'file://$HOME/.local/share/quasar-earth/wallpaper-b.png'"
+    dconf write /$bg/picture-uri "'file://$HOME/.local/share/animated-space-background/wallpaper-b.png'"
     "${qe[@]}" disable >"$WORK/out" 2>&1 || { cat "$WORK/out"; fail "disable (GNOME 46) failed"; }
     cat "$WORK/out"
     [[ $(get $bg/picture-uri) == "$mine" ]] || fail "user's background not restored"
     [[ -z $(get $bg/picture-uri-dark) && -z $(get $bg/picture-options) ]] || fail "dark/options not reset"
-    [[ -e $HOME/.config/quasar-earth/enabled ]] && fail "opt-in marker left behind"
+    [[ -e $HOME/.config/animated-space-background/enabled ]] && fail "opt-in marker left behind"
     grep -q "gnome-extensions" "$WORK/calls.46" 2>/dev/null && fail "GNOME 46 touched extensions"
     pass "GNOME 46: still as the background, restored with the alternating file counted as ours"
 
     # A background set by 0.2.6 (no record) is recorded as GNOME's default.
     dconf write /$bg/picture-uri "$still"
     "${qe[@]}" enable --desktop >/dev/null 2>&1 || fail "enable over a 0.2.6 background failed"
-    grep -qP "\tpicture-uri\t-\t=" "$HOME/.local/share/quasar-earth/gnome-backup/manifest" ||
+    grep -qP "\tpicture-uri\t-\t=" "$HOME/.local/share/animated-space-background/gnome-backup/manifest" ||
         fail "0.2.6 background recorded as the user's own"
     "${qe[@]}" disable >/dev/null 2>&1 || fail "disable failed"
     [[ -z $(get $bg/picture-uri) ]] || fail "0.2.6 background not reset to the default"
-    pkill -f "$WORK/quasar-earth run" 2>/dev/null || true
+    pkill -f "$WORK/animated-space-background run" 2>/dev/null || true
     pass "a background left by 0.2.6 goes back to GNOME's default"
 
     # The login screen is opt-in and needs a supported display manager.
@@ -159,7 +159,7 @@ fi
 
 # ---------------------------------------------------------------------------
 repo=$(cd "$(dirname "$0")/.." && pwd)
-bin=$(readlink -f "${1:-target/release/quasar-earth}")
+bin=$(readlink -f "${1:-target/release/animated-space-background}")
 system=0
 [[ ${2:-} == --system ]] && system=1
 for t in dbus-run-session dconf gsettings; do
@@ -169,9 +169,9 @@ for sch in org.gnome.desktop.session org.gnome.settings-daemon.plugins.power org
     gsettings list-keys "$sch" >/dev/null 2>&1 || fail "schema $sch missing"
 done
 work=$(mktemp -d /var/tmp/qe-gnome.XXXXXX)
-trap 'pkill -f "$work/quasar-earth run" 2>/dev/null || true; rm -rf "$work"' EXIT
+trap 'pkill -f "$work/animated-space-background run" 2>/dev/null || true; rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/h" "$work/run"
-cp "$bin" "$work/quasar-earth"
+cp "$bin" "$work/animated-space-background"
 cat >"$work/bin/gnome-shell" <<'EOF'
 #!/bin/sh
 echo "GNOME Shell $(cat "$WORK/version").0"
@@ -214,14 +214,14 @@ root=()
 dm=/etc/systemd/system/display-manager.service
 ubuntu_schema=/usr/share/glib-2.0/schemas/com.ubuntu.login-screen.gschema.xml
 extdir=/usr/share/gnome-shell/extensions/$uuid
-for f in "$dm" /usr/share/gdm /etc/dconf/db/gdm.d /etc/dconf/db/gdm /var/lib/gdm3 /var/lib/quasar-earth "$extdir"; do
+for f in "$dm" /usr/share/gdm /etc/dconf/db/gdm.d /etc/dconf/db/gdm /var/lib/gdm3 /var/lib/animated-space-background "$extdir"; do
     [[ -e $f ]] && fail "$f exists; --system needs a machine without a display manager"
 done
 had_schema=0
 [[ -e $ubuntu_schema ]] && had_schema=1
 cleanup_system() {
     "${root[@]}" rm -rf "$dm" /usr/share/gdm /etc/dconf/db/gdm.d /etc/dconf/db/gdm /var/lib/gdm3 \
-        /var/lib/quasar-earth "$extdir"
+        /var/lib/animated-space-background "$extdir"
     if [[ $had_schema == 1 && -e $ubuntu_schema.qe-aside ]]; then
         "${root[@]}" mv "$ubuntu_schema.qe-aside" "$ubuntu_schema"
     elif [[ $had_schema == 0 ]]; then
@@ -229,7 +229,7 @@ cleanup_system() {
     fi
 }
 trap 'cleanup_system; rm -rf "$work"' EXIT
-greeter() { "${root[@]}" env -i PATH="$work/bin:/usr/bin:/bin" HOME=/root WORK="$work" "$work/quasar-earth" greeter "$@"; }
+greeter() { "${root[@]}" env -i PATH="$work/bin:/usr/bin:/bin" HOME=/root WORK="$work" "$work/animated-space-background" greeter "$@"; }
 # What GDM would read: the compiled database, through a profile naming it.
 gdm_read() { DCONF_PROFILE="$work/gdm-profile" dconf read "$1"; }
 
@@ -249,16 +249,16 @@ printf '#!/bin/sh\nset -e\ndconf compile /var/lib/gdm3/greeter-dconf-defaults /u
 "${root[@]}" chmod +x /usr/share/gdm/generate-config
 printf 'file-db:/var/lib/gdm3/greeter-dconf-defaults\n' >"$work/gdm-profile"
 greeter enable --size 1280x720 --mode classic | tee "$work/out"
-file /var/lib/quasar-earth/greeter.png | grep -q "PNG image data, 1280 x 720" || fail "greeter image not rendered"
-[[ $(stat -c %a /var/lib/quasar-earth/greeter.png) == 644 && $(stat -c %a /var/lib/quasar-earth) == 755 ]] ||
+file /var/lib/animated-space-background/greeter.png | grep -q "PNG image data, 1280 x 720" || fail "greeter image not rendered"
+[[ $(stat -c %a /var/lib/animated-space-background/greeter.png) == 644 && $(stat -c %a /var/lib/animated-space-background) == 755 ]] ||
     fail "greeter image not readable by the gdm user"
-[[ $(gdm_read /com/ubuntu/login-screen/background-picture-uri) == "'file:///var/lib/quasar-earth/greeter.png'" ]] ||
+[[ $(gdm_read /com/ubuntu/login-screen/background-picture-uri) == "'file:///var/lib/animated-space-background/greeter.png'" ]] ||
     fail "compiled GDM database lacks the Ubuntu login-screen picture"
 [[ $(gdm_read /com/ubuntu/login-screen/background-size) == "'cover'" ]] || fail "background-size not cover"
 [[ $(gdm_read /com/ubuntu/login-screen/background-color) == "'#123456'" ]] || fail "other GDM settings lost"
 [[ -z $(gdm_read /org/gnome/shell/enabled-extensions) ]] || fail "Ubuntu path enabled the extension"
 greeter disable | tee "$work/out"
-[[ -e /usr/share/gdm/dconf/95-quasar-earth ]] && fail "Ubuntu keyfile not removed"
+[[ -e /usr/share/gdm/dconf/95-animated-space-background ]] && fail "Ubuntu keyfile not removed"
 [[ -z $(gdm_read /com/ubuntu/login-screen/background-picture-uri) ]] || fail "picture still compiled in"
 pass "GDM (Ubuntu): login-screen picture compiled into GDM's database, removed again"
 
@@ -277,7 +277,7 @@ greeter enable --size 1280x720 --mode real | tee "$work/out"
 [[ $(gdm_read /org/gnome/shell/enabled-extensions) == "['$uuid', 'site@example.org']" ]] ||
     fail "compiled GDM database: extensions are $(gdm_read /org/gnome/shell/enabled-extensions)"
 greeter disable | tee "$work/out"
-[[ -e /etc/dconf/db/gdm.d/95-quasar-earth ]] && fail "EL keyfile not removed"
+[[ -e /etc/dconf/db/gdm.d/95-animated-space-background ]] && fail "EL keyfile not removed"
 [[ $(gdm_read /org/gnome/shell/enabled-extensions) == "['site@example.org']" ]] || fail "site extension lost"
 pass "GDM (EL): extension enabled in GDM's database next to the site's, removed again"
 
@@ -285,13 +285,13 @@ pass "GDM (EL): extension enabled in GDM's database next to the site's, removed 
 echo 40 >"$work/version"
 if greeter enable --size 1280x720 >"$work/out" 2>&1; then fail "GDM on GNOME 40 accepted"; fi
 grep -q "GNOME 40" "$work/out" || fail "GNOME 40 refusal not explained"
-[[ -e /etc/dconf/db/gdm.d/95-quasar-earth || -e /var/lib/quasar-earth/greeter.png ]] && fail "GNOME 40 left files"
+[[ -e /etc/dconf/db/gdm.d/95-animated-space-background || -e /var/lib/animated-space-background/greeter.png ]] && fail "GNOME 40 left files"
 pass "GDM on GNOME 40 is refused and leaves nothing behind"
 
 # Someone else's file under our name is never touched.
 echo 48 >"$work/version"
-printf '[org/gnome/shell]\nenabled-extensions=@as []\n' | "${root[@]}" tee /etc/dconf/db/gdm.d/95-quasar-earth >/dev/null
+printf '[org/gnome/shell]\nenabled-extensions=@as []\n' | "${root[@]}" tee /etc/dconf/db/gdm.d/95-animated-space-background >/dev/null
 if greeter enable --size 1280x720 >"$work/out" 2>&1; then fail "foreign keyfile overwritten"; fi
-grep -q "not written by quasar-earth" "$work/out" || fail "foreign keyfile refusal not explained"
+grep -q "not written by animated-space-background" "$work/out" || fail "foreign keyfile refusal not explained"
 pass "a foreign keyfile is left alone"
 echo "all GNOME checks passed"

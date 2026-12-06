@@ -1,4 +1,4 @@
-//! quasar-earth: animated ASCII Earth/Moon wallpaper in the Quasar palette.
+//! animated-space-background: animated ASCII Earth/Moon wallpaper in the Quasar palette.
 
 mod astro;
 mod cinnamon;
@@ -43,10 +43,10 @@ use scene::layout::{font_px_for, Layout};
 use scene::{Scene, Scratch};
 
 const USAGE: &str = "\
-quasar-earth — animated ASCII wallpaper: a blue ringed planet (Quasar palette)
+animated-space-background — animated ASCII wallpaper: a blue ringed planet (Quasar palette)
 
 USAGE:
-    quasar-earth <COMMAND> [OPTIONS]
+    animated-space-background <COMMAND> [OPTIONS]
 
 COMMANDS:
     render      Write PNG/TXT/ANSI/HTML/JSON for one frame
@@ -68,9 +68,9 @@ COMMANDS:
                 (updates config.toml and running wallpapers)
     check       Validate the configuration and font, print what would run
     fetch-clouds  Download the current real cloud cover (Earth scene, --mode real;
-                  run hourly by the quasar-earth-clouds systemd user timer)
+                  run hourly by the animated-space-background-clouds systemd user timer)
     fetch-flares  Download the last week of solar flares from NASA DONKI (aurorae
-                  on the planet; run hourly by the quasar-earth-flares user timer)
+                  on the planet; run hourly by the animated-space-background-flares user timer)
     bench       Measure the per-update cost (--size WxH)
     greeter enable|disable  Set up or undo the login screen: SDDM, Plasma Login
                 Manager or GDM (as root; `enable`/`disable` run it through sudo)
@@ -79,7 +79,7 @@ COMMANDS:
                 through sudo; desktop settings are not changed)
 
 COMMON OPTIONS:
-    --config PATH         Config file (default: $XDG_CONFIG_HOME/quasar-earth/config.toml)
+    --config PATH         Config file (default: $XDG_CONFIG_HOME/animated-space-background/config.toml)
     --mode classic|real   classic: the original stylised scene (default). real: real
                           sun and day/night, real Moon phase, night lights, and
                           real cloud cover once `fetch-clouds` has run. Overrides
@@ -102,7 +102,7 @@ RENDER OPTIONS:
 FRAME OPTIONS:
     --size WxH|auto       Size in pixels (default 3840x2160); auto = the largest
                           connected monitor (what hyprlock-config uses)
-    --out PATH            Output file (default: $XDG_RUNTIME_DIR/quasar-earth/frame-WxH-{a,b}.png)
+    --out PATH            Output file (default: $XDG_RUNTIME_DIR/animated-space-background/frame-WxH-{a,b}.png)
     --time UNIX           Scene time (default: now)
 
 RUN OPTIONS:
@@ -114,14 +114,14 @@ RUN OPTIONS:
                           user opted in (`enable`) or selected the Plasma plugin
 
 HYPRLOCK-CONFIG OPTIONS:
-    --write               Write ~/.config/hypr/quasar-earth-hyprlock.conf
+    --write               Write ~/.config/hypr/animated-space-background-hyprlock.conf
     --live                Transparent lock background for Hyprland's session_lock_xray
                           (animated, but open windows show through the lock)
 
 ENABLE OPTIONS (Hyprland):
-    --hypr-lua            Write quasar-earth.lua (Hyprland >= 0.55; default if
+    --hypr-lua            Write animated-space-background.lua (Hyprland >= 0.55; default if
                           hyprland.lua exists or no config exists yet)
-    --hypr-conf           Write quasar-earth.conf (hyprlang, Hyprland < 0.55)
+    --hypr-conf           Write animated-space-background.conf (hyprlang, Hyprland < 0.55)
 
 ENABLE OPTIONS (Cinnamon; answer the questions without asking):
     --station / --no-station   Show the 1952 ring station and its ferry, or not
@@ -165,7 +165,7 @@ CHECK OPTIONS:
 TERM OPTIONS:
     --once                Print one frame and exit
 
-See quasar-earth(1), quasar-earth-config(5) and quasar-earth-setup(7).
+See animated-space-background(1), animated-space-background-config(5) and animated-space-background-setup(7).
 ";
 
 pub fn now() -> f64 {
@@ -297,7 +297,7 @@ fn cmd_render(a: Args) -> Result<(), String> {
     let (width, height) = (a.width.unwrap_or(3840), a.height.unwrap_or(2160));
     frame::check_size(width, height)?;
     let out_dir = a.out_dir.clone().unwrap_or_else(|| PathBuf::from("output"));
-    let stem = "quasar-earth-moon";
+    let stem = "animated-space-background";
     let outs: Vec<PathBuf> =
         ["png", "txt", "ansi", "json", "html"].iter().map(|e| out_dir.join(format!("{stem}.{e}"))).collect();
     if !a.force && outs.iter().any(|p| p.exists()) {
@@ -369,7 +369,7 @@ fn cmd_frame(a: Args) -> Result<(), String> {
             frame::log_failure(&format!("frame --size {w}x{h}: {e}"));
             match frame::last_good_frame(w, h) {
                 Some(p) => {
-                    eprintln!("quasar-earth frame: {e} (showing the last good frame)");
+                    eprintln!("animated-space-background frame: {e} (showing the last good frame)");
                     println!("{}", p.display());
                     Ok(())
                 }
@@ -408,7 +408,7 @@ fn cmd_run(a: Args) -> Result<(), String> {
         session::Plan::StaticRefresh(d) => wayland::RoleKind::Static(d),
         session::Plan::X11 => return x11::run(cfg, a.config.clone(), a.mode),
         session::Plan::Exit(why) => {
-            eprintln!("quasar-earth: {why}");
+            eprintln!("animated-space-background: {why}");
             return Ok(());
         }
     };
@@ -421,7 +421,9 @@ fn cmd_run(a: Args) -> Result<(), String> {
     let backup = fallback.then(|| cfg.clone());
     match wayland::run(cfg, wayland::RunOptions { role, config_path: a.config.clone(), mode: a.mode }) {
         Err(e) if e.contains("wlr-layer-shell") && backup.is_some() => {
-            eprintln!("quasar-earth: this Cinnamon has no layer shell; using the X11 version through XWayland");
+            eprintln!(
+                "animated-space-background: this Cinnamon has no layer shell; using the X11 version through XWayland"
+            );
             x11::run(backup.unwrap(), a.config.clone(), a.mode)
         }
         r => r,
@@ -577,7 +579,7 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Ok(Some(lexopt::Arg::Long("version"))) | Ok(Some(lexopt::Arg::Short('V'))) => {
-            println!("quasar-earth {}", env!("CARGO_PKG_VERSION"));
+            println!("animated-space-background {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
         Ok(Some(other)) => {
@@ -655,7 +657,7 @@ fn main() -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("quasar-earth: {e}");
+            eprintln!("animated-space-background: {e}");
             ExitCode::FAILURE
         }
     }

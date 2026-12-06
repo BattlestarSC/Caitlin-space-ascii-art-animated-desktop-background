@@ -1,8 +1,8 @@
-// Quasar Earth for GNOME Shell 47–50.
+// Animated Space Background for GNOME Shell 47–50.
 //
-// GNOME has no layer-shell, so the wallpaper is drawn by the quasar-earth
+// GNOME has no layer-shell, so the wallpaper is drawn by the animated-space-background
 // renderer as one undecorated xdg_toplevel per monitor (titled
-// "@io.github.battlestarsc.QuasarEarth!<connector>"). This extension:
+// "@io.github.battlestarsc.AnimatedSpaceBackground!<connector>"). This extension:
 //   1. launches the renderer through Meta.WaylandClient so it can tell the
 //      renderer's windows apart from everything else;
 //   2. keeps those windows minimized, sticky, at the bottom, on their monitor
@@ -13,9 +13,9 @@
 // wallpaper it idles.
 //
 // On the GDM login screen ("gdm" session mode, enabled only by
-// `quasar-earth enable --greeter` through a GDM dconf drop-in) nothing is
-// started: the extension shows the still /var/lib/quasar-earth/greeter.png,
-// rendered by `quasar-earth greeter enable`, behind the login dialog.
+// `animated-space-background enable --greeter` through a GDM dconf drop-in) nothing is
+// started: the extension shows the still /var/lib/animated-space-background/greeter.png,
+// rendered by `animated-space-background greeter enable`, behind the login dialog.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -30,8 +30,8 @@ import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import * as Workspace from 'resource:///org/gnome/shell/ui/workspace.js';
 import * as WorkspaceThumbnail from 'resource:///org/gnome/shell/ui/workspaceThumbnail.js';
 
-const TITLE_PREFIX = '@io.github.battlestarsc.QuasarEarth!';
-const GREETER_IMAGE = '/var/lib/quasar-earth/greeter.png';
+const TITLE_PREFIX = '@io.github.battlestarsc.AnimatedSpaceBackground!';
+const GREETER_IMAGE = '/var/lib/animated-space-background/greeter.png';
 const RETRY_MS = 1000;
 
 const isRendererWindow = w => {
@@ -42,7 +42,7 @@ const isRendererWindow = w => {
     }
 };
 
-const log = msg => console.log(`[quasar-earth] ${msg}`);
+const log = msg => console.log(`[animated-space-background] ${msg}`);
 
 /** The renderer subprocess, restarted with backoff if it exits. */
 class Renderer {
@@ -57,11 +57,11 @@ class Renderer {
     start() {
         this._stopping = false;
         // Prefer the packaged binary over whatever comes first in PATH.
-        const bin = ['/usr/bin/quasar-earth', '/usr/local/bin/quasar-earth']
+        const bin = ['/usr/bin/animated-space-background', '/usr/local/bin/animated-space-background']
             .find(p => GLib.file_test(p, GLib.FileTest.IS_EXECUTABLE)) ??
-            GLib.find_program_in_path('quasar-earth');
+            GLib.find_program_in_path('animated-space-background');
         if (!bin) {
-            log('quasar-earth binary not found in PATH; install the quasar-earth package');
+            log('animated-space-background binary not found in PATH; install the animated-space-background package');
             return;
         }
         const argv = [bin, 'run', '--role', 'window'];
@@ -145,7 +145,7 @@ class GreeterBackground {
             return;
         }
         if (!GLib.file_test(GREETER_IMAGE, GLib.FileTest.IS_REGULAR)) {
-            log(`login screen: ${GREETER_IMAGE} missing; run quasar-earth enable --greeter`);
+            log(`login screen: ${GREETER_IMAGE} missing; run animated-space-background enable --greeter`);
             return;
         }
         const uri = Gio.File.new_for_path(GREETER_IMAGE).get_uri();
@@ -227,7 +227,7 @@ class ManagedWindow {
     }
 }
 
-export default class QuasarEarthExtension extends Extension {
+export default class AnimatedSpaceBackgroundExtension extends Extension {
     enable() {
         if (Main.sessionMode.isGreeter) {
             this._greeter = new GreeterBackground();

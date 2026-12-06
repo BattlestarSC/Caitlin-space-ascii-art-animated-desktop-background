@@ -1,10 +1,10 @@
 //! Solar flares from NASA's DONKI (Space Weather Database Of Notifications,
 //! Knowledge, Information), shown as aurorae on the planet.
 //!
-//! `quasar-earth fetch-flares` (run by a systemd user timer or cron) asks
+//! `animated-space-background fetch-flares` (run by a systemd user timer or cron) asks
 //! `curl` for the last week of flares, keeps those that pass the filters'
 //! raw ingredients (time, class, source longitude) and stores them in
-//! `$XDG_CACHE_HOME/quasar-earth/flares.tsv`. The wallpaper processes only
+//! `$XDG_CACHE_HOME/animated-space-background/flares.tsv`. The wallpaper processes only
 //! read that file, so they never touch the network. No file: no aurorae.
 //!
 //! "Towards Earth" means the flare's source region is on the Earth-facing
@@ -219,7 +219,7 @@ pub fn parse_donki(json: &str) -> Result<Vec<Flare>, String> {
     Ok(out)
 }
 
-const TSV_HEADER: &str = "# quasar-earth flares v1: id begin peak submitted flux lon";
+const TSV_HEADER: &str = "# animated-space-background flares v1: id begin peak submitted flux lon";
 
 pub fn encode_tsv(flares: &[Flare]) -> String {
     let mut s = String::from(TSV_HEADER);
@@ -319,7 +319,7 @@ pub fn load_cached() -> (Vec<Flare>, String) {
     let Some(p) = cache_path() else { return (Vec::new(), "no flares: neither XDG_CACHE_HOME nor HOME is set".into()) };
     match std::fs::read_to_string(&p) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            (Vec::new(), format!("no flares: no {} (run `quasar-earth fetch-flares`)", p.display()))
+            (Vec::new(), format!("no flares: no {} (run `animated-space-background fetch-flares`)", p.display()))
         }
         Err(e) => (Vec::new(), format!("no flares: {}: {e}", p.display())),
         Ok(text) => match decode_tsv(&text) {

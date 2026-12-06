@@ -4,7 +4,7 @@
 //! `enable` asks (at a terminal; flags answer without asking):
 //! 1. show the 1952 ring station? (`[scene] station` in our config.toml);
 //! 2. download NASA's solar-flare list hourly for the aurorae? (the opt-in
-//!    `quasar-earth-flares.timer`);
+//!    `animated-space-background-flares.timer`);
 //! 3. on an X11 session: keep X11 (the X11 presenter animates it), or make
 //!    Wayland Cinnamon the default session from the next login.
 //!
@@ -13,14 +13,14 @@
 //! only which session LightDM starts: the user's remembered session
 //! (AccountsService `XSession`, which LightDM prefers over its own default)
 //! and, for users who never logged in, a LightDM drop-in. Both are recorded
-//! first in `/var/lib/quasar-earth/session-backup/manifest`, and `disable`
+//! first in `/var/lib/animated-space-background/session-backup/manifest`, and `disable`
 //! puts them back if they are still ours (3-way, as for KDE and GNOME).
 //!
-//! The helper (`quasar-earth session wayland|restore`) runs only as root
+//! The helper (`animated-space-background session wayland|restore`) runs only as root
 //! through sudo, takes the user from `SUDO_UID` (set by sudo, not by the
-//! caller), writes only `/etc/lightdm/lightdm.conf.d/90-quasar-earth.conf`
+//! caller), writes only `/etc/lightdm/lightdm.conf.d/90-animated-space-background.conf`
 //! (only if it carries our marker or does not exist) and
-//! `/var/lib/quasar-earth/session-backup/`, and calls AccountsService's
+//! `/var/lib/animated-space-background/session-backup/`, and calls AccountsService's
 //! `SetXSession` with `busctl`.
 //!
 //! Untested on a real Mint machine (AGENTS.md §6).
@@ -28,11 +28,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const DROPIN: &str = "/etc/lightdm/lightdm.conf.d/90-quasar-earth.conf";
-const DROPIN_MARK: &str = "# quasar-earth: default session";
-const BACKUP_DIR: &str = "/var/lib/quasar-earth/session-backup";
+pub const DROPIN: &str = "/etc/lightdm/lightdm.conf.d/90-animated-space-background.conf";
+const DROPIN_MARK: &str = "# animated-space-background: default session";
+const BACKUP_DIR: &str = "/var/lib/animated-space-background/session-backup";
 const WAYLAND_SESSIONS: &str = "/usr/share/wayland-sessions";
-const FLARE_TIMER: &str = "quasar-earth-flares.timer";
+const FLARE_TIMER: &str = "animated-space-background-flares.timer";
 
 /// Answers given on the command line; `None` means ask (or keep, without a terminal).
 #[derive(Clone, Copy, Debug, Default)]
@@ -71,7 +71,7 @@ pub fn valid_session_name(s: &str) -> bool {
 
 pub fn dropin_text(session: &str) -> String {
     format!(
-        "{DROPIN_MARK} (restore with `quasar-earth disable`).\n\
+        "{DROPIN_MARK} (restore with `animated-space-background disable`).\n\
          # Users who never logged in get the Wayland Cinnamon session; the\n\
          # login screen's session menu still offers X11.\n\
          [Seat:*]\nuser-session={session}\n"
@@ -91,7 +91,7 @@ pub struct Manifest {
 impl Manifest {
     pub fn encode(&self) -> String {
         format!(
-            "# quasar-earth session backup v1\nuid {}\nold_xsession {}\ncreated_dropin {}\nnew_xsession {}\n",
+            "# animated-space-background session backup v1\nuid {}\nold_xsession {}\ncreated_dropin {}\nnew_xsession {}\n",
             self.uid,
             self.old_xsession,
             u8::from(self.created_dropin),
@@ -406,15 +406,15 @@ fn sudo_uid() -> Result<u32, String> {
         .and_then(|v| v.parse().ok())
         .ok_or("run this through sudo from your own account (SUDO_UID is not set)")?;
     if uid == 0 {
-        return Err("SUDO_UID is root: run `quasar-earth enable` as your own user".into());
+        return Err("SUDO_UID is root: run `animated-space-background enable` as your own user".into());
     }
     Ok(uid)
 }
 
-/// `quasar-earth session wayland|restore` (root, through sudo).
+/// `animated-space-background session wayland|restore` (root, through sudo).
 pub fn session_cmd(action: Option<&str>) -> Result<(), String> {
     if !rustix::process::geteuid().is_root() {
-        return Err("`quasar-earth session` must run as root (enable/disable call it through sudo)".into());
+        return Err("`animated-space-background session` must run as root (enable/disable call it through sudo)".into());
     }
     let uid = sudo_uid()?;
     let manifest_path = PathBuf::from(BACKUP_DIR).join("manifest");
@@ -490,7 +490,7 @@ pub fn session_cmd(action: Option<&str>) -> Result<(), String> {
             let _ = std::fs::rename(BACKUP_DIR, &done);
             Ok(())
         }
-        _ => Err("usage: quasar-earth session wayland|restore (as root, through sudo)".into()),
+        _ => Err("usage: animated-space-background session wayland|restore (as root, through sudo)".into()),
     }
 }
 

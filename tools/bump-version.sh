@@ -11,7 +11,7 @@
 #
 # Then: add a section to docs/setup/upgrading.md if users must re-run
 # anything, commit, open a PR, and tag the merge commit:
-#   git tag -a vX.Y.Z -m "quasar-earth X.Y.Z" origin/main && git push origin vX.Y.Z
+#   git tag -a vX.Y.Z -m "animated-space-background X.Y.Z" origin/main && git push origin vX.Y.Z
 set -euo pipefail
 
 new=${1:-}
@@ -24,7 +24,7 @@ cd "$(dirname "$0")/.."
 old=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
 # A release that was half-bumped (only Cargo.toml edited) is finished from
 # the version the other files still carry.
-prev=$(sed -n 's/^Version: *//p' packaging/rpm/quasar-earth.spec)
+prev=$(sed -n 's/^Version: *//p' packaging/rpm/animated-space-background.spec)
 if [[ $prev == "$new" ]]; then
     echo "packaging already says $new; nothing to do" >&2
     exit 1
@@ -32,32 +32,32 @@ fi
 echo "bumping $prev -> $new (Cargo.toml had $old)"
 
 sed -i "0,/^version = \".*\"/s//version = \"$new\"/" Cargo.toml
-cargo update --offline -p quasar-earth >/dev/null 2>&1 || cargo update -p quasar-earth
+cargo update --offline -p animated-space-background >/dev/null 2>&1 || cargo update -p animated-space-background
 
 today_rpm=$(LC_ALL=C date -u '+%a %b %d %Y')
 today_deb=$(LC_ALL=C date -u -R)
-spec=packaging/rpm/quasar-earth.spec
+spec=packaging/rpm/animated-space-background.spec
 sed -i "s/^Version:\( *\).*/Version:\1$new/" "$spec"
 python3 -I - "$spec" "$new" "$today_rpm" "$msg" <<'EOF'
 import sys
 path, ver, day, msg = sys.argv[1:]
 s = open(path).read()
-entry = f"%changelog\n* {day} Quasar Earth packagers - {ver}-1\n- {msg}\n\n"
+entry = f"%changelog\n* {day} Animated Space Background packagers - {ver}-1\n- {msg}\n\n"
 assert s.count("%changelog\n") == 1
 open(path, "w").write(s.replace("%changelog\n", entry, 1))
 EOF
 
 {
-    printf 'quasar-earth (%s-1) unstable; urgency=medium\n\n  * %s\n\n' "$new" "$msg"
+    printf 'animated-space-background (%s-1) unstable; urgency=medium\n\n  * %s\n\n' "$new" "$msg"
     printf ' -- BattlestarSC <BattlestarSC@users.noreply.github.com>  %s\n\n' "$today_deb"
     cat packaging/debian/changelog
 } >packaging/debian/changelog.new
 mv packaging/debian/changelog.new packaging/debian/changelog
 
 sed -i "s/\"Version\": \"[^\"]*\"/\"Version\": \"$new\"/" \
-    integrations/plasma/com.github.battlestarsc.quasarearth/metadata.json
+    integrations/plasma/com.github.battlestarsc.animatedspacebackground/metadata.json
 
 sed -i "s/$(printf '%s' "$prev" | sed 's/\./\\./g')/$new/g" docs/setup/install.md
-sed -i "/^\.TH /s/\"quasar-earth [0-9.]*\"/\"quasar-earth $new\"/; /^\.TH /s/ [0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} / $(date -u +%F) /" docs/man/*.[157]
+sed -i "/^\.TH /s/\"animated-space-background [0-9.]*\"/\"animated-space-background $new\"/; /^\.TH /s/ [0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} / $(date -u +%F) /" docs/man/*.[157]
 
 echo "done. Review with: git diff --stat"

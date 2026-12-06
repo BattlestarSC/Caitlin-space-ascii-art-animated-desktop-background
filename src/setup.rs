@@ -1,12 +1,12 @@
-//! Per-user activation: `quasar-earth enable|disable`, `outputs`,
+//! Per-user activation: `animated-space-background enable|disable`, `outputs`,
 //! `hyprlock-config`. Packages cannot (and must not) change a user's desktop
 //! settings; these commands do it on request, touching only files that
-//! quasar-earth owns plus each desktop's documented settings interface.
+//! animated-space-background owns plus each desktop's documented settings interface.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub const GNOME_UUID: &str = "quasar-earth@battlestarsc.github.io";
+pub const GNOME_UUID: &str = "animated-space-background@battlestarsc.github.io";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Desk {
@@ -89,21 +89,21 @@ fn exe_checked() -> Result<String, String> {
 }
 
 /// Command written into config files: the installed binary when running
-/// from /usr, `quasar-earth` when that is on PATH, else this binary's path.
+/// from /usr, `animated-space-background` when that is on PATH, else this binary's path.
 fn exe() -> String {
     let cur = std::env::current_exe().ok();
     if let Some(p) = cur.as_ref().filter(|p| p.starts_with("/usr")) {
         return p.display().to_string();
     }
-    let on_path =
-        std::env::var_os("PATH").is_some_and(|ps| std::env::split_paths(&ps).any(|d| d.join("quasar-earth").is_file()));
+    let on_path = std::env::var_os("PATH")
+        .is_some_and(|ps| std::env::split_paths(&ps).any(|d| d.join("animated-space-background").is_file()));
     if on_path {
-        return "quasar-earth".to_string();
+        return "animated-space-background".to_string();
     }
-    cur.map(|p| p.display().to_string()).unwrap_or_else(|| "quasar-earth".to_string())
+    cur.map(|p| p.display().to_string()).unwrap_or_else(|| "animated-space-background".to_string())
 }
 
-/// Start `quasar-earth run` detached from this terminal, unless one runs.
+/// Start `animated-space-background run` detached from this terminal, unless one runs.
 fn start_daemon() {
     let running = crate::config::runtime_dir()
         .ok()
@@ -128,29 +128,38 @@ fn start_daemon() {
     }
 }
 
-/// PID from a pid file, only if that process really is quasar-earth (the
+/// PID from a pid file, only if that process really is animated-space-background (the
 /// file may be stale and its PID reused by an unrelated process).
-fn quasar_pid(p: &Path) -> Option<rustix::process::Pid> {
+fn own_pid(p: &Path) -> Option<rustix::process::Pid> {
     let raw = std::fs::read_to_string(p).ok()?.trim().parse::<i32>().ok()?;
     let pid = rustix::process::Pid::from_raw(raw)?;
-    is_quasar_pid(raw).then_some(pid)
+    is_own_pid(raw).then_some(pid)
 }
 
-/// True if /proc says `pid` runs the quasar-earth binary.
-pub fn is_quasar_pid(pid: i32) -> bool {
+/// The binary's file name.
+const BIN_NAME: &str = "animated-space-background";
+
+/// True if /proc says `pid` runs the animated-space-background binary.
+pub fn is_own_pid(pid: i32) -> bool {
     let proc = PathBuf::from(format!("/proc/{pid}"));
     match std::fs::read_link(proc.join("exe")) {
         Ok(exe) => {
-            // A replaced binary shows as "/usr/bin/quasar-earth (deleted)".
+            // A replaced binary shows as "/usr/bin/animated-space-background (deleted)".
             let name = exe.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            name == "quasar-earth" || name == "quasar-earth (deleted)"
+            name == BIN_NAME || name.strip_suffix(" (deleted)") == Some(BIN_NAME)
         }
-        Err(_) => std::fs::read_to_string(proc.join("comm")).is_ok_and(|c| c.trim() == "quasar-earth"),
+        Err(_) => std::fs::read_to_string(proc.join("comm")).is_ok_and(|c| comm_matches(c.trim_end_matches('\n'))),
     }
 }
 
+/// The kernel keeps only the first 15 bytes of a process name
+/// (TASK_COMM_LEN 16), so /proc/<pid>/comm reads "animated-space-".
+fn comm_matches(comm: &str) -> bool {
+    comm == &BIN_NAME[..BIN_NAME.len().min(15)]
+}
+
 fn pid_alive(p: &Path) -> bool {
-    quasar_pid(p).is_some_and(|pid| rustix::process::test_kill_process(pid).is_ok())
+    own_pid(p).is_some_and(|pid| rustix::process::test_kill_process(pid).is_ok())
 }
 
 pub(crate) fn stop_daemons() {
@@ -164,7 +173,7 @@ fn stop_daemons_in(d: &Path) {
         if !p.exists() {
             continue;
         }
-        match quasar_pid(&p) {
+        match own_pid(&p) {
             Some(pid) => {
                 if rustix::process::kill_process(pid, rustix::process::Signal::Term).is_ok() {
                     println!("stopped {} (pid {})", f.trim_end_matches(".pid"), pid.as_raw_nonzero());
@@ -219,7 +228,7 @@ pub fn lock_reload(lock: &crate::config::LockConfig) -> (u32, f64) {
     }
 }
 
-/// Set the top-level `mode` key in quasar-earth's own config.toml (created
+/// Set the top-level `mode` key in animated-space-background's own config.toml (created
 /// if missing), keeping every other line and comment. Only this program's
 /// config is touched, never a desktop's.
 pub fn set_config_mode(text: &str, mode: crate::scene::Mode) -> String {
@@ -255,7 +264,7 @@ pub fn set_config_mode(text: &str, mode: crate::scene::Mode) -> String {
 fn reload_daemons() {
     let Ok(d) = crate::config::runtime_dir() else { return };
     for f in ["daemon.pid", "export.pid", "static.pid"] {
-        if let Some(pid) = quasar_pid(&d.join(f)) {
+        if let Some(pid) = own_pid(&d.join(f)) {
             if rustix::process::kill_process(pid, rustix::process::Signal::Hup).is_ok() {
                 println!("reloaded {} (pid {})", f.trim_end_matches(".pid"), pid.as_raw_nonzero());
             }
@@ -277,7 +286,7 @@ fn write_config_mode(mode: crate::scene::Mode) -> Result<(), String> {
     Ok(())
 }
 
-const CLOUD_TIMER: &str = "quasar-earth-clouds.timer";
+const CLOUD_TIMER: &str = "animated-space-background-clouds.timer";
 
 /// Prompts only when a person is at a terminal; scripts, packaging hooks
 /// and autostart never block on input.
@@ -404,7 +413,7 @@ fn apply_mode(mode: crate::scene::Mode, fetch: Option<bool>) -> Result<(), Strin
             if !cloud_timer_enabled() {
                 println!(
                     "Clouds stay synthetic until you turn on the hourly download: \
-                     `quasar-earth mode real --fetch`."
+                     `animated-space-background mode real --fetch`."
                 );
             }
             Ok(())
@@ -414,7 +423,7 @@ fn apply_mode(mode: crate::scene::Mode, fetch: Option<bool>) -> Result<(), Strin
     }
 }
 
-/// `quasar-earth mode [classic|real|toggle] [--fetch|--no-fetch]`.
+/// `animated-space-background mode [classic|real|toggle] [--fetch|--no-fetch]`.
 pub fn mode_cmd(target: Option<&str>, fetch: Option<bool>) -> Result<(), String> {
     use crate::scene::Mode;
     let current = crate::config::Config::load(None)?.mode;
@@ -426,10 +435,14 @@ pub fn mode_cmd(target: Option<&str>, fetch: Option<bool>) -> Result<(), String>
                 println!("clouds: {status}");
                 println!(
                     "hourly download: {}",
-                    if cloud_timer_enabled() { "on" } else { "off (turn on: quasar-earth mode real --fetch)" }
+                    if cloud_timer_enabled() {
+                        "on"
+                    } else {
+                        "off (turn on: animated-space-background mode real --fetch)"
+                    }
                 );
             }
-            println!("switch: quasar-earth mode classic | real | toggle");
+            println!("switch: animated-space-background mode classic | real | toggle");
             return Ok(());
         }
         Some("toggle") => {
@@ -454,11 +467,11 @@ pub fn mode_cmd(target: Option<&str>, fetch: Option<bool>) -> Result<(), String>
 /// this also shows open windows, hence opt-in only.
 pub fn hyprlock_config(write: bool, live: bool, mode: Option<crate::scene::Mode>) -> Result<String, String> {
     let mut text = String::from(
-        "# Generated by `quasar-earth hyprlock-config`. Load it from hyprlock.conf with\n\
-         #     source = ~/.config/hypr/quasar-earth-hyprlock.conf\n\
+        "# Generated by `animated-space-background hyprlock-config`. Load it from hyprlock.conf with\n\
+         #     source = ~/.config/hypr/animated-space-background-hyprlock.conf\n\
          # and remove the other `background` blocks there. Works with any set of\n\
          # monitors; no need to re-run after docking or plugging in a display.\n\
-         # Needs hyprlock 0.7 or newer. Diagnose problems with `quasar-earth check --hyprlock`.\n",
+         # Needs hyprlock 0.7 or newer. Diagnose problems with `animated-space-background check --hyprlock`.\n",
     );
     if live {
         text.push_str(LIVE_LOCK);
@@ -474,7 +487,7 @@ pub fn hyprlock_config(write: bool, live: bool, mode: Option<crate::scene::Mode>
         text.push_str(&frames_block(&first, &sh_quote(&exe_checked()?), mode, &cfg.lock));
     }
     if write {
-        let p = hypr_dir()?.join("quasar-earth-hyprlock.conf");
+        let p = hypr_dir()?.join("animated-space-background-hyprlock.conf");
         std::fs::write(&p, &text).map_err(|e| format!("{}: {e}", p.display()))?;
         println!("wrote {}", p.display());
     }
@@ -484,11 +497,11 @@ pub fn hyprlock_config(write: bool, live: bool, mode: Option<crate::scene::Mode>
 const LIVE_LOCK: &str = "\
 #
 # LIVE mode: hyprlock draws nothing, so the desktop behind the lock - including
-# the running quasar-earth wallpaper - stays visible and animated.
+# the running animated-space-background wallpaper - stays visible and animated.
 #
 # WARNING: this also shows everything else on your visible workspaces, including
 # open windows, while the screen is locked (blurred, not hidden, with
-# session_lock_blur). Use frames mode (`quasar-earth hyprlock-config --write`)
+# session_lock_blur). Use frames mode (`animated-space-background hyprlock-config --write`)
 # if anyone else can see your screen.
 #
 # Requires, in hyprland.lua:
@@ -527,19 +540,19 @@ pub fn hypr_lua_snippet() -> Result<String, String> {
     // then Lua-quote the whole command.
     let cmd = lua_quote(&format!("{} run", sh_quote(&exe_checked()?)));
     Ok(format!(
-        "-- Managed by `quasar-earth enable`; `quasar-earth disable` empties it.\n\
+        "-- Managed by `animated-space-background enable`; `animated-space-background disable` empties it.\n\
          -- Load it from ~/.config/hypr/hyprland.lua with:\n\
-         --     pcall(require, \"quasar-earth\")\n\
+         --     pcall(require, \"animated-space-background\")\n\
          -- (pcall keeps the rest of hyprland.lua working if this file goes away.)\n\
          \n\
          -- Start the wallpaper once per Hyprland session (not on every config reload).\n\
          hl.on(\"hyprland.start\", function()\n    hl.exec_cmd({cmd})\n\
          end)\n\
          \n\
-         -- The wallpaper is a background layer named \"quasar-earth\" (see `hyprctl layers`);\n\
-         -- the screensaver is an overlay layer named \"quasar-earth-screensaver\".\n\
-         hl.layer_rule({{\n    name = \"quasar-earth-wallpaper\",\n    match = {{ namespace = \"^quasar-earth$\" }},\n    no_anim = true,\n}})\n\
-         hl.layer_rule({{\n    name = \"quasar-earth-screensaver\",\n    match = {{ namespace = \"^quasar-earth-screensaver$\" }},\n    no_anim = true,\n    no_screen_share = true,\n}})\n\
+         -- The wallpaper is a background layer named \"animated-space-background\" (see `hyprctl layers`);\n\
+         -- the screensaver is an overlay layer named \"animated-space-background-screensaver\".\n\
+         hl.layer_rule({{\n    name = \"animated-space-background-wallpaper\",\n    match = {{ namespace = \"^animated-space-background$\" }},\n    no_anim = true,\n}})\n\
+         hl.layer_rule({{\n    name = \"animated-space-background-screensaver\",\n    match = {{ namespace = \"^animated-space-background-screensaver$\" }},\n    no_anim = true,\n    no_screen_share = true,\n}})\n\
          \n\
          -- Quasar crust behind the wallpaper instead of the default Hyprland\n\
          -- wallpaper, so nothing else flashes up before the first frame.\n\
@@ -551,12 +564,12 @@ pub fn hypr_lua_snippet() -> Result<String, String> {
 pub fn hypr_legacy_snippet() -> Result<String, String> {
     let exe = sh_quote(&exe_checked()?);
     Ok(format!(
-        "# Managed by `quasar-earth enable`; `quasar-earth disable` empties it.\n\
+        "# Managed by `animated-space-background enable`; `animated-space-background disable` empties it.\n\
          # Hyprland < 0.55 (hyprlang). Load from hyprland.conf with:\n\
-         #     source = ~/.config/hypr/quasar-earth.conf\n\
+         #     source = ~/.config/hypr/animated-space-background.conf\n\
          exec-once = {exe} run\n\
-         layerrule = noanim, ^quasar-earth$\n\
-         layerrule = noanim, ^quasar-earth-screensaver$\n\
+         layerrule = noanim, ^animated-space-background$\n\
+         layerrule = noanim, ^animated-space-background-screensaver$\n\
          misc {{\n    disable_hyprland_logo = true\n    force_default_wallpaper = 0\n    background_color = rgb(0F0E14)\n}}\n",
         exe = exe
     ))
@@ -564,11 +577,11 @@ pub fn hypr_legacy_snippet() -> Result<String, String> {
 
 const HYPRIDLE_EXAMPLE: &str = "\
 # Optional, in ~/.config/hypr/hypridle.conf: screensaver after 5 min idle
-# (see /usr/share/quasar-earth/hyprland/hypridle.conf.example for the full chain).
+# (see /usr/share/animated-space-background/hyprland/hypridle.conf.example for the full chain).
 listener {
     timeout = 300
-    on-timeout = quasar-earth screensaver
-    on-resume = pkill -TERM -f 'quasar-earth screensaver'
+    on-timeout = animated-space-background screensaver
+    on-resume = pkill -TERM -f '^([^ ]*/)?animated-space-background screensaver'
 }";
 
 fn set_opt_in(on: bool) {
@@ -576,7 +589,10 @@ fn set_opt_in(on: bool) {
         let p = d.join("enabled");
         if on {
             let _ = std::fs::create_dir_all(&d);
-            let _ = std::fs::write(&p, "written by `quasar-earth enable`; removed by `quasar-earth disable`\n");
+            let _ = std::fs::write(
+                &p,
+                "written by `animated-space-background enable`; removed by `animated-space-background disable`\n",
+            );
         } else {
             let _ = std::fs::remove_file(&p);
         }
@@ -587,7 +603,7 @@ fn set_opt_in(on: bool) {
 pub struct EnableOptions {
     /// Force the Hyprland config flavour instead of detecting it.
     pub hypr: Option<HyprFlavour>,
-    /// `--mode`: stored in config.toml, so every quasar-earth process (the
+    /// `--mode`: stored in config.toml, so every animated-space-background process (the
     /// GNOME/Plasma-launched daemon, hyprlock's reload_cmd) agrees.
     pub mode: Option<crate::scene::Mode>,
     /// `--fetch` / `--no-fetch`: the hourly real-cloud download.
@@ -617,7 +633,7 @@ impl EnableOptions {
 }
 
 const KDE_ONLY: &str = "--desktop, --lock-screen, --greeter and the --*-after timeouts are for KDE Plasma and \
-                        GNOME; on Hyprland the idle chain lives in hypridle.conf (see `quasar-earth enable` output)";
+                        GNOME; on Hyprland the idle chain lives in hypridle.conf (see `animated-space-background enable` output)";
 
 /// KDE and GNOME get the full setup with backups (kde.rs, gnome.rs).
 fn managed_desk(d: Desk) -> bool {
@@ -637,9 +653,11 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
         return Err(KDE_ONLY.into());
     }
     if managed && rustix::process::geteuid().is_root() {
-        return Err("run `quasar-earth enable` as your own user, not as root: it changes your desktop settings \
+        return Err(
+            "run `animated-space-background enable` as your own user, not as root: it changes your desktop settings \
                     and asks for sudo itself, only for the login screen"
-            .into());
+                .into(),
+        );
     }
     // KDE and GNOME opt in below, only when a recorded part needs the
     // wallpaper process.
@@ -667,7 +685,7 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
                 start_daemon();
             }
             println!(
-                "\nUndo with `quasar-earth disable` (add --desktop, --lock-screen or --greeter for one part). \
+                "\nUndo with `animated-space-background disable` (add --desktop, --lock-screen or --greeter for one part). \
                  Settings you change later in GNOME Settings are kept."
             );
             report_failed(&out.failed)?;
@@ -680,7 +698,7 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
                 start_daemon();
             }
             println!(
-                "\nUndo with `quasar-earth disable` (add --desktop, --lock-screen or --greeter for one part). \
+                "\nUndo with `animated-space-background disable` (add --desktop, --lock-screen or --greeter for one part). \
                  Settings you change later in System Settings are kept."
             );
             report_failed(&out.failed)?;
@@ -690,16 +708,16 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
             let flavour = opts.hypr.unwrap_or_else(|| hypr_flavour(&d));
             let (file, body, main, line) = match flavour {
                 HyprFlavour::Lua => (
-                    "quasar-earth.lua",
+                    "animated-space-background.lua",
                     hypr_lua_snippet()?,
                     "hyprland.lua",
-                    "pcall(require, \"quasar-earth\")".to_string(),
+                    "pcall(require, \"animated-space-background\")".to_string(),
                 ),
                 HyprFlavour::Legacy => (
-                    "quasar-earth.conf",
+                    "animated-space-background.conf",
                     hypr_legacy_snippet()?,
                     "hyprland.conf",
-                    format!("source = {}", d.join("quasar-earth.conf").display()),
+                    format!("source = {}", d.join("animated-space-background.conf").display()),
                 ),
             };
             let p = d.join(file);
@@ -708,7 +726,7 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
             hyprlock_config(true, false, None)?;
             start_daemon();
             println!(
-                "\nquasar-earth never edits your own configs. To finish:\n\n\
+                "\nanimated-space-background never edits your own configs. To finish:\n\n\
                  1. {main}: add this line (anywhere at top level):\n       {line}\n\
                  2. {main}: remove the old wallpaper from your autostart\n       \
                  (hyprpaper / swww-daemon / swaybg / mpvpaper), then stop it now:\n       \
@@ -716,19 +734,21 @@ pub fn enable(opts: EnableOptions) -> Result<(), String> {
                  3. hyprlock.conf: add\n       source = {}\n   \
                  and delete its other `background` blocks.\n\
                  4. Optional screensaver:\n\n{HYPRIDLE_EXAMPLE}\n\n\
-                 Full guide: setup/hyprland.md under /usr/share/doc/quasar-earth*/ (or docs/ in the source).",
-                d.join("quasar-earth-hyprlock.conf").display()
+                 Full guide: setup/hyprland.md under /usr/share/doc/animated-space-background*/ (or docs/ in the source).",
+                d.join("animated-space-background-hyprlock.conf").display()
             );
         }
         Desk::Cinnamon => {
             crate::cinnamon::enable(opts.cinnamon, &sh_quote(&exe_checked()?))?;
             start_daemon();
-            println!("\nThe wallpaper starts at every login (XDG autostart). Undo with `quasar-earth disable`.");
+            println!(
+                "\nThe wallpaper starts at every login (XDG autostart). Undo with `animated-space-background disable`."
+            );
         }
         Desk::Other => {
             start_daemon();
             println!(
-                "Started on this compositor via wlr-layer-shell. Add `quasar-earth run` to your \
+                "Started on this compositor via wlr-layer-shell. Add `animated-space-background run` to your \
                  compositor's autostart to keep it across logins."
             );
         }
@@ -763,11 +783,17 @@ pub fn disable(parts: crate::kde::Parts) -> Result<(), String> {
             // stop hyprlock from locking.
             if let Ok(d) = hypr_dir() {
                 let stubs = [
-                    ("quasar-earth.lua", "-- quasar-earth disabled (`quasar-earth enable` restores it).\n"),
-                    ("quasar-earth.conf", "# quasar-earth disabled (`quasar-earth enable` restores it).\n"),
                     (
-                        "quasar-earth-hyprlock.conf",
-                        "# quasar-earth disabled: plain Quasar crust lock background.\n\
+                        "animated-space-background.lua",
+                        "-- animated-space-background disabled (`animated-space-background enable` restores it).\n",
+                    ),
+                    (
+                        "animated-space-background.conf",
+                        "# animated-space-background disabled (`animated-space-background enable` restores it).\n",
+                    ),
+                    (
+                        "animated-space-background-hyprlock.conf",
+                        "# animated-space-background disabled: plain Quasar crust lock background.\n\
                          background {\n    monitor =\n    path =\n    color = rgb(0F0E14)\n}\n",
                     ),
                 ];
@@ -778,7 +804,7 @@ pub fn disable(parts: crate::kde::Parts) -> Result<(), String> {
                     }
                 }
                 println!(
-                    "You can now delete the `pcall(require, \"quasar-earth\")` / `source = ...` lines from \
+                    "You can now delete the `pcall(require, \"animated-space-background\")` / `source = ...` lines from \
                      hyprland.lua / hyprland.conf / hyprlock.conf, then those files."
                 );
             }
@@ -814,7 +840,7 @@ mod tests {
     fn hyprlock_frames_block_covers_every_monitor() {
         let text = frames_block(
             Path::new("/d/lock.png"),
-            "'/usr/bin/quasar-earth'",
+            "'/usr/bin/animated-space-background'",
             None,
             &crate::config::LockConfig::default(),
         );
@@ -822,7 +848,7 @@ mod tests {
         assert_eq!(bgs.len(), 1);
         assert_eq!(bgs[0].monitor, "", "never tied to a display name");
         assert_eq!(bgs[0].path, "/d/lock.png");
-        assert_eq!(bgs[0].reload_cmd, "'/usr/bin/quasar-earth' frame --size auto");
+        assert_eq!(bgs[0].reload_cmd, "'/usr/bin/animated-space-background' frame --size auto");
         // Any monitor set passes the check: laptop alone, docked, other dock.
         for outs in [
             vec![("eDP-1", "LG")],
@@ -853,21 +879,29 @@ mod tests {
     #[test]
     fn snippets_mention_namespaces() {
         let lua = hypr_lua_snippet().unwrap();
-        assert!(lua.contains("hl.on(\"hyprland.start\"") && lua.contains("^quasar-earth$"));
+        assert!(lua.contains("hl.on(\"hyprland.start\"") && lua.contains("^animated-space-background$"));
         let conf = hypr_legacy_snippet().unwrap();
-        assert!(conf.contains("exec-once") && conf.contains("layerrule = noanim, ^quasar-earth$"));
+        assert!(conf.contains("exec-once") && conf.contains("layerrule = noanim, ^animated-space-background$"));
     }
 
     #[test]
     fn quoting() {
-        assert_eq!(sh_quote("/usr/bin/quasar-earth"), "/usr/bin/quasar-earth");
+        assert_eq!(sh_quote("/usr/bin/animated-space-background"), "/usr/bin/animated-space-background");
         assert_eq!(sh_quote("/opt/my apps/q"), "'/opt/my apps/q'");
         assert_eq!(sh_quote("/x/it's $(id)"), "'/x/it'\\''s $(id)'");
         assert_eq!(lua_quote(r#"a"b\c"#), r#""a\"b\\c""#);
         assert_eq!(lua_quote("x\ny"), "\"x\\ny\"");
-        // Combined, as written into quasar-earth.lua.
-        let cmd = lua_quote(&format!("{} run", sh_quote("/opt/it's \"odd\"/quasar-earth")));
-        assert_eq!(cmd, r#""'/opt/it'\\''s \"odd\"/quasar-earth' run""#);
+        // Combined, as written into animated-space-background.lua.
+        let cmd = lua_quote(&format!("{} run", sh_quote("/opt/it's \"odd\"/animated-space-background")));
+        assert_eq!(cmd, r#""'/opt/it'\\''s \"odd\"/animated-space-background' run""#);
+    }
+
+    #[test]
+    fn comm_is_compared_truncated() {
+        // /proc/<pid>/comm holds at most 15 bytes.
+        assert!(comm_matches("animated-space-"));
+        assert!(!comm_matches("animated-space-background"));
+        assert!(!comm_matches("animated-space"));
     }
 
     #[test]
@@ -876,7 +910,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("qe-pid-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("daemon.pid"), format!("{}\n", child.id())).unwrap();
-        assert!(!is_quasar_pid(child.id() as i32));
+        assert!(!is_own_pid(child.id() as i32));
         stop_daemons_in(&d);
         assert!(child.try_wait().unwrap().is_none(), "unrelated process was signalled");
         assert!(!d.join("daemon.pid").exists(), "stale pid file removed");

@@ -36,7 +36,7 @@ use crate::raster::{self, Canvas, IRect};
 use crate::scene::{Mode, Scene, Scratch};
 
 fn log(msg: &str) {
-    eprintln!("quasar-earth: {msg}");
+    eprintln!("animated-space-background: {msg}");
 }
 
 fn xerr<E: std::fmt::Display>(e: E) -> String {
@@ -180,14 +180,20 @@ impl X {
         c.change_property32(xproto::PropMode::REPLACE, win, a.wm_desktop, card_t, &[0xFFFF_FFFF]).map_err(xerr)?;
         // Motif hints: flags = decorations, decorations = none.
         c.change_property32(xproto::PropMode::REPLACE, win, a.motif, a.motif, &[2, 0, 0, 0, 0]).map_err(xerr)?;
-        let name = b"quasar-earth";
+        let name = b"animated-space-background";
         c.change_property8(xproto::PropMode::REPLACE, win, a.net_name, a.utf8, name).map_err(xerr)?;
         let str_t: u32 = xproto::AtomEnum::STRING.into();
         let wm_name: u32 = xproto::AtomEnum::WM_NAME.into();
         let wm_class: u32 = xproto::AtomEnum::WM_CLASS.into();
         c.change_property8(xproto::PropMode::REPLACE, win, wm_name, str_t, name).map_err(xerr)?;
-        c.change_property8(xproto::PropMode::REPLACE, win, wm_class, str_t, b"quasar-earth\0Quasar-earth\0")
-            .map_err(xerr)?;
+        c.change_property8(
+            xproto::PropMode::REPLACE,
+            win,
+            wm_class,
+            str_t,
+            b"animated-space-background\0Animated-space-background\0",
+        )
+        .map_err(xerr)?;
         if self.xfixes {
             // Empty input shape: clicks pass through to the icons or the root.
             let region = c.generate_id().map_err(xerr)?;

@@ -16,16 +16,16 @@ Real sun, Moon phase and night lights are computed offline. Only real cloud cove
 
 ## Turn it on
 
-`quasar-earth enable` asks which version to set up when you run it in a terminal. Afterwards, switch at any time:
+`animated-space-background enable` asks which version to set up when you run it in a terminal. Afterwards, switch at any time:
 
 ```bash
-quasar-earth mode            # show the current version and the cloud status
-quasar-earth mode real       # switch to real
-quasar-earth mode classic    # switch back
-quasar-earth mode toggle     # the other one
+animated-space-background mode            # show the current version and the cloud status
+animated-space-background mode real       # switch to real
+animated-space-background mode classic    # switch back
+animated-space-background mode toggle     # the other one
 ```
 
-Switching takes effect immediately on every desktop (GNOME, Plasma, Hyprland, hyprlock, the screensaver), with no logout. It sets `mode` in `~/.config/quasar-earth/config.toml`, keeping your comments and other keys, and makes running wallpapers reload.
+Switching takes effect immediately on every desktop (GNOME, Plasma, Hyprland, hyprlock, the screensaver), with no logout. It sets `mode` in `~/.config/animated-space-background/config.toml`, keeping your comments and other keys, and makes running wallpapers reload.
 
 - Switching to real asks whether to turn on the hourly cloud download; `--fetch` / `--no-fetch` answer without asking.
 - Switching to classic turns the download off.
@@ -34,9 +34,9 @@ Switching takes effect immediately on every desktop (GNOME, Plasma, Hyprland, hy
 To try real mode for one command only:
 
 ```bash
-quasar-earth term --mode real          # in a 24-bit colour terminal
-quasar-earth render --mode real        # PNG/TXT/ANSI/HTML/JSON in ./output
-quasar-earth run --mode real           # the wallpaper, this run only
+animated-space-background term --mode real          # in a 24-bit colour terminal
+animated-space-background render --mode real        # PNG/TXT/ANSI/HTML/JSON in ./output
+animated-space-background run --mode real           # the wallpaper, this run only
 ```
 
 ## Real cloud cover
@@ -44,19 +44,19 @@ quasar-earth run --mode real           # the wallpaper, this run only
 The wallpaper never uses the network. A separate, opt-in command downloads the cloud map:
 
 ```bash
-quasar-earth fetch-clouds
+animated-space-background fetch-clouds
 ```
 
-It asks `curl` for NOAA's Global Mosaic of Geostationary Satellite Imagery (longwave infrared, hourly, about 0.6 MB), converts it to a cloud map and writes `~/.cache/quasar-earth/clouds.png` (about 130 KB). The wallpaper processes check that file every 30 seconds and switch to it when it changes. A map older than `cloud_max_age` (default 6 hours) is ignored, and synthetic clouds are used until a fresh one arrives.
+It asks `curl` for NOAA's Global Mosaic of Geostationary Satellite Imagery (longwave infrared, hourly, about 0.6 MB), converts it to a cloud map and writes `~/.cache/animated-space-background/clouds.png` (about 130 KB). The wallpaper processes check that file every 30 seconds and switch to it when it changes. A map older than `cloud_max_age` (default 6 hours) is ignored, and synthetic clouds are used until a fresh one arrives.
 
-`quasar-earth mode real --fetch`, or answering yes to its question, downloads one map right away and turns on the hourly download:
+`animated-space-background mode real --fetch`, or answering yes to its question, downloads one map right away and turns on the hourly download:
 
 | Init system | What it does |
 |---|---|
-| systemd (EL, Ubuntu, Debian) | enables the packaged user timer `quasar-earth-clouds.timer`: 2 minutes after login, then hourly with up to 15 minutes of random delay |
-| OpenRC / no user systemd | prints a crontab line with the path of your installed `quasar-earth`, to add with `crontab -e` |
+| systemd (EL, Ubuntu, Debian) | enables the packaged user timer `animated-space-background-clouds.timer`: 2 minutes after login, then hourly with up to 15 minutes of random delay |
+| OpenRC / no user systemd | prints a crontab line with the path of your installed `animated-space-background`, to add with `crontab -e` |
 
-`quasar-earth mode classic` turns the timer off again. Nothing is enabled by installing the package. `curl` must be installed. It's a recommended dependency of the RPM and deb packages.
+`animated-space-background mode classic` turns the timer off again. Nothing is enabled by installing the package. `curl` must be installed. It's a recommended dependency of the RPM and deb packages.
 
 ### How infrared becomes clouds
 
@@ -80,17 +80,17 @@ Consequences:
 ## Check it
 
 ```bash
-quasar-earth check --mode real
+animated-space-background check --mode real
 ```
 
 ```
 mode: real
   sun overhead at -21.7°, -61.8°; Moon 57 % lit, waning
-  real clouds from /home/<user>/.cache/quasar-earth/clouds.png (0.4 h old)
+  real clouds from /home/<user>/.cache/animated-space-background/clouds.png (0.4 h old)
   night lights: on
 ```
 
-If the third line says `synthetic clouds: …`, it gives the reason: no map yet, or the map is too old. Run `quasar-earth fetch-clouds` and look at its message, or `systemctl --user status quasar-earth-clouds.timer`. The running daemon logs the same line whenever the cloud source changes.
+If the third line says `synthetic clouds: …`, it gives the reason: no map yet, or the map is too old. Run `animated-space-background fetch-clouds` and look at its message, or `systemctl --user status animated-space-background-clouds.timer`. The running daemon logs the same line whenever the cloud source changes.
 
 ## SELinux
 
