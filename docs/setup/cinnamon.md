@@ -1,6 +1,6 @@
 # Linux Mint (Cinnamon)
 
-Status: **new and not yet run on a Mint machine.** Everything below has been tested only in containers: the package installs on Linux Mint 22.3 and 23 images and the X11 version draws there under Xvfb (CI checks both on every change), and the setup flow ran with a stand-in session. Cinnamon itself (its window manager, the desktop icons, the lock screen) has not run with it yet. Please report what you see.
+Status: **new and not yet run on a Mint machine.** Everything below has been tested only in containers: the package installs on a Linux Mint 22.3 image and the X11 version draws there under Xvfb (CI checks this on every change; a Mint 23 image passed the same test once, before its pre-release repository was withdrawn), and the setup flow ran with a stand-in session. Cinnamon itself (its window manager, the desktop icons, the lock screen) has not run with it yet. Please report what you see.
 
 ## 1. Install
 

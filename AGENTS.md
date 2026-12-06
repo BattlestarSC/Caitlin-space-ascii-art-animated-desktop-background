@@ -196,7 +196,7 @@ Packages: build them locally only in containers (Docker `almalinux:9|10`, `ubunt
 | `msrv` | builds with 1.80, plain and with `bundled-freetype` |
 | `tarball` | vendored source tarball → artifact `animated-space-background-source` |
 | `deb` | Ubuntu 24.04 / 26.04, Debian 13: build **one** deb with every integration, install, smoke test → `animated-space-background-deb-<distro>` |
-| `mint` | the Ubuntu 24.04 deb on Linux Mint 22.3 and the 26.04 deb on Mint 23 (the Mint team's `linuxmintd/mint<ver>-amd64` images; Mint 23 is pre-release until it ships): install from Mint's apt sources, `check`, then the X11 presenter under Xvfb with `XDG_CURRENT_DESKTOP=X-Cinnamon` (plan X11, a `_NET_WM_WINDOW_TYPE_DESKTOP` window), remove. No Cinnamon/Muffin runs here. |
+| `mint` | the Ubuntu 24.04 deb on Linux Mint 22.3 (the Mint team's `linuxmintd/mint22.3-amd64` image; Mint 23 joins when its image is rebuilt for the release: the pre-release image's `alfa` repository is gone, 404, 2026-12-06): install from Mint's apt sources, `check`, then the X11 presenter under Xvfb with `XDG_CURRENT_DESKTOP=X-Cinnamon` (plan X11, a `_NET_WM_WINDOW_TYPE_DESKTOP` window), remove. No Cinnamon/Muffin runs here. |
 | `rpm` | AlmaLinux 9/10, Rocky 9, CentOS Stream 10 → `animated-space-background-rpm-<distro>` |
 | `plasma-shader` | GPU vs CPU pixel identity; `tools/ci-hyprlock-check.sh` (hyprlock setup and `check --hyprlock`) |
 

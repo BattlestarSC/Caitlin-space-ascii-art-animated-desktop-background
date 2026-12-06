@@ -225,7 +225,10 @@ jobs:
       matrix:
         include:
           - { mint: "22.3", deb: "ubuntu-24.04" }
-          - { mint: "23", deb: "ubuntu-26.04" }
+          # Mint 23 (deb ubuntu-26.04): add it back once linuxmintd/mint23-amd64
+          # is rebuilt for the release. The pre-release image points at the
+          # `alfa` repository, which packages.linuxmint.com removed (404 on its
+          # Release file, 2026-12-06), so apt-get update fails before any test.
     container: linuxmintd/mint${{ matrix.mint }}-amd64
     defaults:
       run:
